@@ -1,331 +1,25 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
-<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
-
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
-  <link rel="mask-icon" href="/images/logo.svg" color="#222">
-
-<link rel="stylesheet" href="/css/main.css">
-
-
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
-
-<script class="next-config" data-name="main" type="application/json">{"hostname":"zhao-dongyu.github.io","root":"/","images":"/images","scheme":"Pisces","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
-
-    <meta name="description" content="本项目记录了在riscv平台上优化SGEMM（单精度浮点通用矩阵乘法）的过程。">
-<meta property="og:type" content="article">
-<meta property="og:title" content="在riscv平台优化SGEMM">
-<meta property="og:url" content="https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/">
-<meta property="og:site_name" content="Zhao Dongyu&#39;s Blog">
-<meta property="og:description" content="本项目记录了在riscv平台上优化SGEMM（单精度浮点通用矩阵乘法）的过程。">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2024-02-25T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-03T10:51:02.272Z">
-<meta property="article:author" content="Zhao Dongyu">
-<meta property="article:tag" content="GEMM">
-<meta property="article:tag" content="HPC">
-<meta property="article:tag" content="RISCV">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png">
-
-
-<link rel="canonical" href="https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/">
-
-
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/","path":"2024/02/26/102_sgemm_riscv_cn/","title":"在riscv平台优化SGEMM"}</script>
-
-<script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>在riscv平台优化SGEMM | Zhao Dongyu's Blog</title>
-  
-  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-47NXH2LPKW","only_pageview":true,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
-
-
-
-
-
-
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
-<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
-<script src="/js/third-party/search/local-search.js" defer></script>
-
-
-
-
-
-
-
-  
-  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-
-
-
-
-  
-
-  <script class="next-config" data-name="enableMath" type="application/json">true</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"ams","display_overflow":"linebreak","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
-<script src="/js/third-party/math/mathjax.js" defer></script>
-
-
-
-  <noscript>
-    <link rel="stylesheet" href="/css/noscript.css">
-  </noscript>
-<link rel="alternate" href="/atom.xml" title="Zhao Dongyu's Blog" type="application/atom+xml">
-</head>
-
-<body itemscope itemtype="http://schema.org/WebPage">
-  <div class="headband"></div>
-
-  <main class="main">
-    <div class="column">
-      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
-      <i class="fa fa-search fa-fw fa-lg"></i>
-  </div>
-
-  <div class="site-meta">
-
-    <a href="/" class="brand" rel="start">
-      <i class="logo-line"></i>
-      <p class="site-title">Zhao Dongyu's Blog</p>
-      <i class="logo-line"></i>
-    </a>
-      <p class="site-subtitle" itemprop="description">A life which is unexamined is not worth living.</p>
-  </div>
-
-  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
-      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
-  </div>
-</div>
-
-
-
-<nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-博客"><a href="/blog/" rel="section"><i class="fa fa-pen-nib fa-fw"></i>博客</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-layer-group fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-rss"><a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>RSS</a></li>
-      <li class="menu-item menu-item-search">
-        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
-        </a>
-      </li>
-  </ul>
-</nav>
-
-
-
-  
-  <template id="search-popup-template"><div class="search-pop-overlay">
-    <div class="popup search-popup">
-      <div class="search-header">
-        <span class="search-icon">
-          <i class="fa fa-search"></i>
-        </span>
-        <div class="search-input-container">
-          <input autocomplete="off" autocapitalize="off" maxlength="80"
-                placeholder="搜索..." spellcheck="false"
-                type="search" class="search-input">
-        </div>
-        <span class="popup-btn-close" role="button">
-          <i class="fa fa-times-circle"></i>
-        </span>
-      </div>
-      <div class="search-result-container">
-        <div class="search-result-icon">
-          <i class="fa fa-spinner fa-pulse fa-5x"></i>
-        </div>
-      </div>
-    </div>
-  </div></template>
-
-</header>
-        
-  
-  <aside class="sidebar">
-
-    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-toc">
-          文章目录
-        </li>
-        <li class="sidebar-nav-overview">
-          站点概览
-        </li>
-      </ul>
-
-      <div class="sidebar-panel-container">
-        <!--noindex-->
-        <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86"><span class="nav-number">1.</span> <span class="nav-text">预备知识</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="nav-number">2.</span> <span class="nav-text">准备工作</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B5%8B%E8%AF%95%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91"><span class="nav-number">2.1.</span> <span class="nav-text">测试交叉编译</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E5%B8%A6%E5%AE%BD%E6%B5%8B%E8%AF%95"><span class="nav-number">2.2.</span> <span class="nav-text">内存带宽测试</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#roofline%E6%A8%A1%E5%9E%8B"><span class="nav-number">2.3.</span> <span class="nav-text">roofline模型</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sgemm%E4%BC%98%E5%8C%96"><span class="nav-number">3.</span> <span class="nav-text">sgemm优化</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="nav-number">3.1.</span> <span class="nav-text">使用说明</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-0-naive%E7%89%88%E6%9C%AC"><span class="nav-number">3.2.</span> <span class="nav-text">Version 0: naive版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-1-%E5%BE%AA%E7%8E%AF%E4%BA%A4%E6%8D%A2%E7%89%88%E6%9C%AC"><span class="nav-number">3.3.</span> <span class="nav-text">Version 1: 循环交换版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-2-%E5%88%86%E5%9D%97%E7%89%88%E6%9C%AC"><span class="nav-number">3.4.</span> <span class="nav-text">Version 2: 分块版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-3-%E5%88%86%E5%9D%97%E4%BC%98%E5%8C%96%E7%89%88%E6%9C%AC"><span class="nav-number">3.5.</span> <span class="nav-text">Version 3: 分块优化版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-4-b-prepack%E7%89%88%E6%9C%AC"><span class="nav-number">3.6.</span> <span class="nav-text">Version 4: B prepack版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-5-a-pack-b-prepack%E7%89%88%E6%9C%AC"><span class="nav-number">3.7.</span> <span class="nav-text">Version 5: A pack &amp; B prepack版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-6-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC"><span class="nav-number">3.8.</span> <span class="nav-text">Version 6: 汇编版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-7-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E8%B0%83%E6%8D%A2%E5%BE%AA%E7%8E%AF%E9%A1%BA%E5%BA%8F"><span class="nav-number">3.9.</span> <span class="nav-text">Version 7: 汇编版本 调换循环顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-8-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E5%8A%A0%E5%85%A5preload"><span class="nav-number">3.10.</span> <span class="nav-text">Version 8: 汇编版本 加入preload</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#version-9-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-a%E5%81%9Apack"><span class="nav-number">3.11.</span> <span class="nav-text">Version 9: 汇编版本 A做pack</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">4.</span> <span class="nav-text">总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%B4%E8%B0%A2"><span class="nav-number">5.</span> <span class="nav-text">致谢</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%AB%A0"><span class="nav-number">6.</span> <span class="nav-text">参考文章</span></a></li></ol></div>
-        </div>
-        <!--/noindex-->
-
-        <div class="site-overview-wrap sidebar-panel">
-          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
-    <img class="site-author-image" itemprop="image" alt="Zhao Dongyu"
-      src="/images/zhaodongyu-transparent.png">
-  <p class="site-author-name" itemprop="name">Zhao Dongyu</p>
-  <div class="site-description" itemprop="description">AI systems, high-performance computing, and edge intelligence.</div>
-</div>
-<div class="site-state-wrap animated">
-  <nav class="site-state">
-      <div class="site-state-item site-state-posts">
-        <a href="/archives/">
-          <span class="site-state-item-count">41</span>
-          <span class="site-state-item-name">日志</span>
-        </a>
-      </div>
-      <div class="site-state-item site-state-categories">
-          <a href="/categories/">
-        <span class="site-state-item-count">2</span>
-        <span class="site-state-item-name">分类</span></a>
-      </div>
-      <div class="site-state-item site-state-tags">
-          <a href="/tags/">
-        <span class="site-state-item-count">48</span>
-        <span class="site-state-item-name">标签</span></a>
-      </div>
-  </nav>
-</div>
-  <div class="links-of-author animated">
-      <span class="links-of-author-item">
-        <a href="https://github.com/Zhao-Dongyu" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Zhao-Dongyu" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="mailto:zhaodongyu@pku.edu.cn" title="E-Mail → mailto:zhaodongyu@pku.edu.cn" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="https://stackoverflow.com/users/18783794/ak47" title="StackOverflow → https:&#x2F;&#x2F;stackoverflow.com&#x2F;users&#x2F;18783794&#x2F;ak47" rel="noopener me" target="_blank"><i class="fab fa-stack-overflow fa-fw"></i>StackOverflow</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="https://youtube.com/@andyzhao2923" title="YouTube → https:&#x2F;&#x2F;youtube.com&#x2F;@andyzhao2923" rel="noopener me" target="_blank"><i class="fab fa-youtube fa-fw"></i>YouTube</a>
-      </span>
-  </div>
-
-        </div>
-      </div>
-    </div>
-
-    
-  </aside>
-
-
-    </div>
-
-    <div class="main-inner post posts-expand">
-
-
-  
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zhaodongyu-transparent.png">
-      <meta itemprop="name" content="Zhao Dongyu">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhao Dongyu's Blog">
-      <meta itemprop="description" content="AI systems, high-performance computing, and edge intelligence.">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="在riscv平台优化SGEMM | Zhao Dongyu's Blog">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h1 class="post-title" itemprop="name headline">
-          在riscv平台优化SGEMM
-        </h1>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-
-      <time title="创建时间：2024-02-26 00:00:00" itemprop="dateCreated datePublished" datetime="2024-02-26T00:00:00+08:00">2024-02-26</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-11-03 18:51:02" itemprop="dateModified" datetime="2026-11-03T18:51:02+08:00">2026-11-03</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
-        </span>
-    </span>
-
-  
-    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
-      <span class="post-meta-item-icon">
-        <i class="far fa-eye"></i>
-      </span>
-      <span class="post-meta-item-text">阅读次数：</span>
-      <span id="busuanzi_value_page_pv"></span>
-    </span>
-    <span class="post-meta-break"></span>
-    <span class="post-meta-item" title="本文字数">
-      <span class="post-meta-item-icon">
-        <i class="far fa-file-lines"></i>
-      </span>
-      <span class="post-meta-item-text">本文字数：</span>
-      <span>3.4k</span>
-    </span>
-    <span class="post-meta-item" title="阅读时长">
-      <span class="post-meta-item-icon">
-        <i class="far fa-clock"></i>
-      </span>
-      <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>12 分钟</span>
-    </span>
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody"><p>本项目记录了在riscv平台上优化SGEMM（单精度浮点通用矩阵乘法）的过程。</p>
-<span id="more"></span>
-<p><img src=/images/sgemm/data/result_all.png width=70%  loading="lazy" decoding="async" /></p>
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>在riscv平台优化SGEMM · Zhao Dongyu</title><meta name="description" content="从朴素实现到分块、预打包与 RVV 汇编，一步步优化 RISC-V 平台上的矩阵乘法。"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32-next.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/images/apple-touch-icon-next.png"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="在riscv平台优化SGEMM · Zhao Dongyu"><meta property="og:description" content="从朴素实现到分块、预打包与 RVV 汇编，一步步优化 RISC-V 平台上的矩阵乘法。"><meta property="og:url" content="https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-02-26T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"在riscv平台优化SGEMM","description":"从朴素实现到分块、预打包与 RVV 汇编，一步步优化 RISC-V 平台上的矩阵乘法。","datePublished":"2024-02-26T00:00:00+08:00","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/about/"},"url":"https://zhao-dongyu.github.io/2024/02/26/102_sgemm_riscv_cn/"}</script><link rel="alternate" hreflang="en" href="https://zhao-dongyu.github.io/2024/02/26/103_sgemm_riscv_en/"><link rel="stylesheet" href="/_astro/Layout.Dj_fDCn8.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">跳转到正文</a><header class="site-header shell"><a class="brand" href="/" aria-label="Zhao Dongyu 首页"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">工程 · 思考 · 记录</span></span></a><nav aria-label="主导航"><a href="/">首页</a><a href="/blog/" aria-current="page">文章</a><a href="/topics/">专题</a><a href="/about/">关于</a></nav><div class="header-tools"><a class="icon-button" href="/blog/#search" aria-label="搜索文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><button class="icon-button" id="theme-btn" type="button" aria-label="切换深色模式"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/blog/">全部文章</a><span>/</span><a href="/blog/?topic=systems">AI 系统与性能</a></div><h1 data-pagefind-meta="title">在riscv平台优化SGEMM</h1><p class="article-deck">从朴素实现到分块、预打包与 RVV 汇编，一步步优化 RISC-V 平台上的矩阵乘法。</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-02-26T00:00:00+08:00">2024.02.26</time><span class="byline-divider">/</span><span>约 11 分钟</span><a class="translation-link" href="/2024/02/26/103_sgemm_riscv_en/">English</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>本文目录 <span>6 个章节</span></summary><nav aria-label="移动端文章目录"><ol><li><a href="#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86" data-toc-link="预备知识">预备知识</a></li><li><a href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" data-toc-link="准备工作">准备工作</a><ol><li><a href="#%E6%B5%8B%E8%AF%95%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91" data-toc-link="测试交叉编译">测试交叉编译</a></li><li><a href="#%E5%86%85%E5%AD%98%E5%B8%A6%E5%AE%BD%E6%B5%8B%E8%AF%95" data-toc-link="内存带宽测试">内存带宽测试</a></li><li><a href="#roofline%E6%A8%A1%E5%9E%8B" data-toc-link="roofline模型">roofline模型</a></li></ol></li><li><a href="#sgemm%E4%BC%98%E5%8C%96" data-toc-link="sgemm优化">sgemm优化</a><ol><li><a href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E" data-toc-link="使用说明">使用说明</a></li><li><a href="#version-0-naive%E7%89%88%E6%9C%AC" data-toc-link="version-0-naive版本">Version 0: naive版本</a></li><li><a href="#version-1-%E5%BE%AA%E7%8E%AF%E4%BA%A4%E6%8D%A2%E7%89%88%E6%9C%AC" data-toc-link="version-1-循环交换版本">Version 1: 循环交换版本</a></li><li><a href="#version-2-%E5%88%86%E5%9D%97%E7%89%88%E6%9C%AC" data-toc-link="version-2-分块版本">Version 2: 分块版本</a></li><li><a href="#version-3-%E5%88%86%E5%9D%97%E4%BC%98%E5%8C%96%E7%89%88%E6%9C%AC" data-toc-link="version-3-分块优化版本">Version 3: 分块优化版本</a></li><li><a href="#version-4-b-prepack%E7%89%88%E6%9C%AC" data-toc-link="version-4-b-prepack版本">Version 4: B prepack版本</a></li><li><a href="#version-5-a-pack-b-prepack%E7%89%88%E6%9C%AC" data-toc-link="version-5-a-pack-b-prepack版本">Version 5: A pack &amp; B prepack版本</a></li><li><a href="#version-6-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC" data-toc-link="version-6-汇编版本">Version 6: 汇编版本</a></li><li><a href="#version-7-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E8%B0%83%E6%8D%A2%E5%BE%AA%E7%8E%AF%E9%A1%BA%E5%BA%8F" data-toc-link="version-7-汇编版本-调换循环顺序">Version 7: 汇编版本 调换循环顺序</a></li><li><a href="#version-8-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E5%8A%A0%E5%85%A5preload" data-toc-link="version-8-汇编版本-加入preload">Version 8: 汇编版本 加入preload</a></li><li><a href="#version-9-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-a%E5%81%9Apack" data-toc-link="version-9-汇编版本-a做pack">Version 9: 汇编版本 A做pack</a></li></ol></li><li><a href="#%E6%80%BB%E7%BB%93" data-toc-link="总结">总结</a></li><li><a href="#%E8%87%B4%E8%B0%A2" data-toc-link="致谢">致谢</a></li><li><a href="#%E5%8F%82%E8%80%83%E6%96%87%E7%AB%A0" data-toc-link="参考文章">参考文章</a></li></ol></nav></details><div class="prose"><p>本项目记录了在riscv平台上优化SGEMM（单精度浮点通用矩阵乘法）的过程。</p>
+<span id="more" class="anchor-target"></span>
+<p><img src="/images/sgemm/data/result_all.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>本项目记录了在riscv平台上优化SGEMM（单精度浮点通用矩阵乘法）的过程。</p>
 <p>通用矩阵乘（<code>General Matrix Multiplication</code>，简称<code>gemm</code>）是深度学习框架的核心计算单元之一，广泛用于<code>Convolution</code>、<code>Full connection</code>、<code>Matmul</code>等算子实现。</p>
 <p>我是在 <strong>全志 Nezha D1</strong> 开发板上进行的实验与探索，<code>version 0 - version 5</code> 是使用的 C 语言，<code>version 6 - version 9</code> 则部分使用了汇编，涉及到 <code>RISC-V V</code> 扩展指令。</p>
 <p>注意：不同于其他的某些gemm优化工程，在本工程中，全部使用 <strong>行主序</strong> 的矩阵。因为我喜欢 <strong>行主序</strong>！</p>
 <h2 id="预备知识">预备知识</h2>
-<p><img src=/images/sgemm/pics/riscv.gif width=50%  loading="lazy" decoding="async" /></p>
-<p><a target="_blank" rel="noopener" href="https://riscv.org/">RISC-V</a> 是一种开放标准指令集架构 (ISA)，通过开放协作开启处理器创新的新时代。</p>
-<hr />
-<p><img src=/images/sgemm/pics/GEMM.png width=70%  loading="lazy" decoding="async" /></p>
-<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Basic_Linear_Algebra_Subprograms#Level_3">GEMM</a> 通用矩阵乘法，基本线性代数子程序之一。</p>
-<hr />
-<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>每秒浮点运算次数，亦称每秒峰值速度，（英语：<code>Floating-point operations per second</code>；缩写：<code>FLOPS</code>），即每秒所执行的浮点运算次数。一个 <code>GFLOPS(gigaFLOPS)</code> 等于每秒十亿（10^9）次的浮点运算；</p>
+<p><img src="/images/sgemm/pics/riscv.gif" width="50%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><a href="https://riscv.org/">RISC-V</a> 是一种开放标准指令集架构 (ISA)，通过开放协作开启处理器创新的新时代。</p>
+<hr>
+<p><img src="/images/sgemm/pics/GEMM.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><a href="https://en.wikipedia.org/wiki/Basic_Linear_Algebra_Subprograms#Level_3">GEMM</a> 通用矩阵乘法，基本线性代数子程序之一。</p>
+<hr>
+<p><a href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>每秒浮点运算次数，亦称每秒峰值速度，（英语：<code>Floating-point operations per second</code>；缩写：<code>FLOPS</code>），即每秒所执行的浮点运算次数。一个 <code>GFLOPS(gigaFLOPS)</code> 等于每秒十亿（10^9）次的浮点运算；</p>
 <p>矩阵乘的计算量是 <code>2 * M * N * K</code>，计算量除以耗时即为当前gemm版本的gflops。</p>
 <ul>
 <li>乘以 2 是因为每次操作包含一次乘法和一次加法</li>
@@ -333,19 +27,19 @@
 <h2 id="准备工作">准备工作</h2>
 <p>相关代码位于 <code>./prepare/</code>。</p>
 <h3 id="测试交叉编译">测试交叉编译</h3>
-<p>我使用的 <strong>全志 Nezha D1</strong> 开发板，在<a target="_blank" rel="noopener" href="https://xuantie.t-head.cn/community/download?id=4090445921563774976">这里</a>下载的交叉编译链接。</p>
-<p>详细教程见<a target="_blank" rel="noopener" href="https://github.com/Zhao-Dongyu/sgemm_riscv/blob/main/prepare/README.md">readme</a></p>
+<p>我使用的 <strong>全志 Nezha D1</strong> 开发板，在<a href="https://xuantie.t-head.cn/community/download?id=4090445921563774976">这里</a>下载的交叉编译链接。</p>
+<p>详细教程见<a href="https://github.com/Zhao-Dongyu/sgemm_riscv/blob/main/prepare/README.md">readme</a></p>
 <h3 id="内存带宽测试">内存带宽测试</h3>
 <p>分别通过以下几个小工程对开发板内存带宽进行测试</p>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/2.memcpy_bandwidth_test">2.memcpy_bandwidth_test</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/3.flw_bandwidth_test">3.flw_bandwidth_test</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/4.vlw_bandwidth_test">4.vlw_bandwidth_test</a></li>
+<li><a href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/2.memcpy_bandwidth_test">2.memcpy_bandwidth_test</a></li>
+<li><a href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/3.flw_bandwidth_test">3.flw_bandwidth_test</a></li>
+<li><a href="https://github.com/Zhao-Dongyu/sgemm_riscv/tree/main/prepare/4.vlw_bandwidth_test">4.vlw_bandwidth_test</a></li>
 </ul>
-<p><img src=/images/sgemm/pics/memory_bandwidth_test.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/pics/memory_bandwidth_test.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <h3 id="roofline模型">roofline模型</h3>
-<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Roofline_model">Roofline</a> 提出了使用 <code>Operational Intensity</code>（计算强度）进行定量分析的方法，并给出了模型在计算平台上所能达到理论计算性能上限公式。</p>
-<p>根据<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>所说</p>
+<p><a href="https://en.wikipedia.org/wiki/Roofline_model">Roofline</a> 提出了使用 <code>Operational Intensity</code>（计算强度）进行定量分析的方法，并给出了模型在计算平台上所能达到理论计算性能上限公式。</p>
+<p>根据<a href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>所说</p>
 <ul>
 <li><code>D1</code>的算力可达 <code>4 GFlops(@1GHz)</code></li>
 <li>Memory : <code>2.727 GB/s</code> (DDR3 792 MHz)。
@@ -354,18 +48,27 @@
 <li>商汤还是要相信一下的，暂时以他的为准吧</li>
 </ul></li>
 </ul>
-<p><img src=/images/sgemm/pics/roofline.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/pics/roofline.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <h2 id="sgemm优化">sgemm优化</h2>
 <p>相关代码位于 <code>./sgemm/</code>。</p>
 <h3 id="使用说明">使用说明</h3>
 <p>以 <code>step0</code> 为例，你需要先编辑 Makefile ，配置自己的交叉编译链。</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">$ </span><span class="language-bash"><span class="built_in">cd</span> sgemm/step0/</span></span><br><span class="line"><span class="meta prompt_">$ </span><span class="language-bash">make</span></span><br><span class="line"><span class="meta prompt_">$ </span><span class="language-bash">adb push test_bl_sgemm_step0.x ./.</span></span><br><span class="line"><span class="meta prompt_">$ </span><span class="language-bash">adb shell <span class="string">&#x27;./test_bl_sgemm_step0.x&#x27;</span></span></span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>$ cd sgemm/step0/
+$ make
+$ adb push test_bl_sgemm_step0.x ./.
+$ adb shell './test_bl_sgemm_step0.x'</code></pre></div>
 <h3 id="version-0-naive版本">Version 0: naive版本</h3>
 <p>这个版本思路在我看来是<strong>最直观</strong>的，毕竟我当时就是这么<strong>学习</strong>、<strong>理解</strong>和<strong>计算</strong>矩阵乘法的: &gt; A 的一行乘以 B 的一列得到 C 的一个元素。</p>
-<p><img src=/images/sgemm/data/result_0.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step0.webp width=70%  loading="lazy" decoding="async" /></p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ( i = <span class="number">0</span>; i &lt; m; i ++ ) &#123;              <span class="comment">// Start 2-th loop</span></span><br><span class="line">    <span class="keyword">for</span> ( j = <span class="number">0</span>; j &lt; n; j ++ ) &#123;          <span class="comment">// Start 1-nd loop</span></span><br><span class="line">        <span class="keyword">for</span> ( p = <span class="number">0</span>; p &lt; k; p ++ ) &#123;      <span class="comment">// Start 0-st loop</span></span><br><span class="line">            C( i, j ) += A( i, p ) * B( p, j );</span><br><span class="line">        &#125;                                 <span class="comment">// End   0-th loop</span></span><br><span class="line">    &#125;                                     <span class="comment">// End   1-st loop</span></span><br><span class="line">&#125;                                         <span class="comment">// End   2-nd loop</span></span><br></pre></td></tr></table></figure>
-<p>我认为<code>version 0</code>非常契合的解释了 <span class="math inline">\(C_{mn} = \sum_{k=1}^{K} A_{mk}B_{kn}\)</span> 这个公式。</p>
+<p><img src="/images/sgemm/data/result_0.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step0.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>              <span class="co">// Start 2-th loop</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>          <span class="co">// Start 1-nd loop</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span> p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> p <span class="op">&lt;</span> k<span class="op">;</span> p <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>      <span class="co">// Start 0-st loop</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>            C<span class="op">(</span> i<span class="op">,</span> j <span class="op">)</span> <span class="op">+=</span> A<span class="op">(</span> i<span class="op">,</span> p <span class="op">)</span> <span class="op">*</span> B<span class="op">(</span> p<span class="op">,</span> j <span class="op">);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>                                 <span class="co">// End   0-th loop</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>                                     <span class="co">// End   1-st loop</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>                                         <span class="co">// End   2-nd loop</span></span></code></pre></div></div>
+<p>我认为<code>version 0</code>非常契合的解释了 <span class="math inline" aria-label="C_{mn} = \sum_{k=1}^{K} A_{mk}B_{kn}"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.777ex;" xmlns="http://www.w3.org/2000/svg" width="20.84ex" height="2.949ex" role="img" focusable="false" viewBox="0 -960 9211.3 1303.3"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D436" d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q484 659 454 652T382 628T299 572T226 479Q194 422 175 346T156 222Q156 108 232 58Q280 24 350 24Q441 24 512 92T606 240Q610 253 612 255T628 257Q648 257 648 248Q648 243 647 239Q618 132 523 55T319 -22Q206 -22 128 53T50 252Z"></path></g><g data-mml-node="TeXAtom" transform="translate(748,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D45A" d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g><g data-mml-node="mi" transform="translate(878,0)"><path data-c="1D45B" d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g></g></g><g data-mml-node="mo" transform="translate(2120.9,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="munderover" transform="translate(3176.7,0)"><g data-mml-node="mo"><path data-c="2211" d="M61 748Q64 750 489 750H913L954 640Q965 609 976 579T993 533T999 516H979L959 517Q936 579 886 621T777 682Q724 700 655 705T436 710H319Q183 710 183 709Q186 706 348 484T511 259Q517 250 513 244L490 216Q466 188 420 134T330 27L149 -187Q149 -188 362 -188Q388 -188 436 -188T506 -189Q679 -189 778 -162T936 -43Q946 -27 959 6H999L913 -249L489 -250Q65 -250 62 -248Q56 -246 56 -239Q56 -234 118 -161Q186 -81 245 -11L428 206Q428 207 242 462L57 717L56 728Q56 744 61 748Z"></path></g><g data-mml-node="TeXAtom" transform="translate(1089,477.1) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D43E" d="M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z"></path></g></g><g data-mml-node="TeXAtom" transform="translate(1089,-285.4) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path></g><g data-mml-node="mo" transform="translate(521,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(1299,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g><g data-mml-node="msub" transform="translate(5754.4,0)"><g data-mml-node="mi"><path data-c="1D434" d="M208 74Q208 50 254 46Q272 46 272 35Q272 34 270 22Q267 8 264 4T251 0Q249 0 239 0T205 1T141 2Q70 2 50 0H42Q35 7 35 11Q37 38 48 46H62Q132 49 164 96Q170 102 345 401T523 704Q530 716 547 716H555H572Q578 707 578 706L606 383Q634 60 636 57Q641 46 701 46Q726 46 726 36Q726 34 723 22Q720 7 718 4T704 0Q701 0 690 0T651 1T578 2Q484 2 455 0H443Q437 6 437 9T439 27Q443 40 445 43L449 46H469Q523 49 533 63L521 213H283L249 155Q208 86 208 74ZM516 260Q516 271 504 416T490 562L463 519Q447 492 400 412L310 260L413 259Q516 259 516 260Z"></path></g><g data-mml-node="TeXAtom" transform="translate(783,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D45A" d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g><g data-mml-node="mi" transform="translate(878,0)"><path data-c="1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path></g></g></g><g data-mml-node="msub" transform="translate(7576.7,0)"><g data-mml-node="mi"><path data-c="1D435" d="M231 637Q204 637 199 638T194 649Q194 676 205 682Q206 683 335 683Q594 683 608 681Q671 671 713 636T756 544Q756 480 698 429T565 360L555 357Q619 348 660 311T702 219Q702 146 630 78T453 1Q446 0 242 0Q42 0 39 2Q35 5 35 10Q35 17 37 24Q42 43 47 45Q51 46 62 46H68Q95 46 128 49Q142 52 147 61Q150 65 219 339T288 628Q288 635 231 637ZM649 544Q649 574 634 600T585 634Q578 636 493 637Q473 637 451 637T416 636H403Q388 635 384 626Q382 622 352 506Q352 503 351 500L320 374H401Q482 374 494 376Q554 386 601 434T649 544ZM595 229Q595 273 572 302T512 336Q506 337 429 337Q311 337 310 336Q310 334 293 263T258 122L240 52Q240 48 252 48T333 46Q422 46 429 47Q491 54 543 105T595 229Z"></path></g><g data-mml-node="TeXAtom" transform="translate(792,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path></g><g data-mml-node="mi" transform="translate(521,0)"><path data-c="1D45B" d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g></g></g></g></g></svg></mjx-container></span> 这个公式。</p>
 <p>但是这个版本缺点比较明显：在理论算力为 <code>4 GFLOPS</code> 的平台仅发挥出最大 <code>0.03 GFLOPS</code> 的计算性能。这是因为<strong>对于矩阵B的访问，cache命中率极低，即「空间局部性很差」</strong>。整个计算下来，相当于访问矩阵B的次数多了很多很多次。</p>
 <p>对于多维数组的元素尽量能按照顺序访问。这样可以改善内存访问的空间局部性，对缓存更加友好。</p>
 <p>另外，观察到随着尺寸的增加，性能有较大的抖动。分析数据可以知道：当<code>m=n=k</code>为 128 164 192 228 256 288 320 352 384 时性能都很差。这几个数相差32，32 * 4(<code>sizeof(float)</code>) = 128 B。</p>
@@ -373,12 +76,18 @@
 <h3 id="version-1-循环交换版本">Version 1: 循环交换版本</h3>
 <p>重复使用Cache中的数据是最基本的高效使用Cache方法。对于多层嵌套循环，可以通过交换两个嵌套的循环（<code>loop interchange</code>）、逆转循环迭代执行的顺序（<code>loop reversal</code>）、将两个循环体合并成一个循环体（<code>loop fusion</code>）、循环拆分（<code>loop distribution</code>）、循环分块（<code>loop tiling</code>）、<code>loop unroll and jam</code>等循环变换操作。</p>
 <p>选择适当的循环变换方式，既能保持程序的语义，又能改善程序性能。</p>
-<p><img src=/images/sgemm/data/result_1.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step1.webp width=70%  loading="lazy" decoding="async" /></p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ( i = <span class="number">0</span>; i &lt; m; i ++ ) &#123;              <span class="comment">// Start 2-th loop</span></span><br><span class="line">    <span class="keyword">for</span> ( p = <span class="number">0</span>; p &lt; k; p ++ ) &#123;          <span class="comment">// Start 1-st loop</span></span><br><span class="line">        <span class="keyword">for</span> ( j = <span class="number">0</span>; j &lt; n; j ++ ) &#123;      <span class="comment">// Start 0-nd loop</span></span><br><span class="line">            C( i, j ) += A( i, p ) * B( p, j );</span><br><span class="line">        &#125;                                 <span class="comment">// End   0-th loop</span></span><br><span class="line">    &#125;                                     <span class="comment">// End   1-st loop</span></span><br><span class="line">&#125;                                         <span class="comment">// End   2-nd loop</span></span><br></pre></td></tr></table></figure>
+<p><img src="/images/sgemm/data/result_1.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step1.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<div class="sourceCode" id="cb3"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>              <span class="co">// Start 2-th loop</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span> p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> p <span class="op">&lt;</span> k<span class="op">;</span> p <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>          <span class="co">// Start 1-st loop</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j <span class="op">++</span> <span class="op">)</span> <span class="op">{</span>      <span class="co">// Start 0-nd loop</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>            C<span class="op">(</span> i<span class="op">,</span> j <span class="op">)</span> <span class="op">+=</span> A<span class="op">(</span> i<span class="op">,</span> p <span class="op">)</span> <span class="op">*</span> B<span class="op">(</span> p<span class="op">,</span> j <span class="op">);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>                                 <span class="co">// End   0-th loop</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>                                     <span class="co">// End   1-st loop</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>                                         <span class="co">// End   2-nd loop</span></span></code></pre></div></div>
 <p>相较于<code>version 0</code>，<code>version 1</code>对于矩阵B的操作，空间局部性较好，性能有较大提升（尤其是对于尺寸较大的情况，而在 m = n = k &lt;= 68 时，版本0的效率更高）。</p>
 <p>调整m,n,k的顺序，对结果没有影响(即保持程序的语义)，但是可以影响性能。 测试不同循环顺序的性能（全志Nezha D1平台，以m=n=k=512为例）</p>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <thead>
 <tr>
 <th>循环顺序</th>
@@ -418,20 +127,24 @@
 <td>访问A的cache miss高</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>但是，<code>version 1</code> 的硬件使用率仍然很低，继续想办法优化。</p>
 <h3 id="version-2-分块版本">Version 2: 分块版本</h3>
-<p><img src=/images/sgemm/data/result_2.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step2.webp width=70%  loading="lazy" decoding="async" /></p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ( i = <span class="number">0</span>; i &lt; m; i += DGEMM_MR ) &#123;          <span class="comment">// Start 2-nd loop</span></span><br><span class="line">    <span class="keyword">for</span> ( j = <span class="number">0</span>; j &lt; n; j += DGEMM_NR ) &#123;        <span class="comment">// Start 1-st loop</span></span><br><span class="line">        AddDot_4x4_opt( k, &amp;A( i, <span class="number">0</span> ), lda, &amp;B( <span class="number">0</span>, j ), ldb, &amp;C( i, j ), ldc );</span><br><span class="line">    &#125;                                          <span class="comment">// End   1-st loop</span></span><br><span class="line">&#125;                                              <span class="comment">// End   2-nd loop</span></span><br></pre></td></tr></table></figure>
-<p><img src=/images/sgemm/pics/gemm_block.png width=70%  loading="lazy" decoding="async" /></p>
-<p>为了避免多余的 cache 换入换出，于是进行分块处理。<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/342923482">浅谈分块矩阵优化方法为什么有用</a>一文讲的挺好，建议阅读学习。</p>
+<p><img src="/images/sgemm/data/result_2.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step2.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<div class="sourceCode" id="cb4"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i <span class="op">+=</span> DGEMM_MR <span class="op">)</span> <span class="op">{</span>          <span class="co">// Start 2-nd loop</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j <span class="op">+=</span> DGEMM_NR <span class="op">)</span> <span class="op">{</span>        <span class="co">// Start 1-st loop</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        AddDot_4x4_opt<span class="op">(</span> k<span class="op">,</span> <span class="op">&amp;</span>A<span class="op">(</span> i<span class="op">,</span> <span class="dv">0</span> <span class="op">),</span> lda<span class="op">,</span> <span class="op">&amp;</span>B<span class="op">(</span> <span class="dv">0</span><span class="op">,</span> j <span class="op">),</span> ldb<span class="op">,</span> <span class="op">&amp;</span>C<span class="op">(</span> i<span class="op">,</span> j <span class="op">),</span> ldc <span class="op">);</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>                                          <span class="co">// End   1-st loop</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>                                              <span class="co">// End   2-nd loop</span></span></code></pre></div></div>
+<p><img src="/images/sgemm/pics/gemm_block.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p>为了避免多余的 cache 换入换出，于是进行分块处理。<a href="https://zhuanlan.zhihu.com/p/342923482">浅谈分块矩阵优化方法为什么有用</a>一文讲的挺好，建议阅读学习。</p>
 <p>版本2进行了分块操作后，性能仍然不理想，这是因为，这个版本只是表面逻辑上实现了分块，块内的计算还有一些小技巧没有应用。</p>
 <h3 id="version-3-分块优化版本">Version 3: 分块优化版本</h3>
-<p><img src=/images/sgemm/data/result_3.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step3.webp width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_3.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step3.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>增加了AddDot_4x4_opt</p>
-<p>在<a target="_blank" rel="noopener" href="https://github.com/flame/blislab/blob/master/tutorial.pdf">BLISlab-tutorial</a>中提到了几个小技巧：</p>
+<p>在<a href="https://github.com/flame/blislab/blob/master/tutorial.pdf">BLISlab-tutorial</a>中提到了几个小技巧：</p>
 <ul>
 <li>循环展开 2.4.2 Loop unrolling
 <ul>
@@ -445,15 +158,15 @@
 <p>使用了这个技巧后，这个版本性能有了大幅度的提升！</p>
 <p>然而，这个版本对于尺寸较大的矩阵，性能仍然比较低。查找原因，比如访问B[0,0], B[0,1], B[0,2], B[0,3]后，访问B[1,0]的时候，当尺寸较大的时候必定<code>cache miss</code>。因此，如果能提前把数据重新排列就好了。</p>
 <h3 id="version-4-b-prepack版本">Version 4: B prepack版本</h3>
-<p><img src=/images/sgemm/data/result_4.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step4.webp width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_4.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step4.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>我默认矩阵B是<strong>参数</strong>，所以可以提前进行<code>pack</code>操作。版本4对矩阵B进行了<code>prepack</code>，性能更进一步！</p>
 <p>性能提升的原因很明显：访问矩阵 B 的 <code>cache miss</code> 明显减少了。这也是我第一次深刻意识到模型推理前对神经网络权重做<code>prepack</code>的重要性。</p>
 <p>可以看到，当尺寸比较大的时候，性能还是有所下降的。这应该是对矩阵A访问的 <code>cache miss</code> 比较多。要对A做 <code>pack</code> 吗？</p>
 <p>我默认矩阵A是<strong>输入</strong>，因此对A做 <code>pack</code> 的话是不能提前做的，是要算在整体时间内的。那么，有必要吗？</p>
 <h3 id="version-5-a-pack-b-prepack版本">Version 5: A pack &amp; B prepack版本</h3>
-<p><img src=/images/sgemm/data/result_5.png width=70%  loading="lazy" decoding="async" /></p>
-<p><img src=/images/sgemm/pics/step5.webp width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_5.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
+<p><img src="/images/sgemm/pics/step5.webp" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>在版本4的基础上，版本5对矩阵A进行了<code>pack</code></p>
 <p>这里默认矩阵A是<strong>输入</strong>，所以需要在计算过程中进行<code>pack</code>操作，这个耗时是要放在计时里面的。</p>
 <p>结果还是让人欣喜的，尤其是在大尺寸矩阵上，取得了进一步的性能提升。</p>
@@ -461,184 +174,88 @@
 <p>目前思路方面的优化基本到头了，在计算过程中做一些<code>preload</code>是值得尝试一下的。</p>
 <p>接下来上汇编，搞向量计算，以及在汇编里面做<code>preload</code>。</p>
 <h3 id="version-6-汇编版本">Version 6: 汇编版本</h3>
-<p><img src=/images/sgemm/data/result_6.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_6.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>简要说明：A没有<code>pack</code>，B进行了16个数的<code>prepack</code>。</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ( i = <span class="number">0</span>; i &lt; m; i += DGEMM_MR ) &#123;       <span class="comment">// Start 2-nd loop</span></span><br><span class="line">    <span class="type">int</span> mb = DGEMM_MR;</span><br><span class="line">    <span class="keyword">if</span>((m - i) &lt; DGEMM_MR) mb = m - i; </span><br><span class="line">    <span class="keyword">for</span> ( j = <span class="number">0</span>; j &lt; n; j += DGEMM_NR ) &#123;   <span class="comment">// Start 1-st loop</span></span><br><span class="line">        <span class="type">int</span> nb = DGEMM_NR;</span><br><span class="line">        <span class="keyword">if</span>((n - j) &lt; DGEMM_NR) nb = n - j; </span><br><span class="line">        RvvSgemm4x16(   nb,                 <span class="comment">// nr &lt;= 16, a0</span></span><br><span class="line">                        mb,                 <span class="comment">// mr &lt;= 4,  a1</span></span><br><span class="line">                        k,                  <span class="comment">// astride = k*sizeof(float), a2</span></span><br><span class="line">                        &amp;A[i * k],          <span class="comment">// mr * k,   a3</span></span><br><span class="line">                        &amp;packB[j * k],      <span class="comment">// k * 16,   a4</span></span><br><span class="line">                        &amp;C( i, j ),         <span class="comment">// mr * nr,  a5</span></span><br><span class="line">                        n * <span class="keyword">sizeof</span>(<span class="type">float</span>),  <span class="comment">// Len(N) * sizeof(float), a6</span></span><br><span class="line">                        bias</span><br><span class="line">                    );</span><br><span class="line">    &#125;                                       <span class="comment">// End   1-st loop</span></span><br><span class="line">&#125;                                           <span class="comment">// End   2-nd loop</span></span><br></pre></td></tr></table></figure>
+<div class="sourceCode" id="cb5"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i <span class="op">+=</span> DGEMM_MR <span class="op">)</span> <span class="op">{</span>       <span class="co">// Start 2-nd loop</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mb <span class="op">=</span> DGEMM_MR<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">((</span>m <span class="op">-</span> i<span class="op">)</span> <span class="op">&lt;</span> DGEMM_MR<span class="op">)</span> mb <span class="op">=</span> m <span class="op">-</span> i<span class="op">;</span> </span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j <span class="op">+=</span> DGEMM_NR <span class="op">)</span> <span class="op">{</span>   <span class="co">// Start 1-st loop</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> nb <span class="op">=</span> DGEMM_NR<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span><span class="op">((</span>n <span class="op">-</span> j<span class="op">)</span> <span class="op">&lt;</span> DGEMM_NR<span class="op">)</span> nb <span class="op">=</span> n <span class="op">-</span> j<span class="op">;</span> </span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        RvvSgemm4x16<span class="op">(</span>   nb<span class="op">,</span>                 <span class="co">// nr &lt;= 16, a0</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                        mb<span class="op">,</span>                 <span class="co">// mr &lt;= 4,  a1</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                        k<span class="op">,</span>                  <span class="co">// astride = k*sizeof(float), a2</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>A<span class="op">[</span>i <span class="op">*</span> k<span class="op">],</span>          <span class="co">// mr * k,   a3</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>packB<span class="op">[</span>j <span class="op">*</span> k<span class="op">],</span>      <span class="co">// k * 16,   a4</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>C<span class="op">(</span> i<span class="op">,</span> j <span class="op">),</span>         <span class="co">// mr * nr,  a5</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                        n <span class="op">*</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">float</span><span class="op">),</span>  <span class="co">// Len(N) * sizeof(float), a6</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                        bias</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>                    <span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>                                       <span class="co">// End   1-st loop</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>                                           <span class="co">// End   2-nd loop</span></span></code></pre></div></div>
 <p>关于 <code>rvv</code> 指令的使用，我认为<code>vsetvli</code> 是灵魂，<code>vfmacc.vf</code> 是主力。</p>
-<p>关于这些内容，我从<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>学到了很多，他们可真专业啊！建议理论指导和知识点学习去他们那里学，向 <code>OpenPPL</code> 致敬！</p>
+<p>关于这些内容，我从<a href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>学到了很多，他们可真专业啊！建议理论指导和知识点学习去他们那里学，向 <code>OpenPPL</code> 致敬！</p>
 <p>至于汇编算子，汇编里面的小细节就多了，强烈吐槽：<strong>写汇编真烦人啊！尤其是 debug 过程，很折磨人。</strong> 我上次写汇编还是本科上课的时候，重新拾起还是有一些新奇和兴奋的，而且能够非常细粒度的控制算子执行，成就感还是很大的。</p>
 <p>关于汇编文件具体怎么实现的，我认为最快的方式就是去看汇编代码。这里就不多做解释了</p>
 <p>需要注意的是，这个版本效果很差，这是为什么呢？又是 <strong>循环顺序</strong> 的问题。</p>
 <h3 id="version-7-汇编版本-调换循环顺序">Version 7: 汇编版本 调换循环顺序</h3>
-<p><img src=/images/sgemm/data/result_7.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_7.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>简要说明：A没有<code>pack</code>，B进行了16个数的<code>prepack</code>。</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ( j = <span class="number">0</span>; j &lt; n; j += DGEMM_NR ) &#123;       <span class="comment">// Start 2-st loop</span></span><br><span class="line">    <span class="type">int</span> nb = DGEMM_NR;</span><br><span class="line">    <span class="keyword">if</span>((n - j) &lt; DGEMM_NR) nb = n - j; </span><br><span class="line">    <span class="keyword">for</span> ( i = <span class="number">0</span>; i &lt; m; i += DGEMM_MR ) &#123;   <span class="comment">// Start 1-nd loop</span></span><br><span class="line">        <span class="type">int</span> mb = DGEMM_MR;</span><br><span class="line">        <span class="keyword">if</span>((m - i) &lt; DGEMM_MR) mb = m - i; </span><br><span class="line">        RvvSgemm4x16(   nb,                 <span class="comment">// nr &lt;= 16, a0</span></span><br><span class="line">                        mb,                 <span class="comment">// mr &lt;= 4,  a1</span></span><br><span class="line">                        k,                  <span class="comment">// astride = k*sizeof(float), a2</span></span><br><span class="line">                        &amp;A[i * k],          <span class="comment">// mr * k,   a3</span></span><br><span class="line">                        &amp;packB[j * k],      <span class="comment">// k * 16,   a4</span></span><br><span class="line">                        &amp;C( i, j ),         <span class="comment">// mr * nr,  a5</span></span><br><span class="line">                        n * <span class="keyword">sizeof</span>(<span class="type">float</span>),  <span class="comment">// Len(N) * sizeof(float), a6</span></span><br><span class="line">                        bias</span><br><span class="line">                    );</span><br><span class="line">    &#125;                                       <span class="comment">// End   1-st loop</span></span><br><span class="line">&#125;                                           <span class="comment">// End   2-nd loop</span></span><br></pre></td></tr></table></figure>
+<div class="sourceCode" id="cb6"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j <span class="op">+=</span> DGEMM_NR <span class="op">)</span> <span class="op">{</span>       <span class="co">// Start 2-st loop</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> nb <span class="op">=</span> DGEMM_NR<span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">((</span>n <span class="op">-</span> j<span class="op">)</span> <span class="op">&lt;</span> DGEMM_NR<span class="op">)</span> nb <span class="op">=</span> n <span class="op">-</span> j<span class="op">;</span> </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i <span class="op">+=</span> DGEMM_MR <span class="op">)</span> <span class="op">{</span>   <span class="co">// Start 1-nd loop</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> mb <span class="op">=</span> DGEMM_MR<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span><span class="op">((</span>m <span class="op">-</span> i<span class="op">)</span> <span class="op">&lt;</span> DGEMM_MR<span class="op">)</span> mb <span class="op">=</span> m <span class="op">-</span> i<span class="op">;</span> </span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        RvvSgemm4x16<span class="op">(</span>   nb<span class="op">,</span>                 <span class="co">// nr &lt;= 16, a0</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                        mb<span class="op">,</span>                 <span class="co">// mr &lt;= 4,  a1</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                        k<span class="op">,</span>                  <span class="co">// astride = k*sizeof(float), a2</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>A<span class="op">[</span>i <span class="op">*</span> k<span class="op">],</span>          <span class="co">// mr * k,   a3</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>packB<span class="op">[</span>j <span class="op">*</span> k<span class="op">],</span>      <span class="co">// k * 16,   a4</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                        <span class="op">&amp;</span>C<span class="op">(</span> i<span class="op">,</span> j <span class="op">),</span>         <span class="co">// mr * nr,  a5</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>                        n <span class="op">*</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">float</span><span class="op">),</span>  <span class="co">// Len(N) * sizeof(float), a6</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>                        bias</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>                    <span class="op">);</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>                                       <span class="co">// End   1-st loop</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>                                           <span class="co">// End   2-nd loop</span></span></code></pre></div></div>
 <p>调换了循环的次序，先n方向后m方向，性能大大提升。</p>
 <p>但是，大尺寸矩阵的性能还不是很好。究其原因，还是在访存上。大尺寸矩阵的计算在<code>roofline</code>模型里属于是<strong>计算密集型</strong>，理想情况是<strong>计算的时间</strong>和<strong>访存的时间</strong>尽可能重叠，而现在基本是花很多时间在访存了（又是因为<code>cache miss</code>！）。</p>
 <h3 id="version-8-汇编版本-加入preload">Version 8: 汇编版本 加入preload</h3>
-<p><img src=/images/sgemm/data/result_8.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_8.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>简要说明：A没有<code>pack</code>，B进行了16个数的<code>prepack</code>，做了 <code>preload</code> 操作。</p>
 <p>性能相对爆炸！最高达到了 <code>2.212 GFLOPS</code>。</p>
 <p>核心操作：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">vfmacc.vf v16,  ft0, v0</span><br><span class="line">vlw.v v4, (bp0)         # b0&#x27;-&gt;v4</span><br><span class="line">flw fs4, 384(bp0)       # pre-load B</span><br><span class="line">addi bp0,bp0,64</span><br><span class="line">vfmacc.vf v20,  ft1, v0</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>assembly</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="assembly"><code>vfmacc.vf v16,  ft0, v0
+vlw.v v4, (bp0)         # b0'-&gt;v4
+flw fs4, 384(bp0)       # pre-load B
+addi bp0,bp0,64
+vfmacc.vf v20,  ft1, v0</code></pre></div>
 <p>在 <code>vfmacc.vf</code> 之间加入一些 <code>load</code> 操作，把之后要用到的数据提前<code>load</code>到<code>cache</code>中，可以大大降低 <code>cache miss</code>。</p>
 <p>我最开始很疑惑——这样看代码明明也是顺序计算，怎么做到<strong>计算的时间</strong>和<strong>访存的时间</strong>重叠的呢？直到后来了解到<code>cacheline</code>的原理才明白这里的精髓，果然基础知识很重要啊。</p>
 <h3 id="version-9-汇编版本-a做pack">Version 9: 汇编版本 A做pack</h3>
-<p><img src=/images/sgemm/data/result_9.png width=70%  loading="lazy" decoding="async" /></p>
+<p><img src="/images/sgemm/data/result_9.png" width="70%" loading="lazy" decoding="async" alt="文章插图"></p>
 <p>按照之前的经验，也尝试对 矩阵A 做了一下 <code>pack</code>，出乎意料的是结果不是很好。稍微分析了一下，应该是这个版本的汇编对 矩阵A 的<code>preload</code>写得不是很好。</p>
 <p>上个版本虽然对A没有pack，但是对4排的A都有<code>preload</code>，所以也算是解决了矩阵A的 <code>cache miss</code>的痛点吧。</p>
 <h2 id="总结">总结</h2>
 <p>要想继续优化这个算子，后续要做的事情还有很多，比如在汇编里面重排流水线。</p>
-<p>在<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>中也提到，如果使用 vf 指令，能够达到它理论峰值的 80%，即 4*80%，3.2GFLOPs。我现在只有<code>2.121 GFLOPS</code>，理论上还是有很大优化空间的。</p>
+<p>在<a href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a>中也提到，如果使用 vf 指令，能够达到它理论峰值的 80%，即 4*80%，3.2GFLOPs。我现在只有<code>2.121 GFLOPS</code>，理论上还是有很大优化空间的。</p>
 <p>另外， RVV目前用的是<code>0.7.1</code>版本，感觉RVV的指令优化还是有很多工作要做，比如，目前遇到最严重的<code>vlw</code>效率低的问题。</p>
 <p>总之，做这些工作让我从很多大佬那里学到了很多知识，非常感谢。同时也希望本文能帮助到更多的人。</p>
 <h2 id="致谢">致谢</h2>
 <ul>
-<li><p><a target="_blank" rel="noopener" href="https://github.com/flame/blislab">BLISlab: A Sandbox for Optimizing GEMM</a></p>
+<li><p><a href="https://github.com/flame/blislab">BLISlab: A Sandbox for Optimizing GEMM</a></p>
 <p>这个项目让我了解了如何优化GEMM。</p></li>
-<li><p><a target="_blank" rel="noopener" href="https://github.com/surez-ok/blislab_riscv">riscv平台优化矩阵乘(基于blislab优化实践)</a></p>
+<li><p><a href="https://github.com/surez-ok/blislab_riscv">riscv平台优化矩阵乘(基于blislab优化实践)</a></p>
 <p>我基于这个项目进行了实验和探索。</p></li>
 <li><p>感谢丁大佬的指导。</p></li>
 </ul>
 <h2 id="参考文章">参考文章</h2>
-<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a></p>
-<p><a target="_blank" rel="noopener" href="http://riscvbook.com/">RISC-V-Reader</a></p>
-<p><a target="_blank" rel="noopener" href="https://github.com/riscv/riscv-v-spec/releases">riscv-v-spec-0.7.1</a></p>
-<p><a target="_blank" rel="noopener" href="https://www.cs.utexas.edu/users/pingali/CS378/2008sp/papers/gotoPaper.pdf">Anatomy of High-Performance Matrix Multiplication</a></p>
-<p><a target="_blank" rel="noopener" href="https://developer.huawei.com/consumer/cn/forum/topic/0201105374686101528">编译器优化丨Cache优化</a></p>
-<p><a target="_blank" rel="noopener" href="https://www.leiphone.com/category/yanxishe/Puevv3ZWxn0heoEv.html">OpenBLAS项目与矩阵乘法优化 | AI 研习社</a></p>
-<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/34204282">Roofline Model与深度学习模型的性能分析</a></p>
-<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/342923482">浅谈分块矩阵优化方法为什么有用</a></p>
-
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-          <div class="reward-container">
-  <div>请我一杯咖啡吧！</div>
-  <button>
-    赞赏
-  </button>
-  <div class="post-reward">
-      <div>
-        <img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee">
-        <span>Buymeacoffee</span>
-      </div>
-      <div>
-        <img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu 微信">
-        <span>微信</span>
-      </div>
-      <div>
-        <img src="/images/money/alipay.jpg" alt="Zhao Dongyu 支付宝">
-        <span>支付宝</span>
-      </div>
-
-  </div>
-</div>
-
-          <div class="post-tags">
-              <a href="/tags/RISCV/" rel="tag"># RISCV</a>
-              <a href="/tags/GEMM/" rel="tag"># GEMM</a>
-              <a href="/tags/HPC/" rel="tag"># HPC</a>
-          </div>
-
-        
-
-          <div class="post-nav">
-            <div class="post-nav-item">
-                <a href="/2024/02/26/103_sgemm_riscv_en/" rel="prev" title="Optimize sgemm on RISC-V platform">
-                  <i class="fa fa-angle-left"></i> Optimize sgemm on RISC-V platform
-                </a>
-            </div>
-            <div class="post-nav-item">
-                <a href="/2024/08/12/101_WeightonlyGEMM:%20dequantize_s4_to_fp16x2%E4%BB%A3%E7%A0%81%E8%A7%A3%E6%9E%90/" rel="next" title="WeightonlyGEMM:dequantize_s4_to_fp16x2代码解析">
-                  WeightonlyGEMM:dequantize_s4_to_fp16x2代码解析 <i class="fa fa-angle-right"></i>
-                </a>
-            </div>
-          </div>
-    </footer>
-  </article>
-</div>
-
-
-
-
-
-
-</div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-
-  <div class="copyright">
-    &copy; 
-    <span itemprop="copyrightYear">2026</span>
-    <span class="with-love">
-      <i class="fa fa-user-astronaut"></i>
-    </span>
-    <span class="author" itemprop="copyrightHolder">Zhao Dongyu</span>
-  </div>
-<div class="wordcount">
-  <span class="post-meta-item">
-    <span class="post-meta-item-icon">
-      <i class="fa fa-chart-line"></i>
-    </span>
-      <span>站点总字数：</span>
-    <span title="站点总字数">102k</span>
-  </span>
-  <span class="post-meta-item">
-    <span class="post-meta-item-icon">
-      <i class="fa fa-coffee"></i>
-    </span>
-      <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">6:12</span>
-  </span>
-</div>
-<div class="busuanzi-count">
-    <span class="post-meta-item" id="busuanzi_container_site_uv">
-      <span class="post-meta-item-icon">
-        <i class="fa fa-user"></i>
-      </span>
-      <span class="site-uv" title="总访客量">
-        <span id="busuanzi_value_site_uv"></span>
-      </span>
-    </span>
-    <span class="post-meta-item" id="busuanzi_container_site_pv">
-      <span class="post-meta-item-icon">
-        <i class="fa fa-eye"></i>
-      </span>
-      <span class="site-pv" title="总访问量">
-        <span id="busuanzi_value_site_pv"></span>
-      </span>
-    </span>
-</div>
-  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
-  </div>
-
-    </div>
-  </footer>
-
-  
-  <div class="toggle sidebar-toggle" role="button">
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-  </div>
-  <div class="back-to-top" role="button" aria-label="返回顶部">
-    <i class="fa fa-arrow-up fa-lg"></i>
-    <span>0%</span>
-  </div>
-  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
-
-  <a href="https://github.com/Zhao-Dongyu" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
-
-<noscript>
-  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
-</noscript>
-
-</body>
-</html>
+<p><a href="https://zhuanlan.zhihu.com/p/474684731">OpenPPL 公开课 | RISC-V 技术解析</a></p>
+<p><a href="http://riscvbook.com/">RISC-V-Reader</a></p>
+<p><a href="https://github.com/riscv/riscv-v-spec/releases">riscv-v-spec-0.7.1</a></p>
+<p><a href="https://www.cs.utexas.edu/users/pingali/CS378/2008sp/papers/gotoPaper.pdf">Anatomy of High-Performance Matrix Multiplication</a></p>
+<p><a href="https://developer.huawei.com/consumer/cn/forum/topic/0201105374686101528">编译器优化丨Cache优化</a></p>
+<p><a href="https://www.leiphone.com/category/yanxishe/Puevv3ZWxn0heoEv.html">OpenBLAS项目与矩阵乘法优化 | AI 研习社</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/34204282">Roofline Model与深度学习模型的性能分析</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/342923482">浅谈分块矩阵优化方法为什么有用</a></p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>感谢阅读，欢迎交流与指正。</p><a href="mailto:zhaodongyu1024@gmail.com">与我交流</a><section class="reward-container" aria-labelledby="reward-title"><h2 id="reward-title">请我一杯咖啡吧！</h2><div class="post-reward"><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu 微信" width="180" height="180" loading="lazy" decoding="async"><figcaption>微信</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu 支付宝" width="180" height="180" loading="lazy" decoding="async"><figcaption>支付宝</figcaption></figure></div></section><div class="post-tags"><a href="/tags/RISCV/">#RISCV</a><a href="/tags/GEMM/">#GEMM</a><a href="/tags/HPC/">#HPC</a></div></div></article><aside class="reading-aside" aria-label="文章导航"><div class="toc-sticky"><a href="/blog/?topic=systems" class="toc-topic">AI 系统与性能</a><p class="toc-title">本文目录</p><nav class="desktop-toc" aria-label="文章目录"><ol><li><a href="#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86" data-toc-link="预备知识">预备知识</a></li><li><a href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" data-toc-link="准备工作">准备工作</a><ol><li><a href="#%E6%B5%8B%E8%AF%95%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91" data-toc-link="测试交叉编译">测试交叉编译</a></li><li><a href="#%E5%86%85%E5%AD%98%E5%B8%A6%E5%AE%BD%E6%B5%8B%E8%AF%95" data-toc-link="内存带宽测试">内存带宽测试</a></li><li><a href="#roofline%E6%A8%A1%E5%9E%8B" data-toc-link="roofline模型">roofline模型</a></li></ol></li><li><a href="#sgemm%E4%BC%98%E5%8C%96" data-toc-link="sgemm优化">sgemm优化</a><ol><li><a href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E" data-toc-link="使用说明">使用说明</a></li><li><a href="#version-0-naive%E7%89%88%E6%9C%AC" data-toc-link="version-0-naive版本">Version 0: naive版本</a></li><li><a href="#version-1-%E5%BE%AA%E7%8E%AF%E4%BA%A4%E6%8D%A2%E7%89%88%E6%9C%AC" data-toc-link="version-1-循环交换版本">Version 1: 循环交换版本</a></li><li><a href="#version-2-%E5%88%86%E5%9D%97%E7%89%88%E6%9C%AC" data-toc-link="version-2-分块版本">Version 2: 分块版本</a></li><li><a href="#version-3-%E5%88%86%E5%9D%97%E4%BC%98%E5%8C%96%E7%89%88%E6%9C%AC" data-toc-link="version-3-分块优化版本">Version 3: 分块优化版本</a></li><li><a href="#version-4-b-prepack%E7%89%88%E6%9C%AC" data-toc-link="version-4-b-prepack版本">Version 4: B prepack版本</a></li><li><a href="#version-5-a-pack-b-prepack%E7%89%88%E6%9C%AC" data-toc-link="version-5-a-pack-b-prepack版本">Version 5: A pack &amp; B prepack版本</a></li><li><a href="#version-6-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC" data-toc-link="version-6-汇编版本">Version 6: 汇编版本</a></li><li><a href="#version-7-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E8%B0%83%E6%8D%A2%E5%BE%AA%E7%8E%AF%E9%A1%BA%E5%BA%8F" data-toc-link="version-7-汇编版本-调换循环顺序">Version 7: 汇编版本 调换循环顺序</a></li><li><a href="#version-8-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-%E5%8A%A0%E5%85%A5preload" data-toc-link="version-8-汇编版本-加入preload">Version 8: 汇编版本 加入preload</a></li><li><a href="#version-9-%E6%B1%87%E7%BC%96%E7%89%88%E6%9C%AC-a%E5%81%9Apack" data-toc-link="version-9-汇编版本-a做pack">Version 9: 汇编版本 A做pack</a></li></ol></li><li><a href="#%E6%80%BB%E7%BB%93" data-toc-link="总结">总结</a></li><li><a href="#%E8%87%B4%E8%B0%A2" data-toc-link="致谢">致谢</a></li><li><a href="#%E5%8F%82%E8%80%83%E6%96%87%E7%AB%A0" data-toc-link="参考文章">参考文章</a></li></ol></nav><div class="toc-bottom"><span>阅读进度 <span id="progress-label">0%</span></span><a href="#main">回到顶部</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>继续阅读 <span>KEEP EXPLORING</span></h2><a href="/blog/" class="quiet-link">全部文章</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI 系统与性能</span></div><h3><a href="/2025/08/13/127_MXFP4/">MXFP4 初探</a></h3><p>理解 MXFP4 的数据表示、共享缩放因子，以及它在大模型训练和推理中的应用。</p></div><span class="row-reading">约 9 分钟</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI 系统与性能</span></div><h3><a href="/2025/08/01/126_Acceleration_on_RTX4090/">在RTX4090上做加速</a></h3><p>围绕 FP16 Accumulate，探索 Tensor Core 吞吐量、精度损失与真实模型的加速效果。</p></div><span class="row-reading">约 16 分钟</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="查看大图"><button type="button" class="dialog-close" aria-label="关闭大图">关闭 <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script type="module">document.querySelectorAll(`.copy-code`).forEach(e=>e.addEventListener(`click`,async()=>{let t=e.closest(`.code-block`)?.querySelector(`pre`);try{await navigator.clipboard.writeText(t?.textContent||``),e.textContent=`已复制`}catch{e.textContent=`请选中代码复制`}setTimeout(()=>{e.textContent=`复制`},2e3)})),document.querySelectorAll(`.prose h2`).forEach(e=>{e.textContent?.trim()===`目录`&&e.nextElementSibling?.tagName===`OL`&&(e.classList.add(`sr-only`),e.nextElementSibling.classList.add(`legacy-toc`))});var e=[...document.querySelectorAll(`.prose h2[id], .prose h3[id]`)],t=[...document.querySelectorAll(`[data-toc-link]`)],n=!1;function r(){let r=document.querySelector(`.reading-content`),i=r?r.offsetTop:0,a=(r?.offsetHeight||document.body.scrollHeight)-innerHeight,o=Math.max(0,Math.min(100,Math.round((scrollY-i)/Math.max(1,a)*100))),s=document.querySelector(`#progress-bar`);s&&(s.style.width=`${o}%`);let c=document.querySelector(`#progress-label`);c&&(c.textContent=`${o}%`);let l=``;for(let t of e)t.getBoundingClientRect().top<=150&&(l=t.id);t.forEach(e=>{e.dataset.tocLink===l?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)}),n=!1}addEventListener(`scroll`,()=>{n||(n=!0,requestAnimationFrame(r))},{passive:!0}),r();var i=document.querySelector(`#image-dialog`),a=document.querySelector(`#zoomed-image`),o=document.querySelector(`#zoomed-caption`);document.querySelectorAll(`.prose img`).forEach(e=>{if(e.closest(`a`))return;e.tabIndex=0,e.setAttribute(`role`,`button`),e.setAttribute(`aria-label`,`放大图片：${e.alt}`);let t=()=>{a&&i&&(a.src=e.currentSrc||e.src,a.alt=e.alt,o&&(o.textContent=e.alt===`文章插图`?``:e.alt),i.showModal())};e.addEventListener(`click`,t),e.addEventListener(`keydown`,e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),t())})}),i?.querySelector(`button`)?.addEventListener(`click`,()=>i.close()),i?.addEventListener(`click`,e=>{e.target===i&&i.close()}),document.querySelectorAll(`.mobile-toc a`).forEach(e=>e.addEventListener(`click`,()=>{let t=e.closest(`details`);t&&(t.open=!1)}));</script><footer class="site-footer shell"><div><a href="/" class="footer-name">Zhao Dongyu</a><p>保持好奇，持续记录。</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=()=>{let t=document.documentElement.dataset.theme===`dark`;e?.setAttribute(`aria-label`,t?`切换浅色模式`:`切换深色模式`),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,t?`#141917`:`#ffffff`)};t(),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}t()});</script></body></html>

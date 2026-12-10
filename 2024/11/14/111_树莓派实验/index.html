@@ -1,338 +1,40 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
-<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
-
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
-  <link rel="mask-icon" href="/images/logo.svg" color="#222">
-
-<link rel="stylesheet" href="/css/main.css">
-
-
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
-
-<script class="next-config" data-name="main" type="application/json">{"hostname":"zhao-dongyu.github.io","root":"/","images":"/images","scheme":"Pisces","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
-
-    <meta name="description" content="做一些在树莓派zero w 上面的实验，这里记录一下整体流程。">
-<meta property="og:type" content="article">
-<meta property="og:title" content="树莓派Zero实验">
-<meta property="og:url" content="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/">
-<meta property="og:site_name" content="Zhao Dongyu&#39;s Blog">
-<meta property="og:description" content="做一些在树莓派zero w 上面的实验，这里记录一下整体流程。">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2024-11-13T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-03T10:51:02.273Z">
-<meta property="article:author" content="Zhao Dongyu">
-<meta property="article:tag" content="Raspberry">
-<meta property="article:tag" content="Tech">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png">
-
-
-<link rel="canonical" href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/">
-
-
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/","path":"2024/11/14/111_树莓派实验/","title":"树莓派Zero实验"}</script>
-
-<script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>树莓派Zero实验 | Zhao Dongyu's Blog</title>
-  
-  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-47NXH2LPKW","only_pageview":true,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
-
-
-
-
-
-
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
-<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
-<script src="/js/third-party/search/local-search.js" defer></script>
-
-
-
-
-
-
-
-  
-  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-
-
-
-
-  
-
-  <script class="next-config" data-name="enableMath" type="application/json">true</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"ams","display_overflow":"linebreak","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
-<script src="/js/third-party/math/mathjax.js" defer></script>
-
-
-
-  <noscript>
-    <link rel="stylesheet" href="/css/noscript.css">
-  </noscript>
-<link rel="alternate" href="/atom.xml" title="Zhao Dongyu's Blog" type="application/atom+xml">
-</head>
-
-<body itemscope itemtype="http://schema.org/WebPage">
-  <div class="headband"></div>
-
-  <main class="main">
-    <div class="column">
-      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
-      <i class="fa fa-search fa-fw fa-lg"></i>
-  </div>
-
-  <div class="site-meta">
-
-    <a href="/" class="brand" rel="start">
-      <i class="logo-line"></i>
-      <p class="site-title">Zhao Dongyu's Blog</p>
-      <i class="logo-line"></i>
-    </a>
-      <p class="site-subtitle" itemprop="description">A life which is unexamined is not worth living.</p>
-  </div>
-
-  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
-      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
-  </div>
-</div>
-
-
-
-<nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-博客"><a href="/blog/" rel="section"><i class="fa fa-pen-nib fa-fw"></i>博客</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-layer-group fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-rss"><a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>RSS</a></li>
-      <li class="menu-item menu-item-search">
-        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
-        </a>
-      </li>
-  </ul>
-</nav>
-
-
-
-  
-  <template id="search-popup-template"><div class="search-pop-overlay">
-    <div class="popup search-popup">
-      <div class="search-header">
-        <span class="search-icon">
-          <i class="fa fa-search"></i>
-        </span>
-        <div class="search-input-container">
-          <input autocomplete="off" autocapitalize="off" maxlength="80"
-                placeholder="搜索..." spellcheck="false"
-                type="search" class="search-input">
-        </div>
-        <span class="popup-btn-close" role="button">
-          <i class="fa fa-times-circle"></i>
-        </span>
-      </div>
-      <div class="search-result-container">
-        <div class="search-result-icon">
-          <i class="fa fa-spinner fa-pulse fa-5x"></i>
-        </div>
-      </div>
-    </div>
-  </div></template>
-
-</header>
-        
-  
-  <aside class="sidebar">
-
-    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-toc">
-          文章目录
-        </li>
-        <li class="sidebar-nav-overview">
-          站点概览
-        </li>
-      </ul>
-
-      <div class="sidebar-panel-container">
-        <!--noindex-->
-        <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="nav-number">1.</span> <span class="nav-text">准备工作</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%91%E8%8E%93%E6%B4%BEzero-w"><span class="nav-number">2.</span> <span class="nav-text">树莓派zero w</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E4%BF%A1%E6%81%AF"><span class="nav-number">2.1.</span> <span class="nav-text">架构信息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#cpu-%E4%BF%A1%E6%81%AF"><span class="nav-number">2.2.</span> <span class="nav-text">CPU 信息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E9%A2%91"><span class="nav-number">2.3.</span> <span class="nav-text">主频</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B8%A9%E5%BA%A6"><span class="nav-number">2.4.</span> <span class="nav-text">温度</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91"><span class="nav-number">3.</span> <span class="nav-text">交叉编译</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%BD%AF%E4%BB%B6%E4%BF%A1%E6%81%AF"><span class="nav-number">4.</span> <span class="nav-text">软件信息</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8A%A0%E9%80%9F"><span class="nav-number">5.</span> <span class="nav-text">加速？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#section"><span class="nav-number">6.</span> <span class="nav-text">2024-11-17</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%90%AD%E5%BB%BAtflm"><span class="nav-number">7.</span> <span class="nav-text">搭建TFLM</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90"><span class="nav-number">8.</span> <span class="nav-text">数据分析</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#lenet-5-%E6%A8%A1%E5%9E%8B"><span class="nav-number">8.1.</span> <span class="nav-text">lenet-5 模型</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%80%9F%E5%BA%A6%E6%B5%8B%E8%AF%95"><span class="nav-number">8.1.1.</span> <span class="nav-text">速度测试</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#heap%E6%B5%8B%E8%AF%95"><span class="nav-number">8.1.2.</span> <span class="nav-text">heap测试</span></a></li></ol></li></ol></li></ol></div>
-        </div>
-        <!--/noindex-->
-
-        <div class="site-overview-wrap sidebar-panel">
-          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
-    <img class="site-author-image" itemprop="image" alt="Zhao Dongyu"
-      src="/images/zhaodongyu-transparent.png">
-  <p class="site-author-name" itemprop="name">Zhao Dongyu</p>
-  <div class="site-description" itemprop="description">AI systems, high-performance computing, and edge intelligence.</div>
-</div>
-<div class="site-state-wrap animated">
-  <nav class="site-state">
-      <div class="site-state-item site-state-posts">
-        <a href="/archives/">
-          <span class="site-state-item-count">41</span>
-          <span class="site-state-item-name">日志</span>
-        </a>
-      </div>
-      <div class="site-state-item site-state-categories">
-          <a href="/categories/">
-        <span class="site-state-item-count">2</span>
-        <span class="site-state-item-name">分类</span></a>
-      </div>
-      <div class="site-state-item site-state-tags">
-          <a href="/tags/">
-        <span class="site-state-item-count">48</span>
-        <span class="site-state-item-name">标签</span></a>
-      </div>
-  </nav>
-</div>
-  <div class="links-of-author animated">
-      <span class="links-of-author-item">
-        <a href="https://github.com/Zhao-Dongyu" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Zhao-Dongyu" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="mailto:zhaodongyu@pku.edu.cn" title="E-Mail → mailto:zhaodongyu@pku.edu.cn" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="https://stackoverflow.com/users/18783794/ak47" title="StackOverflow → https:&#x2F;&#x2F;stackoverflow.com&#x2F;users&#x2F;18783794&#x2F;ak47" rel="noopener me" target="_blank"><i class="fab fa-stack-overflow fa-fw"></i>StackOverflow</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="https://youtube.com/@andyzhao2923" title="YouTube → https:&#x2F;&#x2F;youtube.com&#x2F;@andyzhao2923" rel="noopener me" target="_blank"><i class="fab fa-youtube fa-fw"></i>YouTube</a>
-      </span>
-  </div>
-
-        </div>
-      </div>
-    </div>
-
-    
-  </aside>
-
-
-    </div>
-
-    <div class="main-inner post posts-expand">
-
-
-  
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zhaodongyu-transparent.png">
-      <meta itemprop="name" content="Zhao Dongyu">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhao Dongyu's Blog">
-      <meta itemprop="description" content="AI systems, high-performance computing, and edge intelligence.">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="树莓派Zero实验 | Zhao Dongyu's Blog">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h1 class="post-title" itemprop="name headline">
-          树莓派Zero实验
-        </h1>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-
-      <time title="创建时间：2024-11-14 00:00:00" itemprop="dateCreated datePublished" datetime="2024-11-14T00:00:00+08:00">2024-11-14</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-11-03 18:51:02" itemprop="dateModified" datetime="2026-11-03T18:51:02+08:00">2026-11-03</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
-        </span>
-    </span>
-
-  
-    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
-      <span class="post-meta-item-icon">
-        <i class="far fa-eye"></i>
-      </span>
-      <span class="post-meta-item-text">阅读次数：</span>
-      <span id="busuanzi_value_page_pv"></span>
-    </span>
-    <span class="post-meta-break"></span>
-    <span class="post-meta-item" title="本文字数">
-      <span class="post-meta-item-icon">
-        <i class="far fa-file-lines"></i>
-      </span>
-      <span class="post-meta-item-text">本文字数：</span>
-      <span>2.9k</span>
-    </span>
-    <span class="post-meta-item" title="阅读时长">
-      <span class="post-meta-item-icon">
-        <i class="far fa-clock"></i>
-      </span>
-      <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>11 分钟</span>
-    </span>
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody"><p>做一些在树莓派<code>zero w</code> 上面的实验，这里记录一下整体流程。</p>
-<span id="more"></span>
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>树莓派Zero实验 · Zhao Dongyu</title><meta name="description" content="做一些在树莓派zero w 上面的实验，这里记录一下整体流程。"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32-next.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/images/apple-touch-icon-next.png"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="树莓派Zero实验 · Zhao Dongyu"><meta property="og:description" content="做一些在树莓派zero w 上面的实验，这里记录一下整体流程。"><meta property="og:url" content="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-11-14T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"树莓派Zero实验","description":"做一些在树莓派zero w 上面的实验，这里记录一下整体流程。","datePublished":"2024-11-14T00:00:00+08:00","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/about/"},"url":"https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"}</script><link rel="stylesheet" href="/_astro/Layout.Dj_fDCn8.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">跳转到正文</a><header class="site-header shell"><a class="brand" href="/" aria-label="Zhao Dongyu 首页"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">工程 · 思考 · 记录</span></span></a><nav aria-label="主导航"><a href="/">首页</a><a href="/blog/" aria-current="page">文章</a><a href="/topics/">专题</a><a href="/about/">关于</a></nav><div class="header-tools"><a class="icon-button" href="/blog/#search" aria-label="搜索文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><button class="icon-button" id="theme-btn" type="button" aria-label="切换深色模式"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/blog/">全部文章</a><span>/</span><a href="/blog/?topic=hardware">硬件与边缘计算</a></div><h1 data-pagefind-meta="title">树莓派Zero实验</h1><p class="article-deck">做一些在树莓派zero w 上面的实验，这里记录一下整体流程。</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-11-14T00:00:00+08:00">2024.11.14</time><span class="byline-divider">/</span><span>约 12 分钟</span></div></header><details class="mobile-toc" data-pagefind-ignore><summary>本文目录 <span>8 个章节</span></summary><nav aria-label="移动端文章目录"><ol><li><a href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" data-toc-link="准备工作">准备工作</a></li><li><a href="#%E6%A0%91%E8%8E%93%E6%B4%BEzero-w" data-toc-link="树莓派zero-w">树莓派zero w</a><ol><li><a href="#%E6%9E%B6%E6%9E%84%E4%BF%A1%E6%81%AF" data-toc-link="架构信息">架构信息</a></li><li><a href="#cpu-%E4%BF%A1%E6%81%AF" data-toc-link="cpu-信息">CPU 信息</a></li><li><a href="#%E4%B8%BB%E9%A2%91" data-toc-link="主频">主频</a></li><li><a href="#%E6%B8%A9%E5%BA%A6" data-toc-link="温度">温度</a></li></ol></li><li><a href="#%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91" data-toc-link="交叉编译">交叉编译</a></li><li><a href="#%E8%BD%AF%E4%BB%B6%E4%BF%A1%E6%81%AF" data-toc-link="软件信息">软件信息</a></li><li><a href="#%E5%8A%A0%E9%80%9F" data-toc-link="加速">加速？</a></li><li><a href="#section" data-toc-link="section">2024-11-17</a></li><li><a href="#%E6%90%AD%E5%BB%BAtflm" data-toc-link="搭建tflm">搭建TFLM</a></li><li><a href="#%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90" data-toc-link="数据分析">数据分析</a><ol><li><a href="#lenet-5-%E6%A8%A1%E5%9E%8B" data-toc-link="lenet-5-模型">lenet-5 模型</a></li></ol></li></ol></nav></details><div class="prose"><p>做一些在树莓派<code>zero w</code> 上面的实验，这里记录一下整体流程。</p>
+<span id="more" class="anchor-target"></span>
 <h2 id="准备工作">准备工作</h2>
-<p>在 <a target="_blank" rel="noopener" href="https://www.raspberrypi.com/software/">官网</a> 下载 <code>Raspberry Pi Imager</code> 安装 <code>Raspberry Pi OS</code>。</p>
+<p>在 <a href="https://www.raspberrypi.com/software/">官网</a> 下载 <code>Raspberry Pi Imager</code> 安装 <code>Raspberry Pi OS</code>。</p>
 <p>下载 <code>operating system image</code>，考虑到其较低的硬件配置（1GHz 单核处理器和 512MB 内存），选择使用了 <strong>Raspberry Pi OS (Legacy)</strong>，这是 A stable legacy version of Raspberry Pi OS Bullseye，具体信息是：</p>
-<pre><code>  Raspberry Pi OS (Legacy) Lite
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>  Raspberry Pi OS (Legacy) Lite
   Release date: October 22nd 2024
   System: 32-bit
   Kernel version: 6.1
   Debian version: 11 (bullseye)
   Size: 366MB
   Show SHA256 file integrity hash:
-  45dd65d579ec2b106a1e3181032144406eab61df892fcd2da8d83382fa4f7e51</code></pre>
-<p>烧录过程参照<a target="_blank" rel="noopener" href="https://www.raspberrypi.com/documentation/computers/getting-started.html">官网教程</a>一步一步走就好了。</p>
+  45dd65d579ec2b106a1e3181032144406eab61df892fcd2da8d83382fa4f7e51</code></pre></div>
+<p>烧录过程参照<a href="https://www.raspberrypi.com/documentation/computers/getting-started.html">官网教程</a>一步一步走就好了。</p>
 <p>然而没能连上网（猜测在烧录工具里设置的 wifi 密码保存是乱码），于是在Boot目录中创建名为 <code>wpa_supplicant.conf</code> 文件。</p>
 <p>将下面内容直接粘贴进去</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">country=CN</span><br><span class="line">ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev</span><br><span class="line">update_config=1</span><br><span class="line"></span><br><span class="line">network=&#123;</span><br><span class="line">   ssid=&quot;power_cube&quot;</span><br><span class="line">   psk=&quot;22222222&quot;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>country=CN
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+update_config=1
+
+network={
+   ssid="power_cube"
+   psk="22222222"
+}</code></pre></div>
 <p>使用 <code>Angry IP Scanner</code> 软件扫描了一下，确定了树莓派连接wifi后的IP，顺利开始 ssh 连接开发之旅。</p>
 <h2 id="树莓派zero-w">树莓派zero w</h2>
 <p>https://www.raspberrypi.com/products/raspberry-pi-zero-w/</p>
 <p>树莓派 Zero 是树莓派系列中小尺寸高性价比的卡片式开发主板。树莓派 Zero 采用的是 ARM11 内核的 BCM2835 处理器，经济适用。树莓派 Zero W 是在 Zero 原版的基础上板载无线网卡，支持蓝牙和 WiFi 功能，Zero WH 是在 Zero W 的基础上加焊了 40PIN 排针，方便用户的调试和使用。</p>
 <p>主要功能特性有：</p>
-<pre><code>  802.11 b/g/n wireless LAN
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>  802.11 b/g/n wireless LAN
   Bluetooth 4.1
   Bluetooth Low Energy (BLE)
   1GHz, single-core CPU
@@ -341,16 +43,31 @@
   Micro USB power
   HAT-compatible 40-pin header
   Composite video and reset headers
-  CSI camera connector</code></pre>
+  CSI camera connector</code></pre></div>
 <h3 id="架构信息">架构信息</h3>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~ $ uname -m</span><br><span class="line">armv6l</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>pi@raspberrypi:~ $ uname -m
+armv6l</code></pre></div>
 <ul>
 <li>armv6l：表示 ARMv6 架构（通常是树莓派 Zero、Zero W）。</li>
 <li>armv7l：表示 ARMv7 架构（树莓派 2）。</li>
 <li>aarch64 或 armv8：表示 64 位的 ARMv8 架构（树莓派 3、树莓派 4，如果运行的是 64 位操作系统）。</li>
 </ul>
 <h3 id="cpu-信息">CPU 信息</h3>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~ $ cat /proc/cpuinfo</span><br><span class="line">processor	: 0</span><br><span class="line">model name	: ARMv6-compatible processor rev 7 (v6l)</span><br><span class="line">BogoMIPS	: 697.95</span><br><span class="line">Features	: half thumb fastmult vfp edsp java tls </span><br><span class="line">CPU implementer	: 0x41</span><br><span class="line">CPU architecture: 7</span><br><span class="line">CPU variant	: 0x0</span><br><span class="line">CPU part	: 0xb76</span><br><span class="line">CPU revision	: 7</span><br><span class="line"></span><br><span class="line">Hardware	: BCM2835</span><br><span class="line">Revision	: 9000c1</span><br><span class="line">Serial		: 000000008caea6be</span><br><span class="line">Model		: Raspberry Pi Zero W Rev 1.1</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>pi@raspberrypi:~ $ cat /proc/cpuinfo
+processor   : 0
+model name  : ARMv6-compatible processor rev 7 (v6l)
+BogoMIPS    : 697.95
+Features    : half thumb fastmult vfp edsp java tls 
+CPU implementer : 0x41
+CPU architecture: 7
+CPU variant : 0x0
+CPU part    : 0xb76
+CPU revision    : 7
+
+Hardware    : BCM2835
+Revision    : 9000c1
+Serial      : 000000008caea6be
+Model       : Raspberry Pi Zero W Rev 1.1</code></pre></div>
 <ul>
 <li>half：半精度浮点运算支持（16 位浮点数）。</li>
 <li>thumb：支持 Thumb 16 位压缩指令集，节省代码空间。</li>
@@ -362,24 +79,25 @@
 </ul>
 <p>这些特性使得 ARMv6 处理器在树莓派 Zero W 上能够兼具浮点计算、数字信号处理和节省内存空间的能力，适合嵌入式和轻量级的多任务应用。</p>
 <h3 id="主频">主频</h3>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~ $ vcgencmd measure_clock arm</span><br><span class="line">frequency(48)=700000000</span><br></pre></td></tr></table></figure>
-<p>当前是700MHz，实验了一下，当CPU推理模型时,会变成 <code>1 GHz</code>，如<a target="_blank" rel="noopener" href="https://forums.raspberrypi.com/viewtopic.php?t=127934">文档</a>所说： &gt; It runs at 700MHz when idle and 1000MHz when busy (the core is above 50% utilised).</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>pi@raspberrypi:~ $ vcgencmd measure_clock arm
+frequency(48)=700000000</code></pre></div>
+<p>当前是700MHz，实验了一下，当CPU推理模型时,会变成 <code>1 GHz</code>，如<a href="https://forums.raspberrypi.com/viewtopic.php?t=127934">文档</a>所说： &gt; It runs at 700MHz when idle and 1000MHz when busy (the core is above 50% utilised).</p>
 <h3 id="温度">温度</h3>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vcgencmd measure_temp</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>vcgencmd measure_temp</code></pre></div>
 <p>如果温度接近或超过 80°C，说明需要更好的散热。</p>
 <h2 id="交叉编译">交叉编译</h2>
 <p>树莓派 Zero W 使用 BCM2835 芯片，架构为 ARMv6，因此需要 ARMv6 兼容的交叉编译工具链。</p>
-<p>我实验了官网的<a target="_blank" rel="noopener" href="https://github.com/raspberrypi/tools">交叉编译链接</a></p>
+<p>我实验了官网的<a href="https://github.com/raspberrypi/tools">交叉编译链接</a></p>
 <ul>
 <li><p><strong>路径</strong>：<code>tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/</code></p></li>
 <li><p><code>arm-linux-gnueabihf-gcc</code>（ARMv6 兼容的 GCC 编译器）</p></li>
 <li><p><code>arm-linux-gnueabihf-g++</code>（ARMv6 兼容的 G++ 编译器）</p></li>
 </ul>
 <p>配置了树莓派的交叉编译链，编译报错：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.../gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf-gcc: cannot execute binary file</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="text"><code>.../gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf-gcc: cannot execute binary file</code></pre></div>
 <p>这是因为arm-linux-gnueabihf-gcc 是针对 Linux 系统的二进制文件，macOS 的架构不支持直接运行此工具链。</p>
 <p>于是在mac上装一个docker</p>
-<pre><code>  docker version
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>  docker version
   Client:
   Version:           27.3.1
   API version:       1.47
@@ -387,13 +105,15 @@
   Git commit:        ce12230
   Built:             Fri Sep 20 11:38:18 2024
   OS/Arch:           darwin/arm64
-  Context:           default</code></pre>
+  Context:           default</code></pre></div>
 <p>启动一个 Linux 容器，并挂载项目目录：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">docker run --platform linux/amd64 -it -v /Users/zhaodongyu/Projects:/Projects --name aidget ubuntu:20.04 /bin/bash</span><br><span class="line">docker start aidget</span><br><span class="line">docker <span class="built_in">exec</span> -it aidget /bin/bash</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<div class="sourceCode" id="cb10"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--platform</span> linux/amd64 <span class="at">-it</span> <span class="at">-v</span> /Users/zhaodongyu/Projects:/Projects <span class="at">--name</span> aidget ubuntu:20.04 /bin/bash</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> start aidget</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec <span class="at">-it</span> aidget /bin/bash</span></code></pre></div></div>
 <p>这会在 Docker 容器中将您的项目目录挂载到 /Projects。</p>
 <p>注意，一定要加 <code>--platform linux/amd64</code>! 我是 MAC M1 电脑，这个选项可以强制 Docker 使用 x86-64 模拟环境。不然会报错 <code>rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2</code>。（被这个问题恶心了很久）</p>
 <p>经过实验，官方的交叉编译链编译出的可执行程序在树莓派 <code>zero w</code> 上运行是有问题的。</p>
-<p>参考<a target="_blank" rel="noopener" href="https://forums.raspberrypi.com/viewtopic.php?t=336678">官方交流文档</a>在<a target="_blank" rel="noopener" href="https://github.com/tttapa/docker-arm-cross-toolchain?tab=readme-ov-file">这里</a> 下载<a target="_blank" rel="noopener" href="https://github.com/tttapa/docker-arm-cross-toolchain/releases/latest/download/x-tools-armv6-rpi-linux-gnueabihf-gcc12.tar.xz">1.0.0 交叉编译链</a>。</p>
+<p>参考<a href="https://forums.raspberrypi.com/viewtopic.php?t=336678">官方交流文档</a>在<a href="https://github.com/tttapa/docker-arm-cross-toolchain?tab=readme-ov-file">这里</a> 下载<a href="https://github.com/tttapa/docker-arm-cross-toolchain/releases/latest/download/x-tools-armv6-rpi-linux-gnueabihf-gcc12.tar.xz">1.0.0 交叉编译链</a>。</p>
 <ul>
 <li>Target triplet:armv6-rpi-linux-gnueabihf</li>
 <li>GCC 12.4</li>
@@ -404,7 +124,11 @@
 <p>下载后解压：</p>
 <p><code>tar -xf x-tools-aarch64-rpi3-linux-gnu-armv6-rpi-linux-gnueabihf-gcc12.tar.xz</code></p>
 <p>在容器中安装相关工具：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">apt update</span><br><span class="line">apt install make</span><br><span class="line">apt install -y binutils</span><br><span class="line"></span><br><span class="line"><span class="comment"># apt install -y gcc-arm-linux-gnueabihf</span></span><br></pre></td></tr></table></figure>
+<div class="sourceCode" id="cb11"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> update</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> install make</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> install <span class="at">-y</span> binutils</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># apt install -y gcc-arm-linux-gnueabihf</span></span></code></pre></div></div>
 <p>这些标志的含义如下：</p>
 <ul>
 <li>-march=armv6：指定 ARMv6 架构，适用于树莓派 Zero 和 Pi 1。</li>
@@ -414,21 +138,25 @@
 </ul>
 <h2 id="软件信息">软件信息</h2>
 <p>树莓派的gcc版本(bullseye)：</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~ $ gcc --version</span><br><span class="line">gcc (Raspbian 10.2.1-6+rpi1) 10.2.1 20210110</span><br><span class="line">Copyright (C) 2020 Free Software Foundation, Inc.</span><br><span class="line">This is free software; see the source for copying conditions.  There is NO</span><br><span class="line">warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>pi@raspberrypi:~ $ gcc --version
+gcc (Raspbian 10.2.1-6+rpi1) 10.2.1 20210110
+Copyright (C) 2020 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</code></pre></div>
 <h2 id="加速">加速？</h2>
 <p>处理器性能：BCM2835 使用的是 1GHz 的单核 ARM11 处理器，架构为 ARMv6，比现代 ARM 处理器（ARMv7、ARMv8 等）落后，缺少现代处理器中的许多优化指令集（如 NEON SIMD 指令）。</p>
 <p>由于 CMSIS-NN 主要优化的是 ARM Cortex-M 系列处理器，对 ARMv6 并没有专门的加速支持。然而，CMSIS-NN 的优化策略（如量化、卷积优化、循环展开和指令调度）可以为 ARMv6 上的神经网络推理提供启发。</p>
 <h2 id="section">2024-11-17</h2>
-<p><a target="_blank" rel="noopener" href="https://github.com/mit-han-lab/tinyengine">tinyengine</a>是个很好的推理框架，我想跟它 PK 推理数据，经过一番移植遇到各种各样的问题，包括且不限于 <a target="_blank" rel="noopener" href="https://github.com/mit-han-lab/tinyengine/issues/43">get_kernel_buffer undefined</a>, arm cortex-M7/M4 cores，针对性做了一些加速算子，移植起来确实需要些精力，给他改得算子性能差了的话又胜之不武，于是放弃。如果能够 PK，这一定是一个强有力的对手！</p>
+<p><a href="https://github.com/mit-han-lab/tinyengine">tinyengine</a>是个很好的推理框架，我想跟它 PK 推理数据，经过一番移植遇到各种各样的问题，包括且不限于 <a href="https://github.com/mit-han-lab/tinyengine/issues/43">get_kernel_buffer undefined</a>, arm cortex-M7/M4 cores，针对性做了一些加速算子，移植起来确实需要些精力，给他改得算子性能差了的话又胜之不武，于是放弃。如果能够 PK，这一定是一个强有力的对手！</p>
 <p>我发现它使用tf_convertor.parseOperatorInfo()解析模型要比我用flatbuffer解析简洁很多，我也要优化一下我的转换脚本。</p>
 <p>tf_convertor.parseOperatorInfo() 是 TensorFlow 提供的 Python API，简化了对 TFLite 模型的操作和解析，提供高级封装，方便直接读取 TFLite 模型中的算子信息。</p>
 <p>直接解析 FlatBuffer，TFLite 模型的文件格式是 FlatBuffer 二进制文件，直接解析可以获取所有模型信息，包括 TensorFlow 工具链不支持的部分。</p>
 <p>对比总结</p>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr>
@@ -464,17 +192,46 @@
 <td>需要深度分析或轻量化项目</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>既然项目是要让大家使用，使用 tf_convertor.parseOperatorInfo() 快速获取基本信息确实是更好的选择，决定改成这种方式，如果这种方式搞不定，再换成解析 FlatBuffer。</p>
 <p>本来想用tinyengine的几个tflite作为实验模型，既然也用不了这个框架，那还是改用tflite的一些公开模型吧。所以PK的主力对象又换成了tflite for micro（没什么挑战）</p>
 <h2 id="搭建tflm">搭建TFLM</h2>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cd Projects/RaspberryPi/tflm</span><br><span class="line">git clone https://github.com/tensorflow/tflite-micro.git</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>cd Projects/RaspberryPi/tflm
+git clone https://github.com/tensorflow/tflite-micro.git</code></pre></div>
 <blockquote>
 <p>commit b23864944c0bc6c2603408754fd2b9b3dbaa862d</p>
 </blockquote>
 <p>在<code>tflite-micro/tensorflow/lite/micro/tools/make/targets/</code>目录下新建<code>rpi_zero_w_makefile.inc</code></p>
 <p>内容为：</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">TARGET_TOOLCHAIN_PREFIX := ~/x-tools/armv6-rpi-linux-gnueabihf/bin/armv6-rpi-linux-gnueabihf-</span><br><span class="line"></span><br><span class="line">CXXFLAGS += $(FLAGS_GCC)</span><br><span class="line">CCFLAGS += $(FLAGS_GCC)</span><br><span class="line"></span><br><span class="line">PLATFORM_FLAGS = \</span><br><span class="line">  -DTF_LITE_MCU_DEBUG_LOG \</span><br><span class="line">  -mfloat-abi=hard \</span><br><span class="line">  -mfpu=vfp \</span><br><span class="line">  -funsigned-char \</span><br><span class="line">  -mlittle-endian \</span><br><span class="line">  -Wno-type-limits \</span><br><span class="line">  -Wno-unused-private-field \</span><br><span class="line">  -fomit-frame-pointer \</span><br><span class="line">  -MD \</span><br><span class="line">  -march=armv6 \</span><br><span class="line">  -marm</span><br><span class="line"></span><br><span class="line">ifneq ($(PIC),)</span><br><span class="line">  PLATFORM_FLAGS += -fpic</span><br><span class="line">endif</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">Common + C/C++ flags</span></span><br><span class="line">CXXFLAGS += $(PLATFORM_FLAGS)</span><br><span class="line">CCFLAGS += $(PLATFORM_FLAGS)</span><br><span class="line"></span><br><span class="line">CC := $(TARGET_TOOLCHAIN_PREFIX)gcc</span><br><span class="line">CXX := $(TARGET_TOOLCHAIN_PREFIX)g++</span><br><span class="line">AR := $(TARGET_TOOLCHAIN_PREFIX)ar</span><br></pre></td></tr></table></figure>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>TARGET_TOOLCHAIN_PREFIX := ~/x-tools/armv6-rpi-linux-gnueabihf/bin/armv6-rpi-linux-gnueabihf-
+
+CXXFLAGS += $(FLAGS_GCC)
+CCFLAGS += $(FLAGS_GCC)
+
+PLATFORM_FLAGS = \
+  -DTF_LITE_MCU_DEBUG_LOG \
+  -mfloat-abi=hard \
+  -mfpu=vfp \
+  -funsigned-char \
+  -mlittle-endian \
+  -Wno-type-limits \
+  -Wno-unused-private-field \
+  -fomit-frame-pointer \
+  -MD \
+  -march=armv6 \
+  -marm
+
+ifneq ($(PIC),)
+  PLATFORM_FLAGS += -fpic
+endif
+
+# Common + C/C++ flags
+CXXFLAGS += $(PLATFORM_FLAGS)
+CCFLAGS += $(PLATFORM_FLAGS)
+
+CC := $(TARGET_TOOLCHAIN_PREFIX)gcc
+CXX := $(TARGET_TOOLCHAIN_PREFIX)g++
+AR := $(TARGET_TOOLCHAIN_PREFIX)ar</code></pre></div>
 <p>编译静态库：</p>
 <p><code>make -f tensorflow/lite/micro/tools/make/Makefile TARGET=rpi_zero_w microlite</code></p>
 <p>得到静态库：</p>
@@ -486,18 +243,27 @@
 <p>include/tensorflow/lite/micro/micro_mutable_op_resolver.h里面关于MicroPrintf的代码注释掉即可编译。</p>
 <h2 id="数据分析">数据分析</h2>
 <h3 id="lenet-5-模型">lenet-5 模型</h3>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~/lenet5 $ size empty </span><br><span class="line">   text	   data	    bss	    dec	    hex	filename</span><br><span class="line">   2191	    340	      4	   2535	    9e7	empty</span><br><span class="line">pi@raspberrypi:~/lenet5 $ size tfml_default </span><br><span class="line">   text	   data	    bss	    dec	    hex	filename</span><br><span class="line"> 117353	 252116	     16	 369485	  5a34d	tfml_default</span><br><span class="line">pi@raspberrypi:~/lenet5 $ size tfml_release </span><br><span class="line">   text	   data	    bss	    dec	    hex	filename</span><br><span class="line">  85925	 252100	     12	 338037	  52875	tfml_release</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<table>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="text"><code>pi@raspberrypi:~/lenet5 $ size empty 
+   text    data     bss     dec     hex filename
+   2191     340       4    2535     9e7 empty
+pi@raspberrypi:~/lenet5 $ size tfml_default 
+   text    data     bss     dec     hex filename
+ 117353  252116      16  369485   5a34d tfml_default
+pi@raspberrypi:~/lenet5 $ size tfml_release 
+   text    data     bss     dec     hex filename
+  85925  252100      12  338037   52875 tfml_release
+</code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <colgroup>
-<col style="width: 9%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 9%" />
-<col style="width: 9%" />
-<col style="width: 9%" />
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr>
@@ -580,7 +346,7 @@
 <td>-empty</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>text
 <ul>
@@ -608,11 +374,43 @@
 </ul></li>
 </ul>
 <h4 id="速度测试">速度测试</h4>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">pi@raspberrypi:~/lenet5 $ ./tfml_release </span><br><span class="line">Time taken: 17.111680108 seconds</span><br><span class="line">output = 0.100160</span><br><span class="line">pi@raspberrypi:~/lenet5 $ ./tfml_default </span><br><span class="line">Time taken: 18.373274514 seconds</span><br><span class="line">output = 0.100160</span><br></pre></td></tr></table></figure>
+<div class="sourceCode" id="cb16"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pi@raspberrypi:~/lenet5</span> $ ./tfml_release </span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Time</span> taken: 17.111680108 seconds</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">output</span> = 0.100160</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pi@raspberrypi:~/lenet5</span> $ ./tfml_default </span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Time</span> taken: 18.373274514 seconds</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">output</span> = 0.100160</span></code></pre></div></div>
 <h4 id="heap测试">heap测试</h4>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_empty.out ./empty </span><br><span class="line"></span><br><span class="line">pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_default.out ./tfml_default_1</span><br><span class="line"></span><br><span class="line">pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_release.out ./tfml_release_1</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">pi@raspberrypi:~/lenet5 $ ms_print massif_output_empty.out </span><br><span class="line">pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_default.out </span><br><span class="line">pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_release.out </span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Node CONV_2D (number 0) invoke time: 11.220000</span><br><span class="line">Node TANH (number 1) invoke time: 1.351000</span><br><span class="line">Node MUL (number 2) invoke time: 0.506000</span><br><span class="line">Node ADD (number 3) invoke time: 0.387000</span><br><span class="line">Node MAX_POOL_2D (number 4) invoke time: 0.294000</span><br><span class="line">Node CONV_2D (number 5) invoke time: 5.136000</span><br><span class="line">Node TANH (number 6) invoke time: 0.469000</span><br><span class="line">Node MUL (number 7) invoke time: 0.178000</span><br><span class="line">Node ADD (number 8) invoke time: 0.128000</span><br><span class="line">Node MAX_POOL_2D (number 9) invoke time: 0.100000</span><br><span class="line">Node RESHAPE (number 10) invoke time: 0.013000</span><br><span class="line">Node FULLY_CONNECTED (number 11) invoke time: 1.234000</span><br><span class="line">Node TANH (number 12) invoke time: 0.049000</span><br><span class="line">Node FULLY_CONNECTED (number 13) invoke time: 0.272000</span><br><span class="line">Node TANH (number 14) invoke time: 0.038000</span><br><span class="line">Node FULLY_CONNECTED (number 15) invoke time: 0.038000</span><br><span class="line">Node SOFTMAX (number 16) invoke time: 0.013000</span><br></pre></td></tr></table></figure>
-<table>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_empty.out ./empty 
+
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_default.out ./tfml_default_1
+
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_release.out ./tfml_release_1
+
+
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_empty.out 
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_default.out 
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_release.out 
+</code></pre></div>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre class="shell"><code>Node CONV_2D (number 0) invoke time: 11.220000
+Node TANH (number 1) invoke time: 1.351000
+Node MUL (number 2) invoke time: 0.506000
+Node ADD (number 3) invoke time: 0.387000
+Node MAX_POOL_2D (number 4) invoke time: 0.294000
+Node CONV_2D (number 5) invoke time: 5.136000
+Node TANH (number 6) invoke time: 0.469000
+Node MUL (number 7) invoke time: 0.178000
+Node ADD (number 8) invoke time: 0.128000
+Node MAX_POOL_2D (number 9) invoke time: 0.100000
+Node RESHAPE (number 10) invoke time: 0.013000
+Node FULLY_CONNECTED (number 11) invoke time: 1.234000
+Node TANH (number 12) invoke time: 0.049000
+Node FULLY_CONNECTED (number 13) invoke time: 0.272000
+Node TANH (number 14) invoke time: 0.038000
+Node FULLY_CONNECTED (number 15) invoke time: 0.038000
+Node SOFTMAX (number 16) invoke time: 0.013000</code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <thead>
 <tr>
 <th>index</th>
@@ -743,18 +541,18 @@
 <td>0.006</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>https://github.com/tensorflow/models/blob/master/research/slim/nets/mobilenet_v1.md</p>
 <p>https://github.com/tensorflow/models/blob/master/research/slim/nets/mobilenet/README.md</p>
-<p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1704.04861">MobileNets</a> are small, low-latency, low-power models parameterized to meet the resource constraints of a variety of use cases. They can be built upon for classification, detection, embeddings and segmentation similar to how other popular large scale models, such as Inception, are used. MobileNets can be run efficiently on mobile devices with <a target="_blank" rel="noopener" href="https://www.tensorflow.org/lite">TensorFlow Lite</a>.</p>
-<p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1801.04381">MobileNetV2</a> and <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1905.02244">MobilenetV3</a> networks.</p>
-<table>
+<p><a href="https://arxiv.org/abs/1704.04861">MobileNets</a> are small, low-latency, low-power models parameterized to meet the resource constraints of a variety of use cases. They can be built upon for classification, detection, embeddings and segmentation similar to how other popular large scale models, such as Inception, are used. MobileNets can be run efficiently on mobile devices with <a href="https://www.tensorflow.org/lite">TensorFlow Lite</a>.</p>
+<p><a href="https://arxiv.org/abs/1801.04381">MobileNetV2</a> and <a href="https://arxiv.org/abs/1905.02244">MobilenetV3</a> networks.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <colgroup>
-<col style="width: 11%" />
-<col style="width: 22%" />
-<col style="width: 26%" />
-<col style="width: 22%" />
-<col style="width: 16%" />
+<col style="width: 11%">
+<col style="width: 22%">
+<col style="width: 26%">
+<col style="width: 22%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr>
@@ -767,166 +565,35 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224.tgz">float_v1_1.0_224</a></td>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224_quant.tgz">uint8</a></td>
+<td style="text-align: center;"><a href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224.tgz">float_v1_1.0_224</a></td>
+<td style="text-align: center;"><a href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224_quant.tgz">uint8</a></td>
 <td style="text-align: center;">569</td>
 <td style="text-align: center;">4.24</td>
 <td style="text-align: center;">70.9</td>
 </tr>
 <tr>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">float_v2_1.0_224</a></td>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">uint8</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">float_v2_1.0_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">uint8</a></td>
 <td style="text-align: center;">300</td>
 <td style="text-align: center;">3.47</td>
 <td style="text-align: center;">71.8</td>
 </tr>
 <tr>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_float.tgz">float_v3_large_224</a></td>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_uint8.tgz">uint8</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_float.tgz">float_v3_large_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_uint8.tgz">uint8</a></td>
 <td style="text-align: center;">217</td>
 <td style="text-align: center;">5.4</td>
 <td style="text-align: center;">75.2</td>
 </tr>
 <tr>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_float.tgz">float_v3_small_224</a></td>
-<td style="text-align: center;"><a target="_blank" rel="noopener" href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_uint8.tgz">uint8</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_float.tgz">float_v3_small_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_uint8.tgz">uint8</a></td>
 <td style="text-align: center;">66</td>
 <td style="text-align: center;">2.9</td>
 <td style="text-align: center;">67.5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/examples/micro_speech/models/micro_speech_quantized.tflite</p>
 <p>lenet5</p>
-
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-          <div class="reward-container">
-  <div>请我一杯咖啡吧！</div>
-  <button>
-    赞赏
-  </button>
-  <div class="post-reward">
-      <div>
-        <img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee">
-        <span>Buymeacoffee</span>
-      </div>
-      <div>
-        <img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu 微信">
-        <span>微信</span>
-      </div>
-      <div>
-        <img src="/images/money/alipay.jpg" alt="Zhao Dongyu 支付宝">
-        <span>支付宝</span>
-      </div>
-
-  </div>
-</div>
-
-          <div class="post-tags">
-              <a href="/tags/Tech/" rel="tag"># Tech</a>
-              <a href="/tags/Raspberry/" rel="tag"># Raspberry</a>
-          </div>
-
-        
-
-          <div class="post-nav">
-            <div class="post-nav-item">
-                <a href="/2024/11/14/112_triton/" rel="prev" title="triton">
-                  <i class="fa fa-angle-left"></i> triton
-                </a>
-            </div>
-            <div class="post-nav-item">
-                <a href="/2024/11/22/113_MacM1_tensorflow/" rel="next" title="Mac M1 安装 Tensorflow">
-                  Mac M1 安装 Tensorflow <i class="fa fa-angle-right"></i>
-                </a>
-            </div>
-          </div>
-    </footer>
-  </article>
-</div>
-
-
-
-
-
-
-</div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-
-  <div class="copyright">
-    &copy; 
-    <span itemprop="copyrightYear">2026</span>
-    <span class="with-love">
-      <i class="fa fa-user-astronaut"></i>
-    </span>
-    <span class="author" itemprop="copyrightHolder">Zhao Dongyu</span>
-  </div>
-<div class="wordcount">
-  <span class="post-meta-item">
-    <span class="post-meta-item-icon">
-      <i class="fa fa-chart-line"></i>
-    </span>
-      <span>站点总字数：</span>
-    <span title="站点总字数">102k</span>
-  </span>
-  <span class="post-meta-item">
-    <span class="post-meta-item-icon">
-      <i class="fa fa-coffee"></i>
-    </span>
-      <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">6:12</span>
-  </span>
-</div>
-<div class="busuanzi-count">
-    <span class="post-meta-item" id="busuanzi_container_site_uv">
-      <span class="post-meta-item-icon">
-        <i class="fa fa-user"></i>
-      </span>
-      <span class="site-uv" title="总访客量">
-        <span id="busuanzi_value_site_uv"></span>
-      </span>
-    </span>
-    <span class="post-meta-item" id="busuanzi_container_site_pv">
-      <span class="post-meta-item-icon">
-        <i class="fa fa-eye"></i>
-      </span>
-      <span class="site-pv" title="总访问量">
-        <span id="busuanzi_value_site_pv"></span>
-      </span>
-    </span>
-</div>
-  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
-  </div>
-
-    </div>
-  </footer>
-
-  
-  <div class="toggle sidebar-toggle" role="button">
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-  </div>
-  <div class="back-to-top" role="button" aria-label="返回顶部">
-    <i class="fa fa-arrow-up fa-lg"></i>
-    <span>0%</span>
-  </div>
-  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
-
-  <a href="https://github.com/Zhao-Dongyu" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
-
-<noscript>
-  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
-</noscript>
-
-</body>
-</html>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>感谢阅读，欢迎交流与指正。</p><a href="mailto:zhaodongyu1024@gmail.com">与我交流</a><section class="reward-container" aria-labelledby="reward-title"><h2 id="reward-title">请我一杯咖啡吧！</h2><div class="post-reward"><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu 微信" width="180" height="180" loading="lazy" decoding="async"><figcaption>微信</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu 支付宝" width="180" height="180" loading="lazy" decoding="async"><figcaption>支付宝</figcaption></figure></div></section><div class="post-tags"><a href="/tags/Raspberry/">#Raspberry</a><a href="/tags/Tech/">#Tech</a></div></div></article><aside class="reading-aside" aria-label="文章导航"><div class="toc-sticky"><a href="/blog/?topic=hardware" class="toc-topic">硬件与边缘计算</a><p class="toc-title">本文目录</p><nav class="desktop-toc" aria-label="文章目录"><ol><li><a href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" data-toc-link="准备工作">准备工作</a></li><li><a href="#%E6%A0%91%E8%8E%93%E6%B4%BEzero-w" data-toc-link="树莓派zero-w">树莓派zero w</a><ol><li><a href="#%E6%9E%B6%E6%9E%84%E4%BF%A1%E6%81%AF" data-toc-link="架构信息">架构信息</a></li><li><a href="#cpu-%E4%BF%A1%E6%81%AF" data-toc-link="cpu-信息">CPU 信息</a></li><li><a href="#%E4%B8%BB%E9%A2%91" data-toc-link="主频">主频</a></li><li><a href="#%E6%B8%A9%E5%BA%A6" data-toc-link="温度">温度</a></li></ol></li><li><a href="#%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91" data-toc-link="交叉编译">交叉编译</a></li><li><a href="#%E8%BD%AF%E4%BB%B6%E4%BF%A1%E6%81%AF" data-toc-link="软件信息">软件信息</a></li><li><a href="#%E5%8A%A0%E9%80%9F" data-toc-link="加速">加速？</a></li><li><a href="#section" data-toc-link="section">2024-11-17</a></li><li><a href="#%E6%90%AD%E5%BB%BAtflm" data-toc-link="搭建tflm">搭建TFLM</a></li><li><a href="#%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90" data-toc-link="数据分析">数据分析</a><ol><li><a href="#lenet-5-%E6%A8%A1%E5%9E%8B" data-toc-link="lenet-5-模型">lenet-5 模型</a></li></ol></li></ol></nav><div class="toc-bottom"><span>阅读进度 <span id="progress-label">0%</span></span><a href="#main">回到顶部</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>继续阅读 <span>KEEP EXPLORING</span></h2><a href="/blog/" class="quiet-link">全部文章</a></div><article class="post-row compact"><time class="row-date" datetime="2026-11-25">2026.11.25</time><div class="row-main"><div class="row-meta"><span>硬件与边缘计算</span></div><h3><a href="/2026/11/25/132_DGX_Spark/">上手 DGX Spark：开箱、Dashboard 与双机互联</a></h3><p>记录 DGX Spark 的开箱配置、Dashboard 和双机互联方案，以及对统一内存与计算性能的思考。</p></div><span class="row-reading">约 5 分钟</span></article><article class="post-row compact"><time class="row-date" datetime="2024-12-02">2024.12.02</time><div class="row-main"><div class="row-meta"><span>硬件与边缘计算</span></div><h3><a href="/2024/12/02/114_tensorflow%E5%AE%9E%E7%8E%B0%E9%87%8F%E5%8C%96softmax%E7%AE%97%E5%AD%90/">113_tensorflow实现量化softmax算子</a></h3><p>研究了一下 tensorflow 实现 int8 量化的 softmax 算子</p></div><span class="row-reading">约 4 分钟</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="查看大图"><button type="button" class="dialog-close" aria-label="关闭大图">关闭 <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script type="module">document.querySelectorAll(`.copy-code`).forEach(e=>e.addEventListener(`click`,async()=>{let t=e.closest(`.code-block`)?.querySelector(`pre`);try{await navigator.clipboard.writeText(t?.textContent||``),e.textContent=`已复制`}catch{e.textContent=`请选中代码复制`}setTimeout(()=>{e.textContent=`复制`},2e3)})),document.querySelectorAll(`.prose h2`).forEach(e=>{e.textContent?.trim()===`目录`&&e.nextElementSibling?.tagName===`OL`&&(e.classList.add(`sr-only`),e.nextElementSibling.classList.add(`legacy-toc`))});var e=[...document.querySelectorAll(`.prose h2[id], .prose h3[id]`)],t=[...document.querySelectorAll(`[data-toc-link]`)],n=!1;function r(){let r=document.querySelector(`.reading-content`),i=r?r.offsetTop:0,a=(r?.offsetHeight||document.body.scrollHeight)-innerHeight,o=Math.max(0,Math.min(100,Math.round((scrollY-i)/Math.max(1,a)*100))),s=document.querySelector(`#progress-bar`);s&&(s.style.width=`${o}%`);let c=document.querySelector(`#progress-label`);c&&(c.textContent=`${o}%`);let l=``;for(let t of e)t.getBoundingClientRect().top<=150&&(l=t.id);t.forEach(e=>{e.dataset.tocLink===l?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)}),n=!1}addEventListener(`scroll`,()=>{n||(n=!0,requestAnimationFrame(r))},{passive:!0}),r();var i=document.querySelector(`#image-dialog`),a=document.querySelector(`#zoomed-image`),o=document.querySelector(`#zoomed-caption`);document.querySelectorAll(`.prose img`).forEach(e=>{if(e.closest(`a`))return;e.tabIndex=0,e.setAttribute(`role`,`button`),e.setAttribute(`aria-label`,`放大图片：${e.alt}`);let t=()=>{a&&i&&(a.src=e.currentSrc||e.src,a.alt=e.alt,o&&(o.textContent=e.alt===`文章插图`?``:e.alt),i.showModal())};e.addEventListener(`click`,t),e.addEventListener(`keydown`,e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),t())})}),i?.querySelector(`button`)?.addEventListener(`click`,()=>i.close()),i?.addEventListener(`click`,e=>{e.target===i&&i.close()}),document.querySelectorAll(`.mobile-toc a`).forEach(e=>e.addEventListener(`click`,()=>{let t=e.closest(`details`);t&&(t.open=!1)}));</script><footer class="site-footer shell"><div><a href="/" class="footer-name">Zhao Dongyu</a><p>保持好奇，持续记录。</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=()=>{let t=document.documentElement.dataset.theme===`dark`;e?.setAttribute(`aria-label`,t?`切换浅色模式`:`切换深色模式`),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,t?`#141917`:`#ffffff`)};t(),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}t()});</script></body></html>
