@@ -6,7 +6,7 @@
   <link href="https://zhao-dongyu.github.io/atom.xml" rel="self"/>
   
   <link href="https://zhao-dongyu.github.io/"/>
-  <updated>2026-11-04T03:52:14.759Z</updated>
+  <updated>2026-12-10T06:57:18.059Z</updated>
   <id>https://zhao-dongyu.github.io/</id>
   
   <author>
@@ -15,6 +15,33 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>上手 DGX Spark：开箱、Dashboard 与双机互联</title>
+    <link href="https://zhao-dongyu.github.io/2026/11/25/132_DGX_Spark/"/>
+    <id>https://zhao-dongyu.github.io/2026/11/25/132_DGX_Spark/</id>
+    <published>2026-11-25T10:00:00.000Z</published>
+    <updated>2026-12-10T06:57:18.059Z</updated>
+    
+    
+    <summary type="html">&lt;p&gt;最近拿到一台 NVIDIA DGX Spark，价格大约 4.7 万的小主机还是第一次用。它被定位成桌面级「个人 AI 超算」：机身大约 150×150×50.5 mm，核心是 GB10 Grace Blackwell，官方标称约 1 PFLOPS（稀疏 FP4），带 128 GB CPU/GPU 统一内存。&lt;/p&gt;
+&lt;p&gt;分享一下开机配置、双机互联方案，以及上手后的整体感受。和上次用的 Thor 一样是统一大内存路线，但 Spark 更偏桌上开发盒子。&lt;/p&gt;
+&lt;p&gt;官方入口：&lt;a href=&quot;https://docs.nvidia.com/dgx/dgx-spark/&quot;&gt;DGX Spark 用户指南&lt;/a&gt;。另外 &lt;a href=&quot;https://huggingface.co/blog/exolabs/the-dgx-spark-handbook&quot;&gt;The DGX Spark Handbook&lt;/a&gt; 这篇评测写得很好，值得对照着看。&lt;/p&gt;</summary>
+    
+    
+    
+    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    
+    
+    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
+    
+    <category term="NVIDIA" scheme="https://zhao-dongyu.github.io/tags/NVIDIA/"/>
+    
+    <category term="DGX Spark" scheme="https://zhao-dongyu.github.io/tags/DGX-Spark/"/>
+    
+    <category term="Cluster" scheme="https://zhao-dongyu.github.io/tags/Cluster/"/>
+    
+  </entry>
   
   <entry>
     <title>Cosmos3 学习与实践</title>
@@ -43,33 +70,6 @@
   
   <entry>
     <title>RLToken实践</title>
-    <link href="https://zhao-dongyu.github.io/2026/04/21/129_RLToken/"/>
-    <id>https://zhao-dongyu.github.io/2026/04/21/129_RLToken/</id>
-    <published>2026-04-21T01:34:00.000Z</published>
-    <updated>2026-11-03T10:51:02.276Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">&lt;p&gt;&lt;a href=&quot;https://www.pi.website/research/rlt&quot;&gt;rlt blog&lt;/a&gt; &lt;a</summary>
-        
-      
-    
-    
-    
-    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
-    
-    
-    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
-    
-    <category term="VLA" scheme="https://zhao-dongyu.github.io/tags/VLA/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>RLToken实践</title>
     <link href="https://zhao-dongyu.github.io/2026/04/21/130_RobotARM/"/>
     <id>https://zhao-dongyu.github.io/2026/04/21/130_RobotARM/</id>
     <published>2026-04-21T01:34:00.000Z</published>
@@ -93,6 +93,33 @@
     <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
     
     <category term="Robot" scheme="https://zhao-dongyu.github.io/tags/Robot/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>RLToken实践</title>
+    <link href="https://zhao-dongyu.github.io/2026/04/21/129_RLToken/"/>
+    <id>https://zhao-dongyu.github.io/2026/04/21/129_RLToken/</id>
+    <published>2026-04-21T01:34:00.000Z</published>
+    <updated>2026-11-03T10:51:02.276Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;p&gt;&lt;a href=&quot;https://www.pi.website/research/rlt&quot;&gt;rlt blog&lt;/a&gt; &lt;a</summary>
+        
+      
+    
+    
+    
+    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    
+    
+    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
+    
+    <category term="VLA" scheme="https://zhao-dongyu.github.io/tags/VLA/"/>
     
   </entry>
   
@@ -159,9 +186,9 @@
     
     <category term="HPC" scheme="https://zhao-dongyu.github.io/tags/HPC/"/>
     
-    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
-    
     <category term="CUDA" scheme="https://zhao-dongyu.github.io/tags/CUDA/"/>
+    
+    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
     
     <category term="flash attention" scheme="https://zhao-dongyu.github.io/tags/flash-attention/"/>
     
@@ -330,30 +357,6 @@ With care and craft, its power’s thine.&lt;/code&gt;&lt;/pre&gt;</summary>
   </entry>
   
   <entry>
-    <title>triton</title>
-    <link href="https://zhao-dongyu.github.io/2024/11/14/112_triton/"/>
-    <id>https://zhao-dongyu.github.io/2024/11/14/112_triton/</id>
-    <published>2024-11-13T16:00:00.000Z</published>
-    <updated>2026-11-03T10:51:02.274Z</updated>
-    
-    
-    <summary type="html">&lt;p&gt;其实最近心思一直在把之前的推理框架的工作能够沉淀一下发一篇论文，今天丁大佬教育我不要闭门造车，不要局限于推理框架，多看看别人的工程学习学习,学学triton、TVM、mlc-llm这些东西。很受用。&lt;/p&gt;
-&lt;p&gt;听人劝，吃饱饭。开始学习 &lt;a href=&quot;https://github.com/triton-lang/triton&quot;&gt;triton&lt;/a&gt;&lt;/p&gt;</summary>
-    
-    
-    
-    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
-    
-    
-    <category term="LLM" scheme="https://zhao-dongyu.github.io/tags/LLM/"/>
-    
-    <category term="HPC" scheme="https://zhao-dongyu.github.io/tags/HPC/"/>
-    
-    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
-    
-  </entry>
-  
-  <entry>
     <title>树莓派Zero实验</title>
     <link href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"/>
     <id>https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/</id>
@@ -375,6 +378,30 @@ With care and craft, its power’s thine.&lt;/code&gt;&lt;/pre&gt;</summary>
   </entry>
   
   <entry>
+    <title>triton</title>
+    <link href="https://zhao-dongyu.github.io/2024/11/14/112_triton/"/>
+    <id>https://zhao-dongyu.github.io/2024/11/14/112_triton/</id>
+    <published>2024-11-13T16:00:00.000Z</published>
+    <updated>2026-11-03T10:51:02.274Z</updated>
+    
+    
+    <summary type="html">&lt;p&gt;其实最近心思一直在把之前的推理框架的工作能够沉淀一下发一篇论文，今天丁大佬教育我不要闭门造车，不要局限于推理框架，多看看别人的工程学习学习,学学triton、TVM、mlc-llm这些东西。很受用。&lt;/p&gt;
+&lt;p&gt;听人劝，吃饱饭。开始学习 &lt;a href=&quot;https://github.com/triton-lang/triton&quot;&gt;triton&lt;/a&gt;&lt;/p&gt;</summary>
+    
+    
+    
+    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
+    
+    
+    <category term="HPC" scheme="https://zhao-dongyu.github.io/tags/HPC/"/>
+    
+    <category term="LLM" scheme="https://zhao-dongyu.github.io/tags/LLM/"/>
+    
+    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
+    
+  </entry>
+  
+  <entry>
     <title>C++Primer学习</title>
     <link href="https://zhao-dongyu.github.io/2024/11/13/110_C++Primer/"/>
     <id>https://zhao-dongyu.github.io/2024/11/13/110_C++Primer/</id>
@@ -392,31 +419,6 @@ With care and craft, its power’s thine.&lt;/code&gt;&lt;/pre&gt;</summary>
     <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
     
     <category term="C++" scheme="https://zhao-dongyu.github.io/tags/C/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>TinyML and Efficient Deep Learning Computing</title>
-    <link href="https://zhao-dongyu.github.io/2024/11/04/107_TinyML%20and%20Efficient%20Deep%20Learning%20Computing/"/>
-    <id>https://zhao-dongyu.github.io/2024/11/04/107_TinyML%20and%20Efficient%20Deep%20Learning%20Computing/</id>
-    <published>2024-11-03T16:00:00.000Z</published>
-    <updated>2026-11-03T10:51:02.273Z</updated>
-    
-    
-    <summary type="html">&lt;p&gt;在&lt;a href=&quot;https://www.zhihu.com/question/668077638/answer/4043039987&quot;&gt;知乎&lt;/a&gt;看到这么一句话：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;跟着好好上韩松的课程，把 lab 都自己认真做一遍，特别是 AWQ 那套算法和推理的框架 （quantizaiton），只要能读懂整套代码，就能自己回答你问的问题了～&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;感觉自己其实没有一个系统的学习，于是跟着&lt;a href=&quot;https://hanlab.mit.edu/courses/2024-fall-65940&quot;&gt;韩松&lt;/a&gt;学习一遍，在此记录一下。&lt;/p&gt;</summary>
-    
-    
-    
-    <category term="技术" scheme="https://zhao-dongyu.github.io/categories/%E6%8A%80%E6%9C%AF/"/>
-    
-    
-    <category term="LLM" scheme="https://zhao-dongyu.github.io/tags/LLM/"/>
-    
-    <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
-    
-    <category term="TinyML" scheme="https://zhao-dongyu.github.io/tags/TinyML/"/>
     
   </entry>
   
@@ -444,14 +446,16 @@ With care and craft, its power’s thine.&lt;/code&gt;&lt;/pre&gt;</summary>
   </entry>
   
   <entry>
-    <title>ComfyUI</title>
-    <link href="https://zhao-dongyu.github.io/2024/10/31/106_ComfyUI/"/>
-    <id>https://zhao-dongyu.github.io/2024/10/31/106_ComfyUI/</id>
-    <published>2024-10-30T16:00:00.000Z</published>
+    <title>TinyML and Efficient Deep Learning Computing</title>
+    <link href="https://zhao-dongyu.github.io/2024/11/04/107_TinyML%20and%20Efficient%20Deep%20Learning%20Computing/"/>
+    <id>https://zhao-dongyu.github.io/2024/11/04/107_TinyML%20and%20Efficient%20Deep%20Learning%20Computing/</id>
+    <published>2024-11-03T16:00:00.000Z</published>
     <updated>2026-11-03T10:51:02.273Z</updated>
     
     
-    <summary type="html">&lt;p&gt;开始学习 ComfyUI，学学文生图相关的知识&lt;/p&gt;</summary>
+    <summary type="html">&lt;p&gt;在&lt;a href=&quot;https://www.zhihu.com/question/668077638/answer/4043039987&quot;&gt;知乎&lt;/a&gt;看到这么一句话：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;跟着好好上韩松的课程，把 lab 都自己认真做一遍，特别是 AWQ 那套算法和推理的框架 （quantizaiton），只要能读懂整套代码，就能自己回答你问的问题了～&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;感觉自己其实没有一个系统的学习，于是跟着&lt;a href=&quot;https://hanlab.mit.edu/courses/2024-fall-65940&quot;&gt;韩松&lt;/a&gt;学习一遍，在此记录一下。&lt;/p&gt;</summary>
     
     
     
@@ -460,11 +464,9 @@ With care and craft, its power’s thine.&lt;/code&gt;&lt;/pre&gt;</summary>
     
     <category term="LLM" scheme="https://zhao-dongyu.github.io/tags/LLM/"/>
     
-    <category term="ComfyUI" scheme="https://zhao-dongyu.github.io/tags/ComfyUI/"/>
-    
-    <category term="Diffusion" scheme="https://zhao-dongyu.github.io/tags/Diffusion/"/>
-    
     <category term="Tech" scheme="https://zhao-dongyu.github.io/tags/Tech/"/>
+    
+    <category term="TinyML" scheme="https://zhao-dongyu.github.io/tags/TinyML/"/>
     
   </entry>
   
