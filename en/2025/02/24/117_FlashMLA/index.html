@@ -1,0 +1,1588 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>FlashMLA source code analysis · Zhao Dongyu</title><meta name="description" content="From the reference implementation into FlashMLA source, with Hopper tests and profiling."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2025/02/24/117_FlashMLA/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/02/24/117_FlashMLA/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="FlashMLA source code analysis · Zhao Dongyu"><meta property="og:description" content="From the reference implementation into FlashMLA source, with Hopper tests and profiling."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2025/02/24/117_FlashMLA/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2025-02-24T13:45:13+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"FlashMLA source code analysis","description":"From the reference implementation into FlashMLA source, with Hopper tests and profiling.","datePublished":"2025-02-24T13:45:13+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2025/02/24/117_FlashMLA/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/02/24/117_FlashMLA/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2025/02/24/117_FlashMLA/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">FlashMLA source code analysis</h1><p class="article-deck">From the reference implementation into FlashMLA source, with Hopper tests and profiling.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2025-02-24T13:45:13+08:00">2025.02.24</time><span class="byline-divider">/</span><span>About 37 min</span><a class="translation-link" href="/2025/02/24/117_FlashMLA/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>6 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#preparation" data-toc-link="preparation">0. Preparation</a><ol><li><a href="#experimental-platform" data-toc-link="experimental-platform">0.1 Experimental platform</a></li><li><a href="#installation" data-toc-link="installation">0.2 Installation</a></li><li><a href="#test-results" data-toc-link="test-results">0.3 Test results</a></li></ol></li><li><a href="#learning-analysis" data-toc-link="learning-analysis">1. Learning analysis</a><ol><li><a href="#basic-implementation-ref_mla" data-toc-link="basic-implementation-ref_mla">1.1 Basic implementation ref_mla</a></li><li><a href="#the-protagonist-appears-flash_mla" data-toc-link="the-protagonist-appears-flash_mla">1.2 The protagonist appears flash_mla</a></li></ol></li><li><a href="#performance-view" data-toc-link="performance-view">2.Performance View</a></li><li><a href="#what-does-it-have-to-do-with-mla" data-toc-link="what-does-it-have-to-do-with-mla">What does it have to do with MLA?</a></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#reference" data-toc-link="reference">Reference</a></li></ol></nav></details><div class="prose" lang="en"><p>Today Deepseek open sourced <a href="https://github.com/deepseek-ai/FlashMLA">FlashMLA</a>. I have read some MLA related knowledge before and felt that this was a good opportunity to learn Cuda acceleration, so I recorded the practical learning.</p>
+<span id="more" class="anchor-target"></span>
+<h2 id="preparation">0. Preparation</h2>
+<h3 id="experimental-platform">0.1 Experimental platform</h3>
+<p>As FlashMLA says:</p>
+<blockquote>
+<p>FlashMLA is an efficient MLA decoding kernel for Hopper GPUs, optimized for variable-length sequences serving.</p>
+</blockquote>
+<p>Therefore, the experimental platform chooses the Hopper architecture GPU.</p>
+<details>
+<summary>
+experimental platform information
+</summary>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Mon Feb 24 13:56:23 2025       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 535.216.03             Driver Version: 535.216.03   CUDA Version: 12.4     |
+|:-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  NVIDIA H20                     On  | 00000000:16:00.0 Off |                    0 |
+| N/A   27C    P0              74W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   1  NVIDIA H20                     On  | 00000000:17:00.0 Off |                    0 |
+| N/A   29C    P0              75W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   2  NVIDIA H20                     On  | 00000000:40:00.0 Off |                    0 |
+| N/A   28C    P0              74W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   3  NVIDIA H20                     On  | 00000000:41:00.0 Off |                    0 |
+| N/A   28C    P0              74W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   4  NVIDIA H20                     On  | 00000000:96:00.0 Off |                    0 |
+| N/A   27C    P0              73W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   5  NVIDIA H20                     On  | 00000000:97:00.0 Off |                    0 |
+| N/A   28C    P0              72W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   6  NVIDIA H20                     On  | 00000000:C0:00.0 Off |                    0 |
+| N/A   26C    P0              72W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+|   7  NVIDIA H20                     On  | 00000000:C1:00.0 Off |                    0 |
+| N/A   29C    P0              73W / 500W |      0MiB / 97871MiB |      0%      Default |
+|                                         |                      |             Disabled |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+</code></pre></div>
+</details>
+<h3 id="installation">0.2 Installation</h3>
+<p><code>git clone https://github.com/deepseek-ai/FlashMLA.git</code></p>
+<p><code>git submodule update --init csrc/cutlass/</code></p>
+<p><code>python setup.py install</code></p>
+<details>
+<summary>
+installation process log
+</summary>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># python setup.py install</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>running install</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>setuptools<span class="op">/</span>_distutils<span class="op">/</span>cmd.py:<span class="dv">79</span>: SetuptoolsDeprecationWarning: setup.py install <span class="kw">is</span> deprecated.</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">!!</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">********************************************************************************</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        Please avoid running ``setup.py`` directly.</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        Instead, use pypa<span class="op">/</span>build, pypa<span class="op">/</span>installer <span class="kw">or</span> other</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        standards<span class="op">-</span>based tools.</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        See https:<span class="op">//</span>blog.ganssle.io<span class="op">/</span>articles<span class="op">/</span><span class="dv">2021</span><span class="op">/</span><span class="dv">10</span><span class="op">/</span>setup<span class="op">-</span>py<span class="op">-</span>deprecated.html <span class="cf">for</span> details.</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">********************************************************************************</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">!!</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="va">self</span>.initialize_options()</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>setuptools<span class="op">/</span>_distutils<span class="op">/</span>cmd.py:<span class="dv">79</span>: EasyInstallDeprecationWarning: easy_install command <span class="kw">is</span> deprecated.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="op">!!</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">********************************************************************************</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        Please avoid running ``setup.py`` <span class="kw">and</span> ``easy_install``.</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        Instead, use pypa<span class="op">/</span>build, pypa<span class="op">/</span>installer <span class="kw">or</span> other</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        standards<span class="op">-</span>based tools.</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        See https:<span class="op">//</span>github.com<span class="op">/</span>pypa<span class="op">/</span>setuptools<span class="op">/</span>issues<span class="op">/</span><span class="dv">917</span> <span class="cf">for</span> details.</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="op">********************************************************************************</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="op">!!</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="va">self</span>.initialize_options()</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>running bdist_egg</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>running egg_info</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>creating flash_mla.egg<span class="op">-</span>info</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>writing flash_mla.egg<span class="op">-</span>info<span class="op">/</span>PKG<span class="op">-</span>INFO</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>writing dependency_links to flash_mla.egg<span class="op">-</span>info<span class="op">/</span>dependency_links.txt</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>writing top<span class="op">-</span>level names to flash_mla.egg<span class="op">-</span>info<span class="op">/</span>top_level.txt</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>writing manifest <span class="bu">file</span> <span class="st">'flash_mla.egg-info/SOURCES.txt'</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>adding license <span class="bu">file</span> <span class="st">'LICENSE'</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>writing manifest <span class="bu">file</span> <span class="st">'flash_mla.egg-info/SOURCES.txt'</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>installing library code to build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>running install_lib</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>running build_py</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>creating build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>copying flash_mla<span class="op">/</span><span class="fu">__init__</span>.py <span class="op">-&gt;</span> build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>copying flash_mla<span class="op">/</span>flash_mla_interface.py <span class="op">-&gt;</span> build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>running build_ext</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>utils<span class="op">/</span>cpp_extension.py:<span class="dv">426</span>: <span class="pp">UserWarning</span>: There are no x86_64<span class="op">-</span>linux<span class="op">-</span>gnu<span class="op">-</span>g<span class="op">++</span> version bounds defined <span class="cf">for</span> CUDA version <span class="fl">12.4</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  warnings.warn(<span class="ss">f'There are no </span><span class="sc">{</span>compiler_name<span class="sc">}</span><span class="ss"> version bounds defined for CUDA version </span><span class="sc">{</span>cuda_str_version<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>building <span class="st">'flash_mla_cuda'</span> extension</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>creating <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>Emitting ninja build <span class="bu">file</span> <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>build.ninja...</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>Compiling objects...</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>Allowing ninja to <span class="bu">set</span> a default number of workers... (overridable by setting the environment variable MAX_JOBS<span class="op">=</span>N)</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span><span class="op">/</span><span class="dv">2</span>] c<span class="op">++</span> <span class="op">-</span>MMD <span class="op">-</span>MF <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_api.o.d <span class="op">-</span>Wno<span class="op">-</span>unused<span class="op">-</span>result <span class="op">-</span>Wsign<span class="op">-</span>compare <span class="op">-</span>DNDEBUG <span class="op">-</span>g <span class="op">-</span>fwrapv <span class="op">-</span>O2 <span class="op">-</span>Wall <span class="op">-</span>g <span class="op">-</span>fstack<span class="op">-</span>protector<span class="op">-</span>strong <span class="op">-</span>Wformat <span class="op">-</span>Werror<span class="op">=</span><span class="bu">format</span><span class="op">-</span>security <span class="op">-</span>g <span class="op">-</span>fwrapv <span class="op">-</span>O2 <span class="op">-</span>fPIC <span class="op">-</span>I<span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc <span class="op">-</span>I<span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc<span class="op">/</span>cutlass<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>torch<span class="op">/</span>csrc<span class="op">/</span>api<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>TH <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>THC <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>cuda<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>include<span class="op">/</span>python3<span class="fl">.10</span> <span class="op">-</span>c <span class="op">-</span>c <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc<span class="op">/</span>flash_api.cpp <span class="op">-</span>o <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_api.o <span class="op">-</span>O3 <span class="op">-</span>std<span class="op">=</span>c<span class="op">++</span><span class="dv">17</span> <span class="op">-</span>DNDEBUG <span class="op">-</span>Wno<span class="op">-</span>deprecated<span class="op">-</span>declarations <span class="op">-</span>DTORCH_API_INCLUDE_EXTENSION_H <span class="st">'-DPYBIND11_COMPILER_TYPE="_gcc"'</span> <span class="st">'-DPYBIND11_STDLIB="_libstdcpp"'</span> <span class="st">'-DPYBIND11_BUILD_ABI="_cxxabi1011"'</span> <span class="op">-</span>DTORCH_EXTENSION_NAME<span class="op">=</span>flash_mla_cuda <span class="op">-</span>D_GLIBCXX_USE_CXX11_ABI<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>[<span class="dv">2</span><span class="op">/</span><span class="dv">2</span>] <span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>cuda<span class="op">/</span><span class="bu">bin</span><span class="op">/</span>nvcc <span class="op">--</span>generate<span class="op">-</span>dependencies<span class="op">-</span><span class="cf">with</span><span class="op">-</span><span class="bu">compile</span> <span class="op">--</span>dependency<span class="op">-</span>output <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_fwd_mla_bf16_sm90.o.d <span class="op">-</span>I<span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc <span class="op">-</span>I<span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc<span class="op">/</span>cutlass<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>torch<span class="op">/</span>csrc<span class="op">/</span>api<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>TH <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>include<span class="op">/</span>THC <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>cuda<span class="op">/</span>include <span class="op">-</span>I<span class="op">/</span>usr<span class="op">/</span>include<span class="op">/</span>python3<span class="fl">.10</span> <span class="op">-</span>c <span class="op">-</span>c <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>csrc<span class="op">/</span>flash_fwd_mla_bf16_sm90.cu <span class="op">-</span>o <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_fwd_mla_bf16_sm90.o <span class="op">-</span>D__CUDA_NO_HALF_OPERATORS__ <span class="op">-</span>D__CUDA_NO_HALF_CONVERSIONS__ <span class="op">-</span>D__CUDA_NO_BFLOAT16_CONVERSIONS__ <span class="op">-</span>D__CUDA_NO_HALF2_OPERATORS__ <span class="op">--</span>expt<span class="op">-</span>relaxed<span class="op">-</span>constexpr <span class="op">--</span>compiler<span class="op">-</span>options <span class="st">''"'"'-fPIC'"'"''</span> <span class="op">-</span>O3 <span class="op">-</span>std<span class="op">=</span>c<span class="op">++</span><span class="dv">17</span> <span class="op">-</span>DNDEBUG <span class="op">-</span>D_USE_MATH_DEFINES <span class="op">-</span>Wno<span class="op">-</span>deprecated<span class="op">-</span>declarations <span class="op">-</span>U__CUDA_NO_HALF_OPERATORS__ <span class="op">-</span>U__CUDA_NO_HALF_CONVERSIONS__ <span class="op">-</span>U__CUDA_NO_HALF2_OPERATORS__ <span class="op">-</span>U__CUDA_NO_BFLOAT16_CONVERSIONS__ <span class="op">--</span>expt<span class="op">-</span>relaxed<span class="op">-</span>constexpr <span class="op">--</span>expt<span class="op">-</span>extended<span class="op">-</span><span class="kw">lambda</span> <span class="op">--</span>use_fast_math <span class="op">--</span>ptxas<span class="op">-</span>options<span class="op">=-</span>v,<span class="op">--</span>register<span class="op">-</span>usage<span class="op">-</span>level<span class="op">=</span><span class="dv">10</span> <span class="op">-</span>gencode arch<span class="op">=</span>compute_90a,code<span class="op">=</span>sm_90a <span class="op">--</span>threads <span class="dv">32</span> <span class="op">-</span>DTORCH_API_INCLUDE_EXTENSION_H <span class="st">'-DPYBIND11_COMPILER_TYPE="_gcc"'</span> <span class="st">'-DPYBIND11_STDLIB="_libstdcpp"'</span> <span class="st">'-DPYBIND11_BUILD_ABI="_cxxabi1011"'</span> <span class="op">-</span>DTORCH_EXTENSION_NAME<span class="op">=</span>flash_mla_cuda <span class="op">-</span>D_GLIBCXX_USE_CXX11_ABI<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>ptxas info    : <span class="dv">192</span> <span class="bu">bytes</span> gmem</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi160EEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi160EEEv20Flash_fwd_mla_params</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">48</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">640</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi128EEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi128EEEv20Flash_fwd_mla_params</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">48</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">512</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi96EEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi96EEEv20Flash_fwd_mla_params</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">48</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">384</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi64EEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi64EEEv20Flash_fwd_mla_params</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">48</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">256</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi32EEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash36flash_fwd_splitkv_mla_combine_kernelIN7cutlass10bfloat16_tEflLi512ELi32EEEv20Flash_fwd_mla_params</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">48</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">128</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash28flash_fwd_splitkv_mla_kernelI27Flash_fwd_kernel_traits_mlaILi576ELi64ELi64ELi8EN7cutlass10bfloat16_tELi512EELb0ENS_16SharedStorageMLAIS4_EEEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash28flash_fwd_splitkv_mla_kernelI27Flash_fwd_kernel_traits_mlaILi576ELi64ELi64ELi8EN7cutlass10bfloat16_tELi512EELb0ENS_16SharedStorageMLAIS4_EEEEv20Flash_fwd_mla_params</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>    <span class="dv">104</span> <span class="bu">bytes</span> stack frame, <span class="dv">112</span> <span class="bu">bytes</span> spill stores, <span class="dv">124</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">255</span> registers, <span class="dv">104</span> <span class="bu">bytes</span> cumulative stack size</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_ZN5flash28flash_fwd_splitkv_mla_kernelI27Flash_fwd_kernel_traits_mlaILi576ELi64ELi64ELi8EN7cutlass10bfloat16_tELi512EELb1ENS_16SharedStorageMLAIS4_EEEEv20Flash_fwd_mla_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _ZN5flash28flash_fwd_splitkv_mla_kernelI27Flash_fwd_kernel_traits_mlaILi576ELi64ELi64ELi8EN7cutlass10bfloat16_tELi512EELb1ENS_16SharedStorageMLAIS4_EEEEv20Flash_fwd_mla_params</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>    <span class="dv">104</span> <span class="bu">bytes</span> stack frame, <span class="dv">116</span> <span class="bu">bytes</span> spill stores, <span class="dv">136</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">255</span> registers, <span class="dv">104</span> <span class="bu">bytes</span> cumulative stack size</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>ptxas info    : Compiling entry function <span class="st">'_Z23get_mla_metadata_kernel19Mla_metadata_params'</span> <span class="cf">for</span> <span class="st">'sm_90a'</span></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>ptxas info    : Function properties <span class="cf">for</span> _Z23get_mla_metadata_kernel19Mla_metadata_params</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span> <span class="bu">bytes</span> stack frame, <span class="dv">0</span> <span class="bu">bytes</span> spill stores, <span class="dv">0</span> <span class="bu">bytes</span> spill loads</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>ptxas info    : Used <span class="dv">32</span> registers, <span class="dv">24</span> <span class="bu">bytes</span> cumulative stack size, <span class="dv">32768</span> <span class="bu">bytes</span> smem</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>x86_64<span class="op">-</span>linux<span class="op">-</span>gnu<span class="op">-</span>g<span class="op">++</span> <span class="op">-</span>Wno<span class="op">-</span>unused<span class="op">-</span>result <span class="op">-</span>Wsign<span class="op">-</span>compare <span class="op">-</span>DNDEBUG <span class="op">-</span>g <span class="op">-</span>fwrapv <span class="op">-</span>O2 <span class="op">-</span>Wall <span class="op">-</span>g <span class="op">-</span>fstack<span class="op">-</span>protector<span class="op">-</span>strong <span class="op">-</span>Wformat <span class="op">-</span>Werror<span class="op">=</span><span class="bu">format</span><span class="op">-</span>security <span class="op">-</span>g <span class="op">-</span>fwrapv <span class="op">-</span>O2 <span class="op">-</span>shared <span class="op">-</span>Wl,<span class="op">-</span>O1 <span class="op">-</span>Wl,<span class="op">-</span>Bsymbolic<span class="op">-</span>functions <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_api.o <span class="op">/</span>data<span class="op">/</span>private<span class="op">/</span>zhaodongyu<span class="op">/</span>FlashMLA<span class="op">/</span>build<span class="op">/</span>temp.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>csrc<span class="op">/</span>flash_fwd_mla_bf16_sm90.o <span class="op">-</span>L<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>torch<span class="op">/</span>lib <span class="op">-</span>L<span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>cuda<span class="op">/</span>lib64 <span class="op">-</span>L<span class="op">/</span>usr<span class="op">/</span>lib<span class="op">/</span>x86_64<span class="op">-</span>linux<span class="op">-</span>gnu <span class="op">-</span>lc10 <span class="op">-</span>ltorch <span class="op">-</span>ltorch_cpu <span class="op">-</span>ltorch_python <span class="op">-</span>lcudart <span class="op">-</span>lc10_cuda <span class="op">-</span>ltorch_cuda <span class="op">-</span>o build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla_cuda.cpython<span class="op">-</span><span class="dv">310</span><span class="op">-</span>x86_64<span class="op">-</span>linux<span class="op">-</span>gnu.so</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>creating build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>creating build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>copying build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla<span class="op">/</span><span class="fu">__init__</span>.py <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>copying build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla<span class="op">/</span>flash_mla_interface.py <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>copying build<span class="op">/</span>lib.linux<span class="op">-</span>x86_64<span class="op">-</span>cpython<span class="op">-</span><span class="dv">310</span><span class="op">/</span>flash_mla_cuda.cpython<span class="op">-</span><span class="dv">310</span><span class="op">-</span>x86_64<span class="op">-</span>linux<span class="op">-</span>gnu.so <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>byte<span class="op">-</span>compiling build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla<span class="op">/</span><span class="fu">__init__</span>.py to <span class="fu">__init__</span>.cpython<span class="op">-</span><span class="fl">310.</span><span class="er">pyc</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>byte<span class="op">-</span>compiling build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla<span class="op">/</span>flash_mla_interface.py to flash_mla_interface.cpython<span class="op">-</span><span class="fl">310.</span><span class="er">pyc</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>creating stub loader <span class="cf">for</span> flash_mla_cuda.cpython<span class="op">-</span><span class="dv">310</span><span class="op">-</span>x86_64<span class="op">-</span>linux<span class="op">-</span>gnu.so</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>byte<span class="op">-</span>compiling build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>flash_mla_cuda.py to flash_mla_cuda.cpython<span class="op">-</span><span class="fl">310.</span><span class="er">pyc</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>creating build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>copying flash_mla.egg<span class="op">-</span>info<span class="op">/</span>PKG<span class="op">-</span>INFO <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>copying flash_mla.egg<span class="op">-</span>info<span class="op">/</span>SOURCES.txt <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>copying flash_mla.egg<span class="op">-</span>info<span class="op">/</span>dependency_links.txt <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>copying flash_mla.egg<span class="op">-</span>info<span class="op">/</span>top_level.txt <span class="op">-&gt;</span> build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>writing build<span class="op">/</span>bdist.linux<span class="op">-</span>x86_64<span class="op">/</span>egg<span class="op">/</span>EGG<span class="op">-</span>INFO<span class="op">/</span>native_libs.txt</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>zip_safe flag <span class="kw">not</span> <span class="bu">set</span><span class="op">;</span> analyzing archive contents...</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>__pycache__.flash_mla_cuda.cpython<span class="op">-</span><span class="dv">310</span>: module references <span class="va">__file__</span></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>creating dist</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>creating <span class="st">'dist/flash_mla-1.0.0+bcb90f2-py3.10-linux-x86_64.egg'</span> <span class="kw">and</span> adding <span class="st">'build/bdist.linux-x86_64/egg'</span> to it</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>removing <span class="st">'build/bdist.linux-x86_64/egg'</span> (<span class="kw">and</span> everything under it)</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>Processing flash_mla<span class="op">-</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2<span class="op">-</span>py3<span class="fl">.10</span><span class="op">-</span>linux<span class="op">-</span>x86_64.egg</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>creating <span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>flash_mla<span class="op">-</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2<span class="op">-</span>py3<span class="fl">.10</span><span class="op">-</span>linux<span class="op">-</span>x86_64.egg</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>Extracting flash_mla<span class="op">-</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2<span class="op">-</span>py3<span class="fl">.10</span><span class="op">-</span>linux<span class="op">-</span>x86_64.egg to <span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>Adding flash<span class="op">-</span>mla <span class="fl">1.0.0</span><span class="op">+</span>bcb90f2 to easy<span class="op">-</span>install.pth <span class="bu">file</span></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>Installed <span class="op">/</span>usr<span class="op">/</span>local<span class="op">/</span>lib<span class="op">/</span>python3<span class="fl">.10</span><span class="op">/</span>dist<span class="op">-</span>packages<span class="op">/</span>flash_mla<span class="op">-</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2<span class="op">-</span>py3<span class="fl">.10</span><span class="op">-</span>linux<span class="op">-</span>x86_64.egg</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>Processing dependencies <span class="cf">for</span> flash<span class="op">-</span>mla<span class="op">==</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>Finished processing dependencies <span class="cf">for</span> flash<span class="op">-</span>mla<span class="op">==</span><span class="fl">1.0.0</span><span class="op">+</span>bcb90f2</span></code></pre></div></div>
+</details>
+<h3 id="test-results">0.3 Test results</h3>
+<ul>
+<li>b: batch size.</li>
+<li>s_q: query sequence length.</li>
+<li>mean_sk: the average key length of each batch.</li>
+<li>h_q: query head number (number of heads).</li>
+<li>h_kv: key-value head number.</li>
+<li>d: head dimension (query, key dimension).</li>
+<li>dv: value dimension.</li>
+<li>causal: Whether to enable causal masking.</li>
+<li>varlen: whether to use variable sequence length.</li>
+</ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table style="width:100%;">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 10%">
+<col style="width: 7%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">b</th>
+<th style="text-align: center;">s_q</th>
+<th style="text-align: center;">mean_sk</th>
+<th style="text-align: center;">h_q</th>
+<th style="text-align: center;">h_kv</th>
+<th style="text-align: center;">d</th>
+<th style="text-align: center;">dv</th>
+<th style="text-align: center;">Causal</th>
+<th style="text-align: center;">Varlen</th>
+<th style="text-align: center;">TFLOPS</th>
+<th style="text-align: center;">GB/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">0.609</td>
+<td style="text-align: center;">998</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">0.634</td>
+<td style="text-align: center;">965</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">0.610</td>
+<td style="text-align: center;">1004</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">0.634</td>
+<td style="text-align: center;">1001</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">0.613</td>
+<td style="text-align: center;">1000</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">0.645</td>
+<td style="text-align: center;">998</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">0.618</td>
+<td style="text-align: center;">1005</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">0.622</td>
+<td style="text-align: center;">995</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">0.621</td>
+<td style="text-align: center;">1002</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">0.631</td>
+<td style="text-align: center;">965</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.186</td>
+<td style="text-align: center;">539</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.261</td>
+<td style="text-align: center;">528</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.191</td>
+<td style="text-align: center;">537</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.235</td>
+<td style="text-align: center;">523</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">2.394</td>
+<td style="text-align: center;">282</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">2.516</td>
+<td style="text-align: center;">276</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.175</td>
+<td style="text-align: center;">1032</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.198</td>
+<td style="text-align: center;">1012</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.173</td>
+<td style="text-align: center;">1037</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.271</td>
+<td style="text-align: center;">1024</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.178</td>
+<td style="text-align: center;">1033</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.147</td>
+<td style="text-align: center;">1012</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.183</td>
+<td style="text-align: center;">1036</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.151</td>
+<td style="text-align: center;">1017</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">1.190</td>
+<td style="text-align: center;">1030</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">1.162</td>
+<td style="text-align: center;">1011</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">2.305</td>
+<td style="text-align: center;">539</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">2.408</td>
+<td style="text-align: center;">532</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">2.314</td>
+<td style="text-align: center;">537</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">2.508</td>
+<td style="text-align: center;">529</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">4.698</td>
+<td style="text-align: center;">272</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">576</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">4.648</td>
+<td style="text-align: center;">270</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>
+test results log
+</summary>
+<div class="sourceCode" id="cb3"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># python tests/test_flash_mla.py</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 36, n_repeat: 144</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">0.609</span> ms, 30 TFLOPS, 998 GB/s</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 140</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">0.634</span> ms, 29 TFLOPS, 965 GB/s</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 36, n_repeat: 145</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">0.610</span> ms, 60 TFLOPS, 1004 GB/s</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 140</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="ex">0.634</span> ms, 60 TFLOPS, 1001 GB/s</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 36, n_repeat: 145</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="ex">0.613</span> ms, 60 TFLOPS, 1000 GB/s</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 34, n_repeat: 138</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ex">0.645</span> ms, 59 TFLOPS, 998 GB/s</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 143</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="ex">0.618</span> ms, 118 TFLOPS, 1005 GB/s</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 143</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="ex">0.622</span> ms, 117 TFLOPS, 995 GB/s</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 143</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="ex">0.621</span> ms, 118 TFLOPS, 1002 GB/s</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 35, n_repeat: 141</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="ex">0.631</span> ms, 113 TFLOPS, 965 GB/s</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="ex">1.186</span> ms, 123 TFLOPS, 539 GB/s</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 18, n_repeat: 74</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="ex">1.261</span> ms, 121 TFLOPS, 528 GB/s</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="ex">1.191</span> ms, 123 TFLOPS, 537 GB/s</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 76</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="ex">1.235</span> ms, 120 TFLOPS, 523 GB/s</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 10, n_repeat: 40</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="ex">2.394</span> ms, 122 TFLOPS, 282 GB/s</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>4096, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 9, n_repeat: 38</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="ex">2.516</span> ms, 120 TFLOPS, 276 GB/s</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="ex">1.175</span> ms, 31 TFLOPS, 1032 GB/s</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 78</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="ex">1.198</span> ms, 30 TFLOPS, 1012 GB/s</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 20, n_repeat: 80</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="ex">1.173</span> ms, 62 TFLOPS, 1037 GB/s</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>16, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 18, n_repeat: 74</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="ex">1.271</span> ms, 61 TFLOPS, 1024 GB/s</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="ex">1.178</span> ms, 62 TFLOPS, 1033 GB/s</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 20, n_repeat: 81</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="ex">1.147</span> ms, 61 TFLOPS, 1012 GB/s</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a><span class="ex">1.183</span> ms, 123 TFLOPS, 1036 GB/s</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>32, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 20, n_repeat: 81</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a><span class="ex">1.151</span> ms, 121 TFLOPS, 1017 GB/s</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 19, n_repeat: 79</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a><span class="ex">1.190</span> ms, 123 TFLOPS, 1030 GB/s</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 20, n_repeat: 80</span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a><span class="ex">1.162</span> ms, 120 TFLOPS, 1011 GB/s</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 10, n_repeat: 41</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a><span class="ex">2.305</span> ms, 127 TFLOPS, 539 GB/s</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>64, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 10, n_repeat: 40</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a><span class="ex">2.408</span> ms, 125 TFLOPS, 532 GB/s</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 10, n_repeat: 41</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a><span class="ex">2.314</span> ms, 126 TFLOPS, 537 GB/s</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>1, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 9, n_repeat: 38</span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="ex">2.508</span> ms, 125 TFLOPS, 529 GB/s</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>False</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 5, n_repeat: 20</span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a><span class="ex">4.698</span> ms, 124 TFLOPS, 272 GB/s</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a><span class="va">b</span><span class="op">=</span>128, <span class="va">s_q</span><span class="op">=</span>2, <span class="va">mean_sk</span><span class="op">=</span>8192, <span class="va">h_q</span><span class="op">=</span>128, <span class="va">h_kv</span><span class="op">=</span>1, <span class="va">d</span><span class="op">=</span>576, <span class="va">dv</span><span class="op">=</span>512, <span class="va">causal</span><span class="op">=</span>True, <span class="va">varlen</span><span class="op">=</span>True</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a><span class="ex">n_warmup:</span> 5, n_repeat: 21</span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a><span class="ex">4.648</span> ms, 123 TFLOPS, 270 GB/s</span></code></pre></div></div>
+</details>
+<hr>
+<h2 id="learning-analysis">1. Learning analysis</h2>
+<p>Next, start learning and analyzing the source code. This article uses the following configuration as an example:</p>
+<ul>
+<li>b = 128</li>
+<li>s = 4096</li>
+<li>h_q = 32 (TP=4)</li>
+<li>s_q = 1 (MTP = 1)</li>
+<li>varlen=False</li>
+</ul>
+<p>Enter the <code>test_flash_mla()</code> function of <code>tests/test_flash_mla.py</code>.</p>
+<div class="sourceCode" id="cb4"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cache_seqlens <span class="op">=</span> torch.full((b,), mean_sk, dtype<span class="op">=</span>torch.int32) <span class="co"># Initialize a tensor of length b, with the key-value sequence length of every batch sample set to mean_sk.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> varlen: <span class="co"># If varlen is True, generate a key-value sequence length for each sample from the normal distribution N(mean_sk, mean_sk/2), and keep it &gt;= s_q (the query length).</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(b):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        cache_seqlens[i] <span class="op">=</span> <span class="bu">max</span>(random.normalvariate(mean_sk, mean_sk <span class="op">/</span> <span class="dv">2</span>), s_q)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>total_seqlens <span class="op">=</span> cache_seqlens.<span class="bu">sum</span>().item()              <span class="co"># Sum of all key-value sequence lengths in the batch.     524288 = 4096 * 128</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>mean_seqlens <span class="op">=</span> cache_seqlens.<span class="bu">float</span>().mean().<span class="bu">int</span>().item()<span class="co"># Average key-value sequence length in the batch.       4096</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>max_seqlen <span class="op">=</span> cache_seqlens.<span class="bu">max</span>().item()                 <span class="co"># Maximum key-value sequence length in the batch.       4096</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>max_seqlen_pad <span class="op">=</span> triton.cdiv(max_seqlen, <span class="dv">256</span>) <span class="op">*</span> <span class="dv">256</span>     <span class="co"># Align max_seqlen to 256 (round up).   4096</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># print(f"{total_seqlens=}, {mean_seqlens=}, {max_seqlen=}")</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> torch.randn(b, s_q, h_q, d)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>block_size <span class="op">=</span> <span class="dv">64</span> <span class="co"># Set the block size to 64 (used to store key-value in blocks).</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>block_table <span class="op">=</span> torch.arange(b <span class="op">*</span> max_seqlen_pad <span class="op">//</span> block_size, dtype<span class="op">=</span>torch.int32).view(b, max_seqlen_pad <span class="op">//</span> block_size) <span class="co"># [128, 64] 64 = 4096 // 64</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>blocked_k <span class="op">=</span> torch.randn(block_table.numel(), block_size, h_kv, d) <span class="co"># [8192, 64, 1, 576]</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(b):</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    blocked_k.view(b, max_seqlen_pad, h_kv, d)[i, cache_seqlens[i].item():] <span class="op">=</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>blocked_v <span class="op">=</span> blocked_k[..., :dv] <span class="co"># Take the first dv dimensions of blocked_k as value</span></span></code></pre></div></div>
+<p>Take the first dv dimension from the key tensor as the value to avoid additional allocation of new blocked_v tensors, improve memory efficiency, and improve data locality.</p>
+<p>In attention calculations, the dimension d of key (K) may be larger than the dimension dv of value (V):</p>
+<ul>
+<li>K is mainly used to calculate attention weights (softmax(QK^T) calculation with query (Q)).</li>
+<li>V is only used for weighted summation, so dv can be smaller than d, reducing the amount of calculation.</li>
+</ul>
+<p>In the current example, - blocked_k dimensions [8192, 64, 1, 576] - blocked_v dimensions [8192, 64, 1, 512]</p>
+<p>Among them, 8192 = 128(batch) * 4096(max_seqlen_pad) // 64(block_size), 64 is block_size</p>
+<p>What is to be achieved is the following calculation:</p>
+<p><img src="/images/117/attention.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Parts of V and K in the figure are light green, indicating that they share the same data. Define <code>QK=P</code> as <code>gemm 1</code> and <code>PV=O</code> as <code>gemm 2</code>. This picture refers to <a href="https://zhuanlan.zhihu.com/p/26080342823">LingYe</a>.</p>
+<h3 id="basic-implementation-ref_mla">1.1 Basic implementation <code>ref_mla</code></h3>
+<p>Let’s take a look at the basic pytorch implementation first. Those who are already familiar with attention calculation can skip this part directly~</p>
+<p>What <code>ref_mla</code> wants to achieve is</p>
+<p>$ Attention(Q,K,V) = softmax() V $</p>
+<div class="sourceCode" id="cb5"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ref_mla():</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> torch.empty(b, s_q, h_q, dv, dtype<span class="op">=</span>torch.float32) <span class="co"># Initialize a tensor to store the result</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    lse <span class="op">=</span> torch.empty(b, h_q, s_q, dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(b): <span class="co"># Compute batch by batch</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        begin <span class="op">=</span> i <span class="op">*</span> max_seqlen_pad <span class="co"># Compute the key-value range index</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        end <span class="op">=</span> begin <span class="op">+</span> cache_seqlens[i]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        O, LSE <span class="op">=</span> scaled_dot_product_attention( <span class="co"># Compute the attention output and the softmax normalization factor (logsumexp)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            q[i].transpose(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            blocked_k.view(<span class="op">-</span><span class="dv">1</span>, h_kv, d)[begin:end].transpose(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            blocked_v.view(<span class="op">-</span><span class="dv">1</span>, h_kv, dv)[begin:end].transpose(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>            h_q<span class="op">=</span>h_q,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>            h_kv<span class="op">=</span>h_kv,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>            is_causal<span class="op">=</span>causal,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        out[i] <span class="op">=</span> O.transpose(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        lse[i] <span class="op">=</span> LSE</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out, lse</span></code></pre></div></div>
+<p>out dimensions [b, s_q, h_q, dv]</p>
+<p>lse dimensions [b, h_q, s_q]</p>
+<p>Only look at one batch</p>
+<div class="sourceCode" id="cb6"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>q[i].transpose(<span class="dv">0</span>, <span class="dv">1</span>).shape <span class="op">=</span> torch.Size([<span class="dv">32</span>, <span class="dv">1</span>, <span class="dv">576</span>])</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>blocked_k.view(<span class="op">-</span><span class="dv">1</span>, h_kv, d)[begin:end].transpose(<span class="dv">0</span>, <span class="dv">1</span>).shape <span class="op">=</span> torch.Size([<span class="dv">1</span>, <span class="dv">4096</span>, <span class="dv">576</span>])</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>blocked_v.view(<span class="op">-</span><span class="dv">1</span>, h_kv, dv)[begin:end].transpose(<span class="dv">0</span>, <span class="dv">1</span>).shape <span class="op">=</span> torch.Size([<span class="dv">1</span>, <span class="dv">4096</span>, <span class="dv">512</span>])</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>h_q <span class="op">=</span> <span class="dv">32</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>h_kv <span class="op">=</span> <span class="dv">1</span></span></code></pre></div></div>
+<p>Next look at the <code>scaled_dot_product_attention</code> function</p>
+<div class="sourceCode" id="cb7"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scaled_dot_product_attention(query, key, value, h_q, h_kv, is_causal<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    query <span class="op">=</span> query.<span class="bu">float</span>() <span class="co"># Previously bfloat16; convert to float32</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    key <span class="op">=</span> key.<span class="bu">float</span>()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> value.<span class="bu">float</span>()</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    key <span class="op">=</span> key.repeat_interleave(h_q <span class="op">//</span> h_kv, dim<span class="op">=</span><span class="dv">0</span>) <span class="co"># Expand KV for multi-head attention</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> value.repeat_interleave(h_q <span class="op">//</span> h_kv, dim<span class="op">=</span><span class="dv">0</span>) <span class="co"># [1, 4096, 512] -&gt; [32, 4096, 512]</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    attn_weight <span class="op">=</span> query <span class="op">@</span> key.transpose(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>) <span class="op">/</span> math.sqrt(query.size(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> is_causal: <span class="co"># For autoregressive Transformers</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        s_q <span class="op">=</span> query.shape[<span class="op">-</span><span class="dv">2</span>] <span class="co"># 1</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        s_k <span class="op">=</span> key.shape[<span class="op">-</span><span class="dv">2</span>]   <span class="co"># 4096</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        attn_bias <span class="op">=</span> torch.zeros(s_q, s_k, dtype<span class="op">=</span>query.dtype)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        temp_mask <span class="op">=</span> torch.ones(s_q, s_k, dtype<span class="op">=</span>torch.<span class="bu">bool</span>).tril(diagonal<span class="op">=</span>s_k <span class="op">-</span> s_q) <span class="co"># Build a lower-triangular mask so each token can only attend to earlier tokens</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        attn_bias.masked_fill_(temp_mask.logical_not(), <span class="bu">float</span>(<span class="st">"-inf"</span>))</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        attn_bias.to(query.dtype) <span class="co"># Because s_q=1, this is all zeros and has no effect</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        attn_weight <span class="op">+=</span> attn_bias</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    lse <span class="op">=</span> attn_weight.logsumexp(dim<span class="op">=-</span><span class="dv">1</span>) <span class="co"># Compute lse for the later normalization adjustment</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    attn_weight <span class="op">=</span> torch.softmax(attn_weight, dim<span class="op">=-</span><span class="dv">1</span>, dtype<span class="op">=</span>torch.float32) <span class="co"># Convert to a probability distribution</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> attn_weight <span class="op">@</span> value, lse <span class="co"># Compute the attention-weighted result</span></span></code></pre></div></div>
+<p>Among them,</p>
+<p><code>attn_weight = query @ key.transpose(-2, -1) / math.sqrt(query.size(-1))</code></p>
+<p>What is implemented is to calculate the attention weight</p>
+<ul>
+<li><p><strong>Dot product attention calculation formula</strong>:</p>
+<p><span class="math display" aria-label="\text{attn\_weight} = \frac{QK^T}{\sqrt{d_k}}"><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -2.308ex;" xmlns="http://www.w3.org/2000/svg" width="21.062ex" height="5.741ex" role="img" focusable="false" viewBox="0 -1517.7 9309.4 2537.7"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mtext"><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z"></path><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(500,0)"></path><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(889,0)"></path><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1278,0)"></path><path data-c="5F" d="M0 -62V-25H499V-62H0Z" transform="translate(1834,0)"></path><path data-c="77" d="M90 368Q84 378 76 380T40 385H18V431H24L43 430Q62 430 84 429T116 428Q206 428 221 431H229V385H215Q177 383 177 368Q177 367 221 239L265 113L339 328L333 345Q323 374 316 379Q308 384 278 385H258V431H264Q270 428 348 428Q439 428 454 431H461V385H452Q404 385 404 369Q404 366 418 324T449 234T481 143L496 100L537 219Q579 341 579 347Q579 363 564 373T530 385H522V431H529Q541 428 624 428Q692 428 698 431H703V385H697Q696 385 691 385T682 384Q635 377 619 334L559 161Q546 124 528 71Q508 12 503 1T487 -11H479Q460 -11 456 -4Q455 -3 407 133L361 267Q359 263 266 -4Q261 -11 243 -11H238Q225 -11 220 -3L90 368Z" transform="translate(2334,0)"></path><path data-c="65" d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" transform="translate(3056,0)"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(3500,0)"></path><path data-c="67" d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" transform="translate(3778,0)"></path><path data-c="68" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 124T102 167T103 217T103 272T103 329Q103 366 103 407T103 482T102 542T102 586T102 603Q99 622 88 628T43 637H25V660Q25 683 27 683L37 684Q47 685 66 686T103 688Q120 689 140 690T170 693T181 694H184V367Q244 442 328 442Q451 442 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(4278,0)"></path><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(4834,0)"></path></g><g data-mml-node="mo" transform="translate(5500.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mfrac" transform="translate(6556.6,0)"><g data-mml-node="mrow" transform="translate(220,676)"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="msup" transform="translate(791,0)"><g data-mml-node="mi"><path data-c="1D43E" d="M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z"></path></g><g data-mml-node="mi" transform="translate(974,363) scale(0.707)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g></g></g><g data-mml-node="msqrt" transform="translate(464.2,-855.6)"><g transform="translate(853,0)"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D451" d="M366 683Q367 683 438 688T511 694Q523 694 523 686Q523 679 450 384T375 83T374 68Q374 26 402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487H491Q506 153 506 145Q506 140 503 129Q490 79 473 48T445 8T417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157Q33 205 53 255T101 341Q148 398 195 420T280 442Q336 442 364 400Q369 394 369 396Q370 400 396 505T424 616Q424 629 417 632T378 637H357Q351 643 351 645T353 664Q358 683 366 683ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mi" transform="translate(553,-150) scale(0.707)"><path data-c="1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path></g></g></g><g data-mml-node="mo" transform="translate(0,35.6)"><path data-c="221A" d="M95 178Q89 178 81 186T72 200T103 230T169 280T207 309Q209 311 212 311H213Q219 311 227 294T281 177Q300 134 312 108L397 -77Q398 -77 501 136T707 565T814 786Q820 800 834 800Q841 800 846 794T853 782V776L620 293L385 -193Q381 -200 366 -200Q357 -200 354 -197Q352 -195 256 15L160 225L144 214Q129 202 113 190T95 178Z"></path></g><rect width="971.4" height="60" x="853" y="775.6"></rect></g><rect width="2512.8" height="60" x="120" y="220"></rect></g></g></g></svg></mjx-container></span></p>
+<p>Where <span class="math inline" aria-label="d_k"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.357ex;" xmlns="http://www.w3.org/2000/svg" width="2.198ex" height="1.927ex" role="img" focusable="false" viewBox="0 -694 971.4 851.8"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D451" d="M366 683Q367 683 438 688T511 694Q523 694 523 686Q523 679 450 384T375 83T374 68Q374 26 402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487H491Q506 153 506 145Q506 140 503 129Q490 79 473 48T445 8T417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157Q33 205 53 255T101 341Q148 398 195 420T280 442Q336 442 364 400Q369 394 369 396Q370 400 396 505T424 616Q424 629 417 632T378 637H357Q351 643 351 645T353 664Q358 683 366 683ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mi" transform="translate(553,-150) scale(0.707)"><path data-c="1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path></g></g></g></g></svg></mjx-container></span> is the last dimension of <code>query</code>, used for scaling to prevent gradient explosion.</p></li>
+</ul>
+<h3 id="the-protagonist-appears-flash_mla">1.2 The protagonist appears <code>flash_mla</code></h3>
+<p>Let’s get down to business!</p>
+<p>Overall, flash_mla contains two functions:</p>
+<ul>
+<li>get_mla_metadata
+<ul>
+<li>Responsible for token level load balancing</li>
+<li>Calculate <code>tile_scheduler_metadata</code> and <code>num_splits</code> information for subsequent efficient calculations</li>
+</ul></li>
+<li>flash_mla_with_kvcache
+<ul>
+<li>Responsible for paged attention calculation</li>
+</ul></li>
+</ul>
+<h4 id="load-balancing-get_mla_metadata">1.2.1 Load Balancing <code>get_mla_metadata</code></h4>
+<blockquote>
+<p>There are many seqs in a batch, and the len of each seq is different. If the grid size is set to batch size when starting the kernel, the calculation will be uneven, so first calculate the total length of the seq and then distribute it evenly according to the number of sm. In this way, sentences will be cut off, and <code>get_mla_metadata</code> will record the information of these dividing points. These are common practices for all <code>flashxxx</code>. Source: <a href="https://zhuanlan.zhihu.com/p/26262350225">Liu Junshi</a></p>
+</blockquote>
+<div class="sourceCode" id="cb8"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata, num_splits <span class="op">=</span> get_mla_metadata(cache_seqlens, s_q <span class="op">*</span> h_q <span class="op">//</span> h_kv, h_kv)</span></code></pre></div></div>
+<p>Input:</p>
+<ul>
+<li>cache_seqlens
+<ul>
+<li>i.e.&nbsp;batch_size in this article is torch.Size([128])</li>
+</ul></li>
+<li>s_q * h_q // h_kv
+<ul>
+<li>num_heads_per_head_k = 1 * 32 // 1</li>
+</ul></li>
+<li>h_kv
+<ul>
+<li>num_heads_k = 1</li>
+</ul></li>
+</ul>
+<p>Output:</p>
+<ul>
+<li>tile_scheduler_metadata
+<ul>
+<li>(num_sm_parts, TileSchedulerMetaDataSize = 8)</li>
+<li>torch.Size([78, 8])</li>
+</ul></li>
+<li>num_splits
+<ul>
+<li>batch_size + 1</li>
+<li>orch.Size([129])</li>
+<li>Record that the batch with batch_id is split into several thread blocks in k seqlen The implementation of this function is located in flash_api.cpp. Computational metadata is used for GPU accelerated inference and calculation. SM resources are divided for num_heads_k heads to ensure computing load balancing.</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb9"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>num_sm_parts <span class="op">=</span> sm_count <span class="op">/</span> num_heads_k <span class="op">/</span> cutlass<span class="op">::</span>ceil_div<span class="op">(</span>num_heads_per_head_k<span class="op">,</span> block_size_m<span class="op">);</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>     <span class="dv">78</span>      <span class="op">=</span>    <span class="dv">78</span>    <span class="op">/</span>      <span class="dv">1</span>      <span class="op">/</span> cutlass<span class="op">::</span>ceil_div<span class="op">(</span>         <span class="dv">32</span>         <span class="op">,</span>     <span class="dv">64</span>      <span class="op">)</span></span></code></pre></div></div>
+<p><code>num_sm_parts</code> is the number of parallel thread blocks in the k seqlen dimension (similar to flash decoding), which can fully support the wave parallelism and improve GPU utilization. –from <a href="https://www.zhihu.com/question/13181801180/answer/109491192884">CalebDu</a></p>
+<p>The specific calculation is <code>get_mla_metadata_kernel</code> of <code>get_mla_metadata_func</code> function in csrc/flash_fwd_mla_kernel.h.</p>
+<p>It should be noted that although one of the dimensions of <code>tile_scheduler_metadata</code> is <code>TileSchedulerMetaDataSize = 8</code>, only 5 of them are used. They are set to 8 for int4(16B) alignment.</p>
+<p>These five are: the starting seq idx to be processed by each sm, the token idx of the starting seq, the ending seq idx, the token idx of the ending seq, and whether the starting seq is split.</p>
+<div class="sourceCode" id="cb10"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata0<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> now_idx<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata0<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> now_block <span class="op">*</span> block_size_n<span class="op">;</span> <span class="co">// static constexpr int block_size_n = 64;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata0<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> now_block <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> now_idx <span class="op">:</span> now_idx <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata0<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> now_block <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> now_block <span class="op">*</span> block_size_n <span class="op">:</span> seqlens_k_ptr<span class="op">[</span>now_idx <span class="op">-</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>tile_scheduler_metadata1    <span class="op">=</span> now_n_split_idx<span class="op">;</span></span></code></pre></div></div>
+<p>Print <code>tile_scheduler_metadata</code> and take a look:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table style="width:100%;">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr>
+<th>sm</th>
+<th>begin_idx</th>
+<th>begin_seqlen</th>
+<th>end_idx</th>
+<th>end_seqlen</th>
+<th>n_split_idx</th>
+<th>unused</th>
+<th>unused</th>
+<th>unused</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2880</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>2880</td>
+<td>3</td>
+<td>1344</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>1344</td>
+<td>4</td>
+<td>4096</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>0</td>
+<td>6</td>
+<td>2880</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6</td>
+<td>2880</td>
+<td>8</td>
+<td>1344</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>8</td>
+<td>1344</td>
+<td>9</td>
+<td>4096</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>10</td>
+<td>0</td>
+<td>11</td>
+<td>2880</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>11</td>
+<td>2880</td>
+<td>13</td>
+<td>1344</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>13</td>
+<td>1344</td>
+<td>14</td>
+<td>4096</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>15</td>
+<td>0</td>
+<td>16</td>
+<td>2880</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>16</td>
+<td>2880</td>
+<td>18</td>
+<td>1344</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>74</td>
+<td>123</td>
+<td>1344</td>
+<td>124</td>
+<td>4096</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>75</td>
+<td>125</td>
+<td>0</td>
+<td>126</td>
+<td>2880</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>76</td>
+<td>126</td>
+<td>2880</td>
+<td>127</td>
+<td>4096</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>77</td>
+<td>128</td>
+<td>0</td>
+<td>127</td>
+<td>4096</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can see that metadata records the start and end information of each thread block. This is a bit like the idea of ​​streamK of Marlin gemm operator that we looked at before. It divides tasks and achieves load balancing between k seqlen parallel thread blocks of different patches.</p>
+<p><img src="/images/117/metadata.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Everything else is easy to understand. Let’s understand the meaning of <code>n_split_idx</code> based on the source code:</p>
+<p>Initial <code>payload = cutlass::ceil_div(total_num_blocks, num_sm_parts) + fixed_overhead_num_blocks;</code></p>
+<p>This is the number of task blocks that need to be processed per SM part. Rounding up ensures that task blocks are evenly distributed, fixed_overhead_num_blocks is 5, and the purpose is (to be added).</p>
+<p>Here my calculation result is ceil(8832 / 78) + 5 = 119</p>
+<p>0th sm:</p>
+<ul>
+<li><p>now_inx = 0 –&gt; <strong>begin_idx = 0</strong></p></li>
+<li><p>now_block = 0 –&gt; <strong>begin_seqlen = 0 * 64 = 0</strong></p></li>
+<li><p><strong>n_split_idx = 0</strong></p></li>
+<li><p>Enter while:</p>
+<ul>
+<li>now_blocks = 0, num_blocks = 64 –&gt; now_remain_blocks = 64</li>
+<li>remain_payload = 119 VS now_remain_blocks + fixed_overhead_num_blocks = 69
+<ul>
+<li>Enough coverage, 50 remaining –&gt; cum_num_splits + 1 (cumulative number of splits)</li>
+</ul></li>
+<li>remain_payload = 50 VS now_remain_blocks + fixed_overhead_num_blocks = 69
+<ul>
+<li>not enough, now_block = remain_payload - fixed_overhead_num_blocks = 45</li>
+<li>now_n_split_idx++ (this line needs to be split one more time)</li>
+</ul></li>
+</ul></li>
+</ul>
+<p>1st sm:</p>
+<ul>
+<li><p>now_inx = 1 –&gt; <strong>begin_idx = 1</strong></p></li>
+<li><p>now_block = 45 –&gt; <strong>begin_seqlen = 45 * 64 = 2880</strong></p></li>
+<li><p><strong>n_split_idx = 1</strong> (meaning this is the 1st part after processing the split)</p></li>
+<li><p>Enter while:</p>
+<ul>
+<li>now_blocks = 45, num_blocks = 64 –&gt; now_remain_blocks = 19 (there are still 19 blocks that have not been processed last time)</li>
+<li>remain_payload = 119 VS now_remain_blocks + fixed_overhead_num_blocks = 24
+<ul>
+<li>Enough coverage, 95 remaining –&gt; cum_num_splits + 1 (cumulative number of splits)</li>
+</ul></li>
+<li>remain_payload = 95 VS now_remain_blocks + fixed_overhead_num_blocks = 69
+<ul>
+<li>Enough coverage, 26 remaining –&gt; cum_num_splits + 1 (cumulative number of splits)</li>
+</ul></li>
+</ul></li>
+<li><p>remain_payload = 26 VS now_remain_blocks + fixed_overhead_num_blocks = 69 - not enough, now_block = remain_payload - fixed_overhead_num_blocks = 21 - now_n_split_idx++ (this line needs to be split one more time)</p></li>
+</ul>
+<p>2nd sm:</p>
+<ul>
+<li><p>now_inx = 2 –&gt; <strong>begin_idx = 1</strong></p></li>
+<li><p>now_block = 21 –&gt; <strong>begin_seqlen = 21 * 64 = 1344</strong></p></li>
+<li><p><strong>n_split_idx = 1</strong> (meaning this is the 1st part after processing the split)</p></li>
+</ul>
+<p>…</p>
+<p>In other words, there are 78 sm_parts divided here. In this example, each sm_parts will process multiple rows. If one row is not processed, n_split_idx + 1 will be required. In other words, for SM, n_split_idx represents the index of the n-dimensional block.</p>
+<h4 id="paged-attention-calculation-flash_mla_with_kvcache">1.2.2 paged attention calculation <code>flash_mla_with_kvcache</code></h4>
+<p>Go back to the main line and look at the <code>flash_mla_with_kvcache</code> function</p>
+<div class="sourceCode" id="cb11"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>flash_mla_with_kvcache(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>            q, blocked_k, block_table, cache_seqlens, dv,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>            tile_scheduler_metadata, num_splits, causal<span class="op">=</span>causal,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>shape(value)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code></td>
+<td>[128, 1, 32, 576]</td>
+<td>(batch_size, seq_len_q, num_heads_q, head_dim)</td>
+</tr>
+<tr>
+<td><code>blocked_k</code></td>
+<td>[8192, 64, 1, 576]</td>
+<td>(num_blocks, page_block_size, num_heads_k, head_dim)</td>
+</tr>
+<tr>
+<td><code>block_table</code></td>
+<td>[128, 64]</td>
+<td>(batch_size, max_num_blocks_per_seq), torch.int32</td>
+</tr>
+<tr>
+<td><code>cache_seqlens</code></td>
+<td>[128]</td>
+<td>(batch_size), torch.int32</td>
+</tr>
+<tr>
+<td><code>dv</code></td>
+<td>512</td>
+<td>Head_dim of v</td>
+</tr>
+<tr>
+<td><code>tile_scheduler_metadata</code></td>
+<td>[78, 8]</td>
+<td>(num_sm_parts, TileSchedulerMetaDataSize), torch.int32</td>
+</tr>
+<tr>
+<td><code>num_splits</code></td>
+<td>[129]</td>
+<td>(batch_size + 1), torch.int32</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>It should be noted that q here has absorbed the transformation matrix of kv, so the merged kvcache can be calculated directly later</strong></p>
+<p>In flash_api.cpp, the <code>mha_fwd_kvcache_mla</code> -&gt; <code>run_mha_fwd_splitkv_mla</code> -&gt; <code>run_flash_splitkv_fwd_mla</code> function lunches two kernels:</p>
+<ul>
+<li>flash_fwd_splitkv_mla_kernel</li>
+<li>flash_fwd_splitkv_mla_combine_kernel</li>
+</ul>
+<p>The two kernels are the same stream and are sequentially executed.</p>
+<div class="sourceCode" id="cb12"><div class="code-block"><div class="code-toolbar"><span>cpp</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Kernel_traits<span class="op">,</span> <span class="kw">typename</span> SharedStorage<span class="op">&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> run_flash_splitkv_fwd_mla<span class="op">(</span>Flash_fwd_mla_params <span class="op">&amp;</span>params<span class="op">,</span> <span class="dt">cudaStream_t</span> stream<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    FLASH_ASSERT<span class="op">(</span>params<span class="op">.</span>page_block_size <span class="op">==</span> Kernel_traits<span class="op">::</span>kBlockN<span class="op">);</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">int</span> num_m_block <span class="op">=</span> cute<span class="op">::</span>ceil_div<span class="op">(</span>params<span class="op">.</span>seqlen_q<span class="op">,</span> Kernel_traits<span class="op">::</span>kBlockM<span class="op">);</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    BOOL_SWITCH<span class="op">(</span>params<span class="op">.</span>is_causal<span class="op">,</span> Is_causal<span class="op">,</span> <span class="op">[&amp;]</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> kernel <span class="op">=</span> <span class="op">&amp;</span>flash<span class="op">::</span>flash_fwd_splitkv_mla_kernel<span class="op">&lt;</span>Kernel_traits<span class="op">,</span> Is_causal<span class="op">,</span> SharedStorage<span class="op">&gt;;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">constexpr</span> <span class="dt">size_t</span> smem_size <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>SharedStorage<span class="op">);</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        CHECK_CUDA<span class="op">(</span>cudaFuncSetAttribute<span class="op">(</span>kernel<span class="op">,</span> cudaFuncAttributeMaxDynamicSharedMemorySize<span class="op">,</span> smem_size<span class="op">));</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        kernel<span class="op">&lt;&lt;&lt;</span>dim3<span class="op">(</span>num_m_block<span class="op">,</span> params<span class="op">.</span>h<span class="op">,</span> params<span class="op">.</span>num_sm_parts<span class="op">),</span> Kernel_traits<span class="op">::</span>kNThreads<span class="op">,</span> smem_size<span class="op">,</span> stream<span class="op">&gt;&gt;&gt;(</span>params<span class="op">);</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    CHECK_CUDA_KERNEL_LAUNCH<span class="op">();</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    dim3 grid_combine<span class="op">(</span>params<span class="op">.</span>b <span class="op">*</span> params<span class="op">.</span>h <span class="op">*</span> params<span class="op">.</span>seqlen_q<span class="op">);</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    MLA_NUM_SPLITS_SWITCH<span class="op">(</span>params<span class="op">.</span>num_sm_parts<span class="op">,</span> kMaxSplits<span class="op">,</span> <span class="op">[&amp;]</span> <span class="op">{</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> combine_kernel <span class="op">=</span> <span class="op">&amp;</span>flash<span class="op">::</span>flash_fwd_splitkv_mla_combine_kernel<span class="op">&lt;</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>                <span class="kw">typename</span> Kernel_traits<span class="op">::</span>Element<span class="op">,</span> <span class="kw">typename</span> Kernel_traits<span class="op">::</span>ElementAccum<span class="op">,</span> <span class="kw">typename</span> Kernel_traits<span class="op">::</span><span class="dt">index_t</span><span class="op">,</span> Kernel_traits<span class="op">::</span>kHeadDimV<span class="op">,</span> kMaxSplits<span class="op">&gt;;</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        combine_kernel<span class="op">&lt;&lt;&lt;</span>grid_combine<span class="op">,</span> <span class="dv">128</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> stream<span class="op">&gt;&gt;&gt;(</span>params<span class="op">);</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    CHECK_CUDA_KERNEL_LAUNCH<span class="op">();</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<p>Let’s analyze it sentence by sentence:</p>
+<ol type="1">
+<li>Calculate the number of blocks required in the M dimension by calculating <code>num_m_block</code>. The calculation is to divide blocks in the M direction and loop n_block in the seq len direction. Among them, blockM=64, blockN=64.</li>
+</ol>
+<p><code>num_m_block = cute::ceil_div(params.seqlen_q, Kernel_traits::kBlockM);</code> In my example, h_q (i.e.&nbsp;params.seqlen_q) = 32, which is not enough blockM, so the calculated num_m_block = 1.</p>
+<ol start="2" type="1">
+<li><p><code>flash_fwd_splitkv_mla_kernel</code> This kernel function will be specialized according to the values of Kernel_traits and Is_causal.</p></li>
+<li><p>smem_size: Calculate the size of shared memory. <code>SharedStorage</code> is a structure used to store shared data. The size is obtained through <code>sizeof</code>. Then set the maximum dynamic shared memory size for the kernel by calling the <code>cudaFuncSetAttribute</code> function.</p></li>
+</ol>
+<p>It’s worth calculating carefully here: smem_size = 230400 (224KB)</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>union{
+    struct{
+        - smem_q: 73728
+            - Store input Q
+            - 576 * 64 * 2B / 1024 = 72 KB
+        - smem_k: 73728 * 2 = 147456 (Double buffer)
+            - Store input K (including part V)
+            - 64 * 576 * 2B * 2 / 1024 = 144KB
+        - smem_p: 8192
+            - Used to store the results of gemm 1 and used for data transfer between `wg 0` and `wg 1`
+            - 2 x 2 x 128 x 8 x 2B / 1024 = 8KB
+        - smem_scale: 1024
+    }
+    struct{
+        - smem_max: 1024
+        - smem_sum: 1024
+        - smem_o : 131072
+    }
+}</code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;"><strong>Data Center GPU</strong></th>
+<th style="text-align: center;">NVIDIA V100</th>
+<th style="text-align: center;">NVIDIA A100</th>
+<th style="text-align: center;">NVIDIA H100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">GPU architecture</td>
+<td style="text-align: center;">NVIDIA Volta</td>
+<td style="text-align: center;">NVIDIA Ampere</td>
+<td style="text-align: center;">NVIDIA Hopper</td>
+</tr>
+<tr>
+<td style="text-align: center;">Compute capability</td>
+<td style="text-align: center;">7.0</td>
+<td style="text-align: center;">8.0</td>
+<td style="text-align: center;">9.0</td>
+</tr>
+<tr>
+<td style="text-align: center;">Shared memory size / SM</td>
+<td style="text-align: center;">Configurable up to 96 KB</td>
+<td style="text-align: center;">Configurable up to 164 KB</td>
+<td style="text-align: center;">Configurable up to <strong>228 KB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://developer.nvidia.com/zh-cn/blog/nvidia-hopper-architecture-in-depth/">Table data source</a></p>
+<p>smem_size is 224KB, and the Shared memory size of the Hopper architecture is 228KB. Looking at it this way, it is true that only the <strong>Hopper architecture</strong> card can run this algorithm perfectly.</p>
+<ol start="4" type="1">
+<li>kernel&lt;&lt;&lt;…&gt;&gt;&gt;: Start the CUDA kernel function <code>kernel</code> and set its grid size and block size.</li>
+</ol>
+<ul>
+<li><p>dim3(num_m_block, params.h, params.num_sm_parts) is the grid size of the execution</p></li>
+<li><p>dim3(1, num_heads = 1, 78)</p></li>
+<li><p>Kernel_traits::kNThreads is the number of threads in each thread block</p>
+<ul>
+<li>256</li>
+</ul></li>
+<li><p>smem_size is the shared memory size</p>
+<ul>
+<li>230400</li>
+</ul></li>
+<li><p>stream is a CUDA stream</p></li>
+</ul>
+<ol start="5" type="1">
+<li>Because params.num_sm_parts is 78, <code>kMaxSplits</code> will be set to 96 in <code>MLA_NUM_SPLITS_SWITCH</code>.</li>
+</ol>
+<div class="sourceCode" id="cb14"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>    MLA_NUM_SPLITS_SWITCH<span class="op">(</span>params<span class="op">.</span>num_sm_parts<span class="op">,</span> kMaxSplits<span class="op">,</span> <span class="op">[&amp;]</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> combine_kernel <span class="op">=</span> <span class="op">&amp;</span>flash<span class="op">::</span>flash_fwd_splitkv_mla_combine_kernel<span class="op">&lt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                typename Kernel_traits<span class="op">::</span>Element<span class="op">,</span> typename Kernel_traits<span class="op">::</span>ElementAccum<span class="op">,</span> typename Kernel_traits<span class="op">::</span>index_t<span class="op">,</span> Kernel_traits<span class="op">::</span>kHeadDimV<span class="op">,</span> kMaxSplits<span class="op">&gt;;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        combine_kernel<span class="op">&lt;&lt;&lt;</span>grid_combine<span class="op">,</span> <span class="dv">128</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> stream<span class="op">&gt;&gt;&gt;(</span>params<span class="op">);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span></code></pre></div></div>
+<p>Start the CUDA kernel function <code>combine_kernel</code>,</p>
+<ul>
+<li>combine_kernel&lt;&lt;&lt;grid_combine, 128, 0, stream&gt;&gt;&gt;
+<ul>
+<li>grid_combine: is a one-dimensional dim3 type, indicating the grid size of the merge kernel.</li>
+<li>When only a number is given, CUDA will default to mapping it to the x dimension and setting the y and z dimensions to 1</li>
+<li>dim3(batch_size * num_heads * seqlen_q = 128 * 1 * 32 = <strong>4096</strong>, <strong>1</strong>, <strong>1</strong>)</li>
+<li>This combine_kernel does not allocate additional dynamic shared memory</li>
+</ul></li>
+</ul>
+<hr>
+<p>Let’s look at these two kernels next.</p>
+<h5 id="flash_fwd_splitkv_mla_kernel">1.2.2.1 flash_fwd_splitkv_mla_kernel</h5>
+<ul>
+<li>dim3(num_m_block, params.h, params.num_sm_parts)</li>
+<li>dim3(1, num_heads = 1, 78)</li>
+</ul>
+<div class="sourceCode" id="cb15"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma unroll 1</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> batch_id <span class="op">=</span> begin_idx<span class="op">;</span> batch_id <span class="op">&lt;=</span> end_idx<span class="op">;</span> <span class="op">++</span>batch_id<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> n_split_idx <span class="op">=</span> batch_id <span class="op">==</span> begin_idx <span class="op">?</span> begin_n_split_idx <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> seqlen_k <span class="op">=</span> __ldg<span class="op">(</span>params<span class="op">.</span>cu_seqlens_k <span class="op">+</span> batch_id<span class="op">);</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> n_block_min <span class="op">=</span> batch_id <span class="op">==</span> begin_idx <span class="op">?</span> begin_seqlen <span class="op">/</span> kBlockN <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> n_block_max <span class="op">=</span> batch_id <span class="op">==</span> end_idx <span class="op">?</span> cute<span class="op">::</span>ceil_div<span class="op">(</span>end_seqlen<span class="op">,</span> kBlockN<span class="op">)</span> <span class="op">:</span> cute<span class="op">::</span>ceil_div<span class="op">(</span>seqlen_k<span class="op">,</span> kBlockN<span class="op">);</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">bool</span> NoSplit <span class="op">=</span> n_block_min <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> n_block_max <span class="op">==</span> cute<span class="op">::</span>ceil_div<span class="op">(</span>seqlen_k<span class="op">,</span> kBlockN<span class="op">);</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>batch_id <span class="op">&gt;</span> begin_idx<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>            __syncthreads<span class="op">();</span>  <span class="co">// Barrier between two tiles.</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        n_split_idx<span class="op">,</span> seqlen_k<span class="op">,</span> n_block_min<span class="op">,</span> n_block_max<span class="op">,</span> NoSplit<span class="op">);</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        flash<span class="op">::</span>compute_attn_1rowblock_splitkv_mla<span class="op">&lt;</span>Kernel_traits<span class="op">,</span> Is_causal<span class="op">&gt;(</span>params<span class="op">,</span> batch_id<span class="op">,</span> bidh<span class="op">,</span> m_block<span class="op">,</span> n_split_idx<span class="op">,</span> seqlen_k<span class="op">,</span> n_block_min<span class="op">,</span> n_block_max<span class="op">,</span> NoSplit<span class="op">,</span> shared_storage<span class="op">);</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div></div>
+<p><img src="/images/117/metadata.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>We focus on SM1, corresponding begin_idx = 1, end_idx = 3, so three loops will be performed:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: center;">batch_id</th>
+<th style="text-align: center;">n_split_idx</th>
+<th style="text-align: center;">seqlen_k</th>
+<th style="text-align: center;">n_block_min</th>
+<th style="text-align: center;">n_block_max</th>
+<th style="text-align: center;">NoSplit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">45</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">64</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4096</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">21</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Take a closer look at the <code>compute_attn_1rowblock_splitkv_mla</code> function:</p>
+<p>First some parameters:</p>
+<ul>
+<li>kBlockM = 64</li>
+<li>kBlockN = 64</li>
+<li>kHeadDim = 576</li>
+<li>kHeadDimV = 512</li>
+<li>kNThreads = 256</li>
+<li>kNThreadsS = 128</li>
+</ul>
+<div class="sourceCode" id="cb16"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">/// Returns a warp-uniform value indicating the canonical warp group index of the calling threads.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">/// Threads within the warp must be converged.</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>CUTLASS_DEVICE</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> canonical_warp_group_idx<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#if defined(__CUDA_ARCH__)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> __shfl_sync<span class="op">(</span><span class="bn">0xffffffff</span><span class="op">,</span> threadIdx<span class="op">.</span>x <span class="op">/</span> NumThreadsPerWarpGroup<span class="op">,</span> <span class="dv">0</span><span class="op">);</span> <span class="co">// NumThreadsPerWarpGroup = 128</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#else</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#endif</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<p>Use the <code>cutlass::canonical_warp_group_idx();</code> function to group the 256 threads of each thread block into 2 warp groups. That is, 0-127 thread is <code>wg0</code>, and 128-255 thread is <code>wg1</code>.</p>
+<p>The following code logic can be expressed more clearly by drawing:</p>
+<p><img src="/images/117/pipeline.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<p><img src="/images/117/warp_group.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<h5 id="warp-group-0">warp group 0:</h5>
+<div class="sourceCode" id="cb17"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>typename Kernel_traits<span class="op">::</span>TiledMma tiled_mma<span class="op">;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> thr_mma <span class="op">=</span> tiled_mma<span class="op">.</span>get_thread_slice<span class="op">(</span>tidx<span class="op">);</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>Tensor tSrQ <span class="op">=</span> thr_mma<span class="op">.</span>partition_fragment_A<span class="op">(</span>sQ<span class="op">);</span>                           <span class="co">// (MMA,MMA_M,MMA_K)</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>Tensor tSrK <span class="op">=</span> thr_mma<span class="op">.</span>partition_fragment_B<span class="op">(</span>sK<span class="op">);</span>                           <span class="co">// (MMA,MMA_N,MMA_K)</span></span></code></pre></div></div>
+<p>Allocate matrix fragments to threads for matrix multiplication (MMA) operations</p>
+<div class="sourceCode" id="cb18"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>n_block <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Double buffer for sK</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">int</span> sK_offset <span class="op">=</span> size<span class="op">(</span>sK<span class="op">);</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    tSrK<span class="op">.</span>data<span class="op">()</span> <span class="op">=</span> tSrK<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> sK_offset <span class="op">/</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    tOrVt<span class="op">.</span>data<span class="op">()</span> <span class="op">=</span> tOrVt<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> sK_offset <span class="op">/</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<p>Here is the Double buffer logic. If n_block is an odd number, an offset of sK_offset / 8 must be added. - Why is sK_offset / 8? What I understand is that a single wgmma is 64x64x16, and the 8 here is 64 * 2 / 16.</p>
+<div class="sourceCode" id="cb19"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> masking_step <span class="op">=</span> n_masking_steps<span class="op">;</span> n_block <span class="op">&gt;=</span> n_block_min<span class="op">;</span> <span class="op">--</span>masking_step<span class="op">,</span> <span class="op">--</span>n_block<span class="op">)</span> <span class="op">{</span></span></code></pre></div></div>
+<p>The for loop makes a traversal along n_block</p>
+<p>Each cycle performs gemm1 calculation, mask operation, online softmax and storage of calculation results.</p>
+<p>The tiled_mma shape is 64,64,576, a single wgmma is 64x64x16, and the k-direction loop iteration is performed.</p>
+<p>tiled_mma_o shape is 64,512,64, cut into 2 mmas in the N direction, a single wgmma is 64x256x16, warp group 0 calculates part of it,</p>
+<h5 id="warp-group-1">warp group 1:</h5>
+<p>wg1 is responsible for loading Q K P and doing the second part of the calculation of tiled_mma_o.</p>
+<blockquote>
+<p>Interestingly, wgmma supports a maximum of N=256, which is exactly half of headdimV, so two warp groups just complete the calculation of an entire gemm 2. <a href="https://zhuanlan.zhihu.com/p/26080342823">LingYe</a></p>
+</blockquote>
+<p>The loading action uses block_table for indexing and switches the KV buffer through the parity of n_block.</p>
+<p>After the n_block loop is completed, a sum/max synchronization is performed through SoftmaxReady, so that both warp groups obtain the same data, and finally perform strobe output together.</p>
+<p>After the MLA kernel, there is a combine kernel to reduce num_sm_parts partial result to get the complete result.</p>
+<h4 id="flash_fwd_splitkv_mla_combine_kernel">1.2.3 flash_fwd_splitkv_mla_combine_kernel</h4>
+<ul>
+<li>dim3(batch_size * num_heads * seqlen_q = 128 * 1 * 32 = <strong>4096</strong>, <strong>1</strong>, <strong>1</strong>)</li>
+</ul>
+<p>This kernel handles splitkv-based calculations, performing addition operations, softmax summation, and other tensor operations.</p>
+<div class="sourceCode" id="cb20"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">int</span> split_offset <span class="op">=</span> __ldg<span class="op">(</span>params<span class="op">.</span>num_splits_ptr <span class="op">+</span> batch_idx<span class="op">);</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">int</span> actual_num_splits <span class="op">=</span> __ldg<span class="op">(</span>params<span class="op">.</span>num_splits_ptr <span class="op">+</span> batch_idx <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">-</span> split_offset<span class="op">;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>FLASH_DEVICE_ASSERT<span class="op">(</span>actual_num_splits <span class="op">&lt;=</span> kMaxSplits<span class="op">);</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>actual_num_splits <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span></code></pre></div></div>
+<p>By reading the number of splits of the current batch from params.num_splits_ptr and checking whether actual_num_splits is greater than kMaxSplits. If actual_num_splits == 1, return early without calculation.</p>
+<p><img src="/images/117/metadata.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Let’s look at this picture again</p>
+<ul>
+<li>batch_idx = 0 –&gt; actual_num_splits = 1 –&gt; return</li>
+<li>batch_idx = 1 –&gt; actual_num_splits = 2 –&gt; …</li>
+<li>batch_idx = 2 –&gt; actual_num_splits = 1 –&gt; return</li>
+<li>batch_idx = 3 –&gt; actual_num_splits = 3 –&gt; …</li>
+</ul>
+<p>This block of code performs LSE calculations: calculates the maximum value,</p>
+<div class="sourceCode" id="cb21"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> warp_idx <span class="op">=</span> cutlass<span class="op">::</span>canonical_warp_idx_sync<span class="op">();</span> <span class="co">// 32 threads per warp</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>warp_idx <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="co">// Only threads 0-31</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">int</span> kNLsePerThread <span class="op">=</span> cute<span class="op">::</span>ceil_div<span class="op">(</span>kMaxSplits<span class="op">,</span> <span class="dv">32</span><span class="op">);</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> local_lse<span class="op">[</span>kNLsePerThread<span class="op">];</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> kNLsePerThread<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> split <span class="op">=</span> i <span class="op">*</span> <span class="dv">32</span> <span class="op">+</span> tidx<span class="op">;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        local_lse<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> split <span class="op">&lt;</span> actual_num_splits <span class="op">?</span> gLSEaccum<span class="op">(</span>split<span class="op">)</span> <span class="op">:</span> <span class="op">-</span>INFINITY<span class="op">;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> max_lse <span class="op">=</span> <span class="op">-</span>INFINITY<span class="op">;</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> kNLsePerThread<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> max_lse <span class="op">=</span> max<span class="op">(</span>max_lse<span class="op">,</span> local_lse<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> offset <span class="op">=</span> <span class="dv">16</span><span class="op">;</span> offset <span class="op">&gt;=</span> <span class="dv">1</span><span class="op">;</span> offset <span class="op">/=</span> <span class="dv">2</span><span class="op">)</span> max_lse <span class="op">=</span> max<span class="op">(</span>max_lse<span class="op">,</span> __shfl_xor_sync<span class="op">(</span><span class="dt">uint32_t</span><span class="op">(-</span><span class="dv">1</span><span class="op">),</span> max_lse<span class="op">,</span> offset<span class="op">));</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    max_lse <span class="op">=</span> max_lse <span class="op">==</span> <span class="op">-</span>INFINITY <span class="op">?</span> <span class="fl">0.0</span><span class="bu">f</span> <span class="op">:</span> max_lse<span class="op">;</span>  <span class="co">// In case all local LSEs are -inf</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> sum_lse <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> kNLsePerThread<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> sum_lse <span class="op">=</span> sum_lse <span class="op">+</span> expf<span class="op">(</span>local_lse<span class="op">[</span>i<span class="op">]</span> <span class="op">-</span> max_lse<span class="op">);</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> offset <span class="op">=</span> <span class="dv">16</span><span class="op">;</span> offset <span class="op">&gt;=</span> <span class="dv">1</span><span class="op">;</span> offset <span class="op">/=</span> <span class="dv">2</span><span class="op">)</span> sum_lse <span class="op">=</span> sum_lse <span class="op">+</span> __shfl_xor_sync<span class="op">(</span><span class="dt">uint32_t</span><span class="op">(-</span><span class="dv">1</span><span class="op">),</span> sum_lse<span class="op">,</span> offset<span class="op">);</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> global_lse <span class="op">=</span> <span class="op">(</span>sum_lse <span class="op">==</span> <span class="fl">0.</span><span class="bu">f</span> <span class="op">||</span> sum_lse <span class="op">!=</span> sum_lse<span class="op">)</span> <span class="op">?</span> INFINITY <span class="op">:</span> logf<span class="op">(</span>sum_lse<span class="op">)</span> <span class="op">+</span> max_lse<span class="op">;</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>tidx <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> gLSE<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">=</span> global_lse<span class="op">;</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> kNLsePerThread<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span> <span class="co">//Store the lse scale of each split in shared memory</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">int</span> split <span class="op">=</span> i <span class="op">*</span> <span class="dv">32</span> <span class="op">+</span> tidx<span class="op">;</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>split <span class="op">&lt;</span> actual_num_splits<span class="op">)</span> sLseScale<span class="op">[</span>split<span class="op">]</span> <span class="op">=</span> expf<span class="op">(</span>local_lse<span class="op">[</span>i<span class="op">]</span> <span class="op">-</span> global_lse<span class="op">);</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>__syncthreads<span class="op">();</span></span></code></pre></div></div>
+<p>Perform a weighted sum on each split and the result is in the <code>tOrO</code> tensor</p>
+<div class="sourceCode" id="cb22"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> split <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> split <span class="op">&lt;</span> actual_num_splits<span class="op">;</span> <span class="op">++</span>split<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    cute<span class="op">::</span>copy<span class="op">(</span>tOgOaccum<span class="op">,</span> tOrOaccum<span class="op">);</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    ElementAccum lse_scale <span class="op">=</span> sLseScale<span class="op">[</span>split<span class="op">];</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">(</span>tOrO<span class="op">);</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        tOrO<span class="op">(</span>i<span class="op">)</span> <span class="op">+=</span> lse_scale <span class="op">*</span> tOrOaccum<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    tOgOaccum<span class="op">.</span>data<span class="op">()</span> <span class="op">=</span> tOgOaccum<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> hs <span class="op">*</span> kHeadDimV<span class="op">;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<p>Finally, the results are type converted and stored in global memory. This kernel mainly calculates and merges the results of multiple splits within each thread block, using softmax’s LSE calculation and scaling coefficient for weighted summation.</p>
+<h2 id="performance-view">2.Performance View</h2>
+<p>Use nsight system to briefly take a look at the kernel’s time consumption:</p>
+<p><code>nsys profile --trace=cuda,osrt -o flash_mla --force-overwrite true python tests/test_flash_mla.py</code></p>
+<p><img src="/images/117/nsys_1.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p><img src="/images/117/nsys_2.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<h2 id="what-does-it-have-to-do-with-mla">What does it have to do with MLA?</h2>
+<p>I have read some articles explaining MLA before, such as <a href="https://spaces.ac.cn/archives/10091">Su Jianlin The ultimate pull of cache and effect: from MHA, MQA, GQA to MLA</a> and <a href="https://zhuanlan.zhihu.com/p/700214123">ZHANG Mingxing DeepSeek-V2 high-performance inference (1): ten times faster MLA operators through matrix absorption</a></p>
+<p>I have always been curious when I was looking at the operator. Isn’t this calculating attention? W^UQ W^UK These projection matrices do not appear at all, so what does this have to do with MLA?</p>
+<p>Later I learned that these have been absorbed into the Q matrix by the matrix. This FlashMLA is doing efficient reasoning for the MLA dimension.</p>
+<h2 id="summary">Summary</h2>
+<blockquote>
+<p>MLA is essentially a dimension-enhanced MQA shared by the KV part. The dimensions are upgraded from the general 128 to 576/512. KV shares the first 512 lengths, and the other 64 lengths are unique to K. flashMLA can only run on the hopper architecture and is almost impossible to port to other platforms. (Unless there is shared memory greater than 228KB and wgmma with N greater than 256) flashMLA uses the online softmax algorithm, paged attn’s blocking and split-kv optimization, superimposes its own calculation mapping and the pipeline of two warp groups to achieve high performance. <a href="https://zhuanlan.zhihu.com/p/26080342823">LingYe</a></p>
+</blockquote>
+<p>There is also optimization of <code>move_elision</code> in <a href="https://github.com/madsys-dev/deepseekv2-profile">ZHANG Mingxing’s git</a>, and the effect is significant, but I don’t think FlashMLA is used, and I don’t know what impact it will have if it is used.</p>
+<p>After carefully reading the code, I learned a lot about the ingenuity of Cuda operator design and benefited a lot. Then I started to try to use FlashMLA and learn other open source projects of Deepseek.</p>
+<p>I’m a novice, my understanding is simple, I hope you guys can correct me if there are any problems~</p>
+<h2 id="reference">Reference</h2>
+<p><a href="https://github.com/deepseek-ai/FlashMLA">FlashMLA</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/26080342823">flashMLA in-depth analysis</a></p>
+<p><a href="https://www.zhihu.com/question/13181801180">CalebDu</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/26269071923">DeepSeek: FlashMLA code analysis</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/26262350225">Deepseek FlashMLA analysis</a></p>
+<p><a href="https://www.zhihu.com/question/455419977/answer/3450179867">How to evaluate NVIDIA’s new generation Hopper GPU architecture?</a></p>
+<p><a href="https://spaces.ac.cn/archives/10091">The ultimate pull of cache and effects: from MHA, MQA, GQA to MLA</a></p>
+<p><a href="https://github.com/66RING/tiny-flash-attention/blob/main/cutlass_cute_tutorial_zh.md">Use cutlass cute to implement flash attention</a></p>
+<p><a href="https://github.com/madsys-dev/deepseekv2-profile">deepseekv2-profile</a></p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#preparation" data-toc-link="preparation">0. Preparation</a><ol><li><a href="#experimental-platform" data-toc-link="experimental-platform">0.1 Experimental platform</a></li><li><a href="#installation" data-toc-link="installation">0.2 Installation</a></li><li><a href="#test-results" data-toc-link="test-results">0.3 Test results</a></li></ol></li><li><a href="#learning-analysis" data-toc-link="learning-analysis">1. Learning analysis</a><ol><li><a href="#basic-implementation-ref_mla" data-toc-link="basic-implementation-ref_mla">1.1 Basic implementation ref_mla</a></li><li><a href="#the-protagonist-appears-flash_mla" data-toc-link="the-protagonist-appears-flash_mla">1.2 The protagonist appears flash_mla</a></li></ol></li><li><a href="#performance-view" data-toc-link="performance-view">2.Performance View</a></li><li><a href="#what-does-it-have-to-do-with-mla" data-toc-link="what-does-it-have-to-do-with-mla">What does it have to do with MLA?</a></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#reference" data-toc-link="reference">Reference</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/01/126_Acceleration_on_RTX4090/">Accelerate on RTX4090</a></h3><p>Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p></div><span class="row-reading">About 17 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

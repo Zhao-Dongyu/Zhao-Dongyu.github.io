@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Understand the definition, calculation and acceleration of transposed convolution in one article · Zhao Dongyu</title><meta name="description" content="Recently I have done some deployment work related to transposed convolution. I was a little confused at t…"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2023/05/04/97_transposed-convolution/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2023/05/04/97_transposed-convolution/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Understand the definition, calculation and acceleration of transposed convolution in one article · Zhao Dongyu"><meta property="og:description" content="Recently I have done some deployment work related to transposed convolution. I was a little confused at t…"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2023/05/04/97_transposed-convolution/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2023-05-04T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Understand the definition, calculation and acceleration of transposed convolution in one article","description":"Recently I have done some deployment work related to transposed convolution. I was a little confused at t…","datePublished":"2023-05-04T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2023/05/04/97_transposed-convolution/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2023/05/04/97_transposed-convolution/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2023/05/04/97_transposed-convolution/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">Understand the definition, calculation and acceleration of transposed convolution in one article</h1><p class="article-deck">Recently I have done some deployment work related to transposed convolution. I was a little confused at t…</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2023-05-04T00:00:00+08:00">2023.05.04</time><span class="byline-divider">/</span><span>About 11 min</span><a class="translation-link" href="/2023/05/04/97_transposed-convolution/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>6 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#what-is-transposed-convolution" data-toc-link="what-is-transposed-convolution">What is transposed convolution?</a><ol><li><a href="#definition" data-toc-link="definition">Definition</a></li><li><a href="#need-to-pay-attention" data-toc-link="need-to-pay-attention">Need to pay attention</a></li></ol></li><li><a href="#calculation-of-transposed-convolution" data-toc-link="calculation-of-transposed-convolution">Calculation of transposed convolution</a><ol><li><a href="#start-with-the-simplest" data-toc-link="start-with-the-simplest">Start with the simplest</a></li><li><a href="#consider-stride" data-toc-link="consider-stride">Consider stride</a></li><li><a href="#consider-padding" data-toc-link="consider-padding">Consider padding</a></li><li><a href="#consider-dilation" data-toc-link="consider-dilation">Consider dilation</a></li></ol></li><li><a href="#understanding-of-transposed-convolution" data-toc-link="understanding-of-transposed-convolution">Understanding of transposed convolution</a><ol><li><a href="#stride1-padding0" data-toc-link="stride1-padding0">stride=1, padding=0</a></li><li><a href="#stride1-padding1" data-toc-link="stride1-padding1">stride=1, padding=1</a></li><li><a href="#stride2-padding0" data-toc-link="stride2-padding0">stride=2, padding=0</a></li><li><a href="#stride2-padding1" data-toc-link="stride2-padding1">stride=2, padding=1</a></li></ol></li><li><a href="#acceleration-of-transposed-convolution" data-toc-link="acceleration-of-transposed-convolution">Acceleration of transposed convolution 🚀</a><ol><li><a href="#direct-calculation-method" data-toc-link="direct-calculation-method">Direct calculation method</a></li><li><a href="#optimize-calculation-method" data-toc-link="optimize-calculation-method">Optimize calculation method</a></li><li><a href="#further-optimize-the-calculation-method" data-toc-link="further-optimize-the-calculation-method">Further optimize the calculation method</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#reference-documentation" data-toc-link="reference-documentation">Reference documentation</a></li></ol></nav></details><div class="prose" lang="en"><p>Recently I have done some deployment work related to transposed convolution. I was a little confused at the beginning. I always tried to use the convolution calculation method to understand transposed convolution. Especially when I saw the <code>padding</code> part and the <code>stride</code> part, it made my head even bigger. I thought why is it so anti-human? (I later found out that it was a matter of my understanding, and it was not anti-human at all)</p>
+<p>Now that we understand the specific working mechanism and acceleration method, I will summarize it here. Welcome to leave messages and corrections :)</p>
+<span id="more" class="anchor-target"></span>
+<h2 id="what-is-transposed-convolution">What is transposed convolution?</h2>
+<h3 id="definition">Definition</h3>
+<p>transposed convolution is sometimes also called deconvolution. I personally think deconvolution is very misleading because it is not the inverse operation of convolution. It is better to call it transposed convolution.</p>
+<p>transposed convolution is represented as a reverse process of convolution in deep learning. According to the convolution kernel size and the size of the output, the <code>feature map</code> size before convolution can be restored instead of restoring the original value.</p>
+<p>If the convolution is expressed as y=Cx, the transposed convolution swaps the input and output: x = C<sup>T</sup>y</p>
+<p>Among them, C<sup>T</sup> represents matrix transposition.</p>
+<p>The detailed definitions will not be introduced in detail here. The reference documents mentioned above are very clear.</p>
+<h3 id="need-to-pay-attention">Need to pay attention</h3>
+<p>Let me summarize what I think are the most important points (which I struggled with for a long time at the beginning):</p>
+<ul>
+<li><p>Transposed convolution does not restore the original value, but the original size (so don’t try to think in terms of the inverse operation of convolution)</p></li>
+<li><p>The <code>padding</code> method is different from the padding of convolution. The actual padding of transposed convolution is <code>k-p-1</code>.</p></li>
+<li><p>The purpose of <code>stride</code> here is not to jump a few numbers, but to determine how many 0s to fill.</p></li>
+<li><p>If you use the formula method to calculate directly, first perform a central symmetry operation on the convolution kernel (matrix rotation 180°)</p></li>
+<li><p>If performance is not considered, write directly according to the transposed convolution definition. On the contrary, it must be optimized, otherwise it will be very slow.</p></li>
+</ul>
+<p>The table below summarizes the two convolutions, standard and transposed.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: center;">Conv Type</th>
+<th style="text-align: center;">Operation</th>
+<th style="text-align: center;">Zero Insertions</th>
+<th style="text-align: center;">Padding</th>
+<th style="text-align: center;">Stride</th>
+<th style="text-align: center;">Output Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Standard</td>
+<td style="text-align: center;">Downsampling</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">p</td>
+<td style="text-align: center;">s</td>
+<td style="text-align: center;">(i+2p-k)/s+1</td>
+</tr>
+<tr>
+<td style="text-align: center;">Transposed</td>
+<td style="text-align: center;">Upsampling</td>
+<td style="text-align: center;">(s-1)</td>
+<td style="text-align: center;">(k-p-1)</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">(i-1)*s+k-2p</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Attention, do you think the transposed convolution <code>padding</code> and <code>stride</code> are anti-human? This is completely different from what I understand? In fact, this is not the case. The <code>padding</code> and <code>stride</code> here actually refer to the <code>padding</code> and <code>stride</code> of the transposed convolution results. That is, looking at it in reverse, the convolved <code>padding</code> and <code>stride</code>.</p>
+</blockquote>
+<blockquote>
+<p>In order to explain how transposed convolution is derived, the second chapter of this article will use the parameter calculation method shown in the table. It will not be looked at from the perspective of convolution until the third chapter. By then you will suddenly realize that the meaning of <code>padding</code> and <code>stride</code> is like this.</p>
+</blockquote>
+<h2 id="calculation-of-transposed-convolution">Calculation of transposed convolution</h2>
+<h3 id="start-with-the-simplest">Start with the simplest</h3>
+<p>conv_transpose has the most direct calculation method: first perform a central symmetry operation on the convolution kernel (rotate the matrix by 180°), insert 0 into the input feature map, and then perform a convolution operation on the rotated convolution kernel and the 0-inserted feature map.</p>
+<hr>
+<p>Now assume that the input <code>feature map</code> is 3x3 size, <code>kernel size</code> is 3x3 size, <code>stride</code> is 1, <code>padding</code> is 0, that is:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>input_sz: 3
+kernel_sz = 3
+stride=1
+padding_sz = 0</code></pre></div>
+<p>Write a piece of torch code to calculate:</p>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> torch.nn.functional.conv_transpose2d(X, K, stride<span class="op">=</span><span class="dv">1</span>, padding<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Y)</span></code></pre></div></div>
+<p>Get the output:</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>tensor([[[[  1.,   4.,  10.,  12.,   9.],
+          [  8.,  26.,  56.,  54.,  36.],
+          [ 30.,  84., 165., 144.,  90.],
+          [ 56., 134., 236., 186., 108.],
+          [ 49., 112., 190., 144.,  81.]]]])</code></pre></div>
+<p>Calculation process:</p>
+<ol type="1">
+<li>Process the input <code>X</code>, insert the 0 of <code>(s-1)</code>, and do the padding of <code>(k-p-1)</code></li>
+</ol>
+<p>In this example, <code>s=1</code>, there is no need to insert 0, only padding of <code>(k-p-1)=(3-0-1)=2</code> is performed. Entering <code>X</code> converts to</p>
+<p><img src="/images/transposed_conv/x_s1p0.png" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="2" type="1">
+<li>Perform center symmetry operation on the convolution kernel <code>K</code></li>
+</ol>
+<p>The convolution kernel <code>K</code> is converted into</p>
+<p><img src="/images/transposed_conv/k_reverse.png" width="30%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="3" type="1">
+<li>Perform convolution calculation</li>
+</ol>
+<p><img src="/images/transposed_conv/s1p0.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="4" type="1">
+<li>gif illustration</li>
+</ol>
+<p><img src="/images/transposed_conv/transposed_conv_S1P0.gif" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<h3 id="consider-stride">Consider stride</h3>
+<p>I personally recommend not to use the stride of convolution to understand the stride of transposed convolution. The purpose of <code>stride</code> here is not to jump a few numbers, but to determine how many 0s to fill.</p>
+<hr>
+<p>Now assume that the input <code>feature map</code> is 3x3 size, <code>kernel size</code> is 3x3 size, <code>stride</code> is 2, and <code>padding</code> is 0, that is:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>input_sz: 3
+kernel_sz = 3
+stride=2
+padding_sz = 0</code></pre></div>
+<p>Similarly, write a piece of torch code to calculate:</p>
+<div class="sourceCode" id="cb5"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> torch.nn.functional.conv_transpose2d(X, K, stride<span class="op">=</span><span class="dv">2</span>, padding<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Y)</span></code></pre></div></div>
+<p>Get the output:</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>tensor([[[[  1.,   2.,   5.,   4.,   9.,   6.,   9.],
+          [  4.,   5.,  14.,  10.,  24.,  15.,  18.],
+          [ 11.,  16.,  40.,  26.,  60.,  36.,  45.],
+          [ 16.,  20.,  44.,  25.,  54.,  30.,  36.],
+          [ 35.,  46., 100.,  56., 120.,  66.,  81.],
+          [ 28.,  35.,  74.,  40.,  84.,  45.,  54.],
+          [ 49.,  56., 119.,  64., 135.,  72.,  81.]]]])</code></pre></div>
+<p>Calculation process:</p>
+<ol type="1">
+<li>Process the input <code>X</code>, insert the 0 of <code>(s-1)</code>, and do the padding of <code>(k-p-1)</code></li>
+</ol>
+<p>In this example, <code>s=2</code> needs to insert a 0 for padding of <code>(k-p-1)=(3-0-1)=2</code>. Entering <code>X</code> converts to</p>
+<p><img src="/images/transposed_conv/x_s2p0.png" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="2" type="1">
+<li>Perform center symmetry operation on the convolution kernel K</li>
+</ol>
+<p>The convolution kernel K is transformed into</p>
+<p><img src="/images/transposed_conv/k_reverse.png" width="30%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="3" type="1">
+<li>Perform convolution calculation</li>
+</ol>
+<p><img src="/images/transposed_conv/s2p0.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="4" type="1">
+<li>gif illustration</li>
+</ol>
+<p><img src="/images/transposed_conv/transposed_conv_S2P0.gif" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<h3 id="consider-padding">Consider padding</h3>
+<p>I was puzzled about <code>padding</code> for a while at first. I always wanted to transpose the convolution of <code>padding</code> from the perspective of convolution. I am very confused, why is the larger <code>padding</code>, the smaller the calculated result is <code>feature map</code>?</p>
+<p>Later, I didn’t want to think about the specific physical meaning for the time being, and just thought that the actual <code>padding</code> of the transposed convolution was <code>k-p-1</code>, and everything was fine. (The third chapter will explain the parameter <code>padding</code>)</p>
+<hr>
+<blockquote>
+<p>In fact, the padding calculation of tensorflow is still a bit different. In addition to the calculation mentioned above, there is also a <code>offset</code> specifically for transposed convolution when calculating padding, which may lead to inconsistent padding numbers for the left and right/up and down. Why do this? Personally, I think it should be seen from the purpose of transposed convolution - to restore the size of the original <code>feature map</code>. This article will not consider this situation for the time being. If you are interested, you can view the tensorflow source code.</p>
+</blockquote>
+<hr>
+<p>Now assume that the input <code>feature map</code> is 3x3 size, <code>kernel size</code> is 3x3 size, <code>stride</code> is 1, <code>padding</code> is 1, that is:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>input_sz: 3
+kernel_sz = 3
+stride=1</code></pre></div>
+<p>padding_sz = 1</p>
+<p>Write a piece of torch code to calculate:</p>
+<div class="sourceCode" id="cb8"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> torch.Tensor([[[[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>], [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>]]]])</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> torch.nn.functional.conv_transpose2d(X, K, stride<span class="op">=</span><span class="dv">1</span>, padding<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Y)</span></code></pre></div></div>
+<p>Get the output:</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>tensor([[[[ 26.,  56.,  54.],
+          [ 84., 165., 144.],
+          [134., 236., 186.]]]])</code></pre></div>
+<p>Calculation process:</p>
+<ol type="1">
+<li>Process the input <code>X</code>, insert the 0 of <code>(s-1)</code>, and do the padding of <code>(k-p-1)</code></li>
+</ol>
+<p>In this example, <code>s=1</code>, there is no need to insert 0, only padding of <code>(k-p-1)=(3-1-1)=1</code> is performed. Entering X converts to</p>
+<p><img src="/images/transposed_conv/x_s1p1.png" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="2" type="1">
+<li>Perform center symmetry operation on the convolution kernel <code>K</code></li>
+</ol>
+<p>The convolution kernel <code>K</code> is converted into</p>
+<p><img src="/images/transposed_conv/k_reverse.png" width="30%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="3" type="1">
+<li>Perform convolution calculation</li>
+</ol>
+<p><img src="/images/transposed_conv/s1p1.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<ol start="4" type="1">
+<li>gif illustration</li>
+</ol>
+<p><img src="/images/transposed_conv/transposed_conv_S1P1.gif" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<h3 id="consider-dilation">Consider dilation</h3>
+<p>It will not be considered here. It is the same as convolution and is easy to understand.</p>
+<h2 id="understanding-of-transposed-convolution">Understanding of transposed convolution</h2>
+<p>When I first saw transposed convolution, I was very happy to see the animation calculations in <a href="https://github.com/vdumoulin/conv_arithmetic">conv_arithmetic</a> and <a href="https://towardsdatascience.com/what-is-transposed-convolutional-layer-40e5e6e31c11">What is Transposed Convolutional Layer</a>. After all, it helped me understand how transposed convolution is calculated.</p>
+<p>But later I discovered that it is better to look at these animated pictures to understand the calculation process, but if you understand transposed convolution, these animated pictures are easily misleading. So I wrote code to generate some animations. Although it was a bit ugly, the <code>padding</code> and <code>stride</code> parts were immediately clear.</p>
+<h3 id="stride1-padding0">stride=1, padding=0</h3>
+<p><img src="/images/transposed_conv/solution1_stride1_pad0.gif" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>From the input point of view, insert the 0 of <code>(s-1)</code> and do the padding of <code>(k-p-1)</code>. In this example, <code>s=1</code>, there is no need to insert 0, only padding of <code>(k-p-1)=(3-0-1)=2</code> is performed.</li>
+</ul>
+<p>Let’s look at the entire calculation process from another angle:</p>
+<p><img src="/images/transposed_conv/solution2_stride1_pad0.gif" width="55%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li><strong>From the perspective of output, stride=1, padding=0 (have you gotten to this point?!)</strong></li>
+</ul>
+<h3 id="stride1-padding1">stride=1, padding=1</h3>
+<p><img src="/images/transposed_conv/solution1_stride1_pad1.gif" width="60%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>From the input point of view, insert the 0 of <code>(s-1)</code> and do the padding of <code>(k-p-1)</code>. In this example, <code>s=1</code>, there is no need to insert 0, only padding of <code>(k-p-1)=(3-1-1)=1</code> is performed.</li>
+</ul>
+<p>Likewise, let’s look at the entire calculation process from another angle:</p>
+<p><img src="/images/transposed_conv/solution2_stride1_pad1.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li><strong>From the perspective of output, stride=1, padding=1</strong></li>
+</ul>
+<p>I believe you have understood that what I said at the beginning, <strong><code>padding</code> and <code>stride</code> actually refer to the <code>padding</code> and <code>stride</code></strong> of the transposed convolution results, right?</p>
+<h3 id="stride2-padding0">stride=2, padding=0</h3>
+<p><img src="/images/transposed_conv/solution1_stride2_pad0.gif" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>From the input point of view, insert the 0 of <code>(s-1)</code> and do the padding of <code>(k-p-1)</code>. In this example, <code>s=2</code> needs to insert a 0, and then perform padding of <code>(k-p-1)=(3-0-1)=2</code>.</li>
+</ul>
+<p>Let’s look at the entire calculation process from another angle:</p>
+<p><img src="/images/transposed_conv/solution2_stride2_pad0.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li><strong>From the perspective of output, stride=2, padding=0</strong></li>
+</ul>
+<p>Especially in the case of stride&gt;1, the calculation amount of the second type is much less than that of the first type, because the first type has a large number of invalid 0 calculations.</p>
+<h3 id="stride2-padding1">stride=2, padding=1</h3>
+<p><img src="/images/transposed_conv/solution1_stride2_pad1.gif" width="70%" loading="lazy" decoding="async" alt="Article image"> - From the input point of view, insert the 0 of <code>(s-1)</code> and do the padding of <code>(k-p-1)</code>. In this example, <code>s=2</code>, you need to insert a 0, and then perform padding of <code>(k-p-1)=(3-1-1)=1</code>.</p>
+<p>Look at the entire calculation process from the perspective of output:</p>
+<p><img src="/images/transposed_conv/solution2_stride2_pad1.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li><strong>From the perspective of output, stride=2, padding=1</strong></li>
+</ul>
+<hr>
+<p>At this point, the various situations are almost shown. I believe you understand the meaning of <code>padding</code> and <code>stride</code> of transposed convolution. Everyone is still used to using the set of convolution parameters to define transposed convolution. Even in many reasoning frameworks, the input of the transposed convolution operator refers to the calculation result, and the output refers to the input (this is another place that troubled me hhh).</p>
+<h2 id="acceleration-of-transposed-convolution">Acceleration of transposed convolution 🚀</h2>
+<p>Take the simplest case of stride=1, pad=0 as an example:</p>
+<h3 id="direct-calculation-method">Direct calculation method</h3>
+<p><img src="/images/transposed_conv/solution1_stride1_pad0.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li><p>The direct calculation method increases the feature map of the input through padding and zero filling operations, resulting in a significant increase in the overall calculation amount.</p></li>
+<li><p>There are a lot of 0 calculations, which are actually invalid.</p></li>
+</ul>
+<p>The corresponding pseudocode is:</p>
+<p><img src="/images/transposed_conv/solution1.png" width="40%" loading="lazy" decoding="async" alt="Article image"></p>
+<h3 id="optimize-calculation-method">Optimize calculation method</h3>
+<p><img src="/images/transposed_conv/solution2_stride1_pad0.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>This is the calculation method mentioned in Chapter 3 from the perspective of output. This optimization method avoids a large number of invalid 0 calculations and has actually greatly reduced the size of the multiply-add computation. Therefore, acceleration can be done from this angle, and the effect is very obvious.</p>
+<ul>
+<li><p>From the perspective of output, find the corresponding input to perform floating point multiplication and addition calculations, so that invalid 0 calculations can be avoided.</p></li>
+<li><p>However, in these 6 layers of for loops, there are a large number of boundary judgments, and these if operations will seriously affect the calculation parallelism.</p></li>
+</ul>
+<p>The corresponding pseudocode is:</p>
+<p><img src="/images/transposed_conv/solution2.png" width="40%" loading="lazy" decoding="async" alt="Article image"></p>
+<h3 id="further-optimize-the-calculation-method">Further optimize the calculation method</h3>
+<p><img src="/images/transposed_conv/solution3_stride1_pad0.gif" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<p><code>gemm</code> calculation</p>
+<ul>
+<li>It is equivalent to doing all the floating point multiplication calculations in the 6-layer for loop. This part of the intensive calculation can be greatly accelerated using parallel computing.</li>
+</ul>
+<p><code>col2im</code> calculation</p>
+<ul>
+<li>Calculate the accumulation rule through stride and padding, and restore the calculation result of the transposed convolution after accumulation.</li>
+</ul>
+<p>The corresponding pseudo code for <code>col2im</code> is:</p>
+<p><img src="/images/transposed_conv/solution3.png" width="40%" loading="lazy" decoding="async" alt="Article image"></p>
+<h2 id="summary">Summary</h2>
+<p>Transposed convolution is still very common in tasks such as image super-resolution and speech noise reduction. After this exploration, we now have a thorough understanding of transposed convolution.</p>
+<p>Regarding the acceleration of transposed convolution, the ultimate optimized version converts the transposed convolution into <code>gemm</code>+<code>col2im</code>. First of all, it avoids a large number of invalid 0 calculations, and the calculation amount can usually be reduced to about 18% to 36% of the original value.</p>
+<p>The disadvantage of this is that an extra memory needs to be allocated to store the gemm results; the advantage is obvious. It separates multiplication and addition, accelerates intensive multiplication in parallel, and does not require boundary judgment. The computing efficiency is greatly improved. In fact, the essence is that you can use gemm’s acceleration. If coupled with a high-speed memory, the calculation speed of transposed convolution can be increased by more than 300%.</p>
+<h2 id="reference-documentation">Reference documentation</h2>
+<p><a href="https://www.tensorflow.org/api_docs/python/tf/keras/layers/Conv2DTranspose">tf.keras.layers.Conv2DTranspose</a></p>
+<p><a href="https://towardsdatascience.com/what-is-transposed-convolutional-layer-40e5e6e31c11">What is Transposed Convolutional Layer?</a></p>
+<p><a href="https://blog.csdn.net/LoseInVain/article/details/81098502">Understand deconvolution and transposed convolution in one article</a></p>
+<p><a href="https://naokishibuya.medium.com/up-sampling-with-transposed-convolution-9ae4f2df52d0">Up-sampling with Transposed Convolution</a></p>
+<p><a href="https://zhuanlan.zhihu.com/p/115070523">Transpose Convolution</a> <a href="https://zhuanlan.zhihu.com/p/283091528">conv_transpose depth-wise optimization skills</a></p>
+<p>Illustrated transposed convolution, I saw it in <a href="https://github.com/vdumoulin/conv_arithmetic">conv_arithmetic</a> and <a href="https://towardsdatascience.com/what-is-transposed-convolutional-layer-40e5e6e31c11">What is Transposed Convolutional Layer</a> respectively. I feel that the latter is easier to understand.</p>
+<p>This article uses pictures to refer to the code of <a href="https://github.com/aqeelanwar/conv_layers_animation">aqeelanwar</a>. Thank you very much.</p>
+<p>I used <a href="https://www.iloveimg.com/zh-cn">iloveimg</a> for image compression, which is very easy to use ~</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/engineering/">#engineering</a><a href="/en/tags/tech/">#tech</a><a href="/en/tags/Transposed-Convolution/">#Transposed Convolution</a><a href="/en/tags/HPC/">#HPC</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#what-is-transposed-convolution" data-toc-link="what-is-transposed-convolution">What is transposed convolution?</a><ol><li><a href="#definition" data-toc-link="definition">Definition</a></li><li><a href="#need-to-pay-attention" data-toc-link="need-to-pay-attention">Need to pay attention</a></li></ol></li><li><a href="#calculation-of-transposed-convolution" data-toc-link="calculation-of-transposed-convolution">Calculation of transposed convolution</a><ol><li><a href="#start-with-the-simplest" data-toc-link="start-with-the-simplest">Start with the simplest</a></li><li><a href="#consider-stride" data-toc-link="consider-stride">Consider stride</a></li><li><a href="#consider-padding" data-toc-link="consider-padding">Consider padding</a></li><li><a href="#consider-dilation" data-toc-link="consider-dilation">Consider dilation</a></li></ol></li><li><a href="#understanding-of-transposed-convolution" data-toc-link="understanding-of-transposed-convolution">Understanding of transposed convolution</a><ol><li><a href="#stride1-padding0" data-toc-link="stride1-padding0">stride=1, padding=0</a></li><li><a href="#stride1-padding1" data-toc-link="stride1-padding1">stride=1, padding=1</a></li><li><a href="#stride2-padding0" data-toc-link="stride2-padding0">stride=2, padding=0</a></li><li><a href="#stride2-padding1" data-toc-link="stride2-padding1">stride=2, padding=1</a></li></ol></li><li><a href="#acceleration-of-transposed-convolution" data-toc-link="acceleration-of-transposed-convolution">Acceleration of transposed convolution 🚀</a><ol><li><a href="#direct-calculation-method" data-toc-link="direct-calculation-method">Direct calculation method</a></li><li><a href="#optimize-calculation-method" data-toc-link="optimize-calculation-method">Optimize calculation method</a></li><li><a href="#further-optimize-the-calculation-method" data-toc-link="further-optimize-the-calculation-method">Further optimize the calculation method</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#reference-documentation" data-toc-link="reference-documentation">Reference documentation</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/01/126_Acceleration_on_RTX4090/">Accelerate on RTX4090</a></h3><p>Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p></div><span class="row-reading">About 17 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

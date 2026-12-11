@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Efficient Streaming Language Models with Attention Sinks · Zhao Dongyu</title><meta name="description" content="Deploy LLMs for infinite-length inputs without sacrificing efficiency and performance."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2024/11/04/108_streaming-llm/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/04/108_streaming-llm/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Efficient Streaming Language Models with Attention Sinks · Zhao Dongyu"><meta property="og:description" content="Deploy LLMs for infinite-length inputs without sacrificing efficiency and performance."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2024/11/04/108_streaming-llm/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-11-04T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Efficient Streaming Language Models with Attention Sinks","description":"Deploy LLMs for infinite-length inputs without sacrificing efficiency and performance.","datePublished":"2024-11-04T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2024/11/04/108_streaming-llm/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/04/108_streaming-llm/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2024/11/04/108_streaming-llm/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">Efficient Streaming Language Models with Attention Sinks</h1><p class="article-deck">Deploy LLMs for infinite-length inputs without sacrificing efficiency and performance.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-11-04T00:00:00+08:00">2024.11.04</time><span class="byline-divider">/</span><span>About 5 min</span><a class="translation-link" href="/2024/11/04/108_streaming-llm/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>5 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#background" data-toc-link="background">Background</a><ol><li><a href="#two-major-challenges" data-toc-link="two-major-challenges">Two major challenges</a></li><li><a href="#memory-usage-and-confusion" data-toc-link="memory-usage-and-confusion">Memory usage and confusion</a></li><li><a href="#kv-cache" data-toc-link="kv-cache">KV Cache</a></li><li><a href="#memory-usage-of-kv-cache" data-toc-link="memory-usage-of-kv-cache">Memory usage of KV Cache</a></li><li><a href="#window-attention" data-toc-link="window-attention">Window Attention</a></li></ol></li><li><a href="#interesting-phenomenon" data-toc-link="interesting-phenomenon">Interesting phenomenon</a></li><li><a href="#solution" data-toc-link="solution">Solution</a><ol><li><a href="#streamingllm-integrated-with-paged-attention" data-toc-link="streamingllm-integrated-with-paged-attention">StreamingLLM integrated with Paged attention</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#code-research" data-toc-link="code-research">Code Research</a></li></ol></nav></details><div class="prose" lang="en"><p>Deploy LLMs for infinite-length inputs without sacrificing efficiency and performance.</p>
+<span id="more" class="anchor-target"></span>
+<p><a href="https://github.com/mit-han-lab/streaming-llm">Git address</a></p>
+<h2 id="background">Background</h2>
+<h3 id="two-major-challenges">Two major challenges</h3>
+<p>In streaming applications with long interactions, such as continuous chats such as multi-turn conversations, there will be two major challenges:</p>
+<ul>
+<li>During the decoding phase, caching previously tagged key and value states (KVs) consumes a lot of memory. Easy to OOM (out of memory).</li>
+<li>popular LLM cannot generalize to texts longer than the training sequence length. Model performance breaks.</li>
+</ul>
+<h3 id="memory-usage-and-confusion">Memory usage and confusion</h3>
+<p>This phenomenon is pointed out in <a href="https://github.com/tomaarsen/attention_sinks">attention_sinks</a>:</p>
+<p><img src="/images/108_streaming-llm/Llama-2-7b-hf.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>Simple transformer (orange)
+<ul>
+<li>The memory usage increases linearly with the input length and is prone to OOM.</li>
+<li>If the input length exceeds the context length during training, the confusion will increase. In the figure, after 4k length, the model answer quality will be very poor. (The 4k length here is the training window)</li>
+</ul></li>
+<li>Use window attention (green)
+<ul>
+<li>Use limited, constant memory</li>
+<li>When the sentence length exceeds the window length, the perplexity explodes. Because at this time the KV cache of the token in front of the sentence will be evicted. The first few tokens are very important and are called attention sink, which is the focus of this article.</li>
+</ul></li>
+<li>StreamingLLM (blue)
+<ul>
+<li>Use limited, constant memory</li>
+<li>The perplexity is always very low, until the length is 10k (measured to 4M, it is also ok)</li>
+</ul></li>
+</ul>
+<h3 id="kv-cache">KV Cache</h3>
+<p>In the decoding stage, in order to perform attention calculation, the <strong>K</strong>eys and <strong>V</strong>alues of the previous token are required. and requires a current <strong>Q</strong>uery token.</p>
+<p><img src="/images/108_streaming-llm/kvcache.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Instead of having to recompute the Key and Value vectors for all previous tokens at each token generation step, you can just perform incremental computations on the current token and reuse the previously computed Key/Value vectors in the KV cache. The Key/Value vector of the current token is also appended to the KV cache for use in the next token generation step.</p>
+<p><img src="/images/108_streaming-llm/kv-cache-optimization.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Saving computing resources by reusing previously calculated Self-Attention key-value pairs is called KV cache.</p>
+<p><a href="https://awsdocs-neuron.readthedocs-hosted.com/en/latest/general/appnotes/transformers-neuronx/generative-llm-inference-with-neuron.html">Content source</a></p>
+<h3 id="memory-usage-of-kv-cache">Memory usage of KV Cache</h3>
+<p>In the case of long text input, the occupation of KV chche is very large.</p>
+<p><img src="/images/108_streaming-llm/large-kvcache.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Therefore, to prevent insufficient memory, window attention must be used, so the computational complexity becomes O(TL).</p>
+<blockquote>
+<p>The language model, pre-trained on texts of length L, predicts the Tth token (T ≫ L)</p>
+</blockquote>
+<h3 id="window-attention">Window Attention</h3>
+<p><img src="/images/108_streaming-llm/window.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>This window attention method caches the KV of the latest L tokens, so that the memory usage is very small. The problem is that once the KV cache of the starting token is evicted, the perplexity explodes.</p>
+<h2 id="interesting-phenomenon">Interesting phenomenon</h2>
+<p>Why does the perplexity explode once the KV cache of the starting token is evicted? <strong>Because the first token is very important</strong></p>
+<p><img src="/images/108_streaming-llm/attention-sink.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>After the second layer, random sampling in many other layers has very large attention on the first token, so the first token has a large attention score, even though the semantics of this token are meaningless.</p>
+<p>Why is this happening? This is related to the principle of softmax:</p>
+<p><img src="/images/108_streaming-llm/softmax.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>The softmax must be such that the sum of probabilities is 1, even if some tokens are not that important.</p>
+<p>This makes the first token very special: due to the autoregressive method, all subsequent tokens will focus on the first token.</p>
+<p>If something is not that relevant, all attention scores are moved to the first token. These are called attention sinks.</p>
+<p>In other words, the model pays too much attention to the initial few tokens because there is no designated sink token to offload excessive attention scores. Therefore, the model inadvertently uses globally visible tokens (mainly initial tokens) as attention sinks.</p>
+<p><strong>Is position important or semantics important? </strong></p>
+<p>Experiments have proven that position is important, and the positions of the first four tokens are very important.</p>
+<h2 id="solution">Solution</h2>
+<p><img src="/images/108_streaming-llm/d_streaming_llm.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>StreamingLLM retains the attention sink, which is the first few initial tokens, so that stable attention computation can be performed. These attention sinks will form a window together with some recent tokens.</p>
+<p>Just like in the picture, it contains two parts</p>
+<ul>
+<li><ol type="1">
+<li>Attention sinks (four initial tokens) stabilize the attention computation;</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>Rolling KV Cache retains the most recent tokens, crucial for language modeling.</li>
+</ol></li>
+</ul>
+<p>Assuming the size of KV cache is 8,</p>
+<ul>
+<li>Generating Token 7
+<ul>
+<li>All in KV Cache</li>
+</ul></li>
+<li>Generating Token 8
+<ul>
+<li>Keep the first four Attention sinks, skip 4, and use rolling window to process the remaining tokens</li>
+<li>Pay special attention to the position encoding at this time. At this time, the position in the cache must be used instead of the position of the original text. So it’s not [0,1,2,3,5,6,7,8], but [0,1,2,3,4,5,6,7]</li>
+</ul></li>
+</ul>
+<p>Therefore, this method can solve the perplexity problem of window attention without model fine-tuning.</p>
+<h3 id="streamingllm-integrated-with-paged-attention">StreamingLLM integrated with Paged attention</h3>
+<p>Pin the first page in KV Cache and never evicte the first page of KV Cache.</p>
+<p>–&gt;It will bring a little extra overhead. For example, a page has 16 tokens, and you only need to fix 4 tokens.</p>
+<h2 id="summary">Summary</h2>
+<p><img src="/images/108_streaming-llm/illustration.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 25%">
+<col style="width: 31%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: left;">Computational complexity</th>
+<th style="text-align: center;">Perplexity</th>
+<th style="text-align: left;">Remarks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense Attention</td>
+<td style="text-align: left;">High O(T^2)</td>
+<td style="text-align: center;">Poor</td>
+<td style="text-align: left;">If the input length exceeds the context length during training, the confusion will explode.</td>
+</tr>
+<tr>
+<td>Window Attention</td>
+<td style="text-align: left;">Low O(TL)</td>
+<td style="text-align: center;">Poor</td>
+<td style="text-align: left;">When the sentence length exceeds the window length, the perplexity explodes.</td>
+</tr>
+<tr>
+<td>Sliding Window Re-computation</td>
+<td style="text-align: left;">High O(TL^2)</td>
+<td style="text-align: center;">Excellent</td>
+<td style="text-align: left;">Large amount of calculation</td>
+</tr>
+<tr>
+<td>StreamingLLM</td>
+<td style="text-align: left;">Low O(TL)</td>
+<td style="text-align: center;">Excellent</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="code-research">Code Research</h2>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>pip install torch torchvision torchaudio
+pip install transformers==4.33.0 accelerate datasets evaluate wandb scikit-learn scipy sentencepiece
+
+python setup.py develop</code></pre></div>
+<p>Run Streaming Llama Chatbot</p>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">CUDA_VISIBLE_DEVICES</span><span class="op">=</span>0 <span class="ex">python</span> examples/run_streaming_llama.py  <span class="at">--enable_streaming</span></span></code></pre></div></div>
+<p><code>transformers==4.33.0</code> was not destined to be installed at first, and an error was reported:</p>
+<p>Study the code logic:</p>
+<p>The default model_name_or_path is used, lmsys/vicuna-13b-v1.3 Downloaded <code>~/.cache/huggingface/transformers</code></p>
+<p>data_root</p>
+<p>start_size is 4</p>
+<p>recent_size is 2000</p>
+<p>In the main function, the load function obtains the model and tokenizer.</p>
+<blockquote>
+<p>Tokenizer is an important component in NLP, responsible for breaking down text into smaller processable units. Different word segmentation strategies are suitable for different languages ​​and tasks, and choosing an appropriate word segmenter has a great impact on model performance.</p>
+</blockquote>
+<p>Since enable_streaming is enabled</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>kv_cache = enable_streaming_llm(
+    model, start_size=args.start_size, recent_size=args.recent_size
+)</code></pre></div>
+<p><a href="https://github.com/vllm-project/vllm/issues/1253">StreamingLLM support?</a></p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/LLM/">#LLM</a><a href="/en/tags/Tech/">#Tech</a><a href="/en/tags/KV-Cache/">#KV Cache</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#background" data-toc-link="background">Background</a><ol><li><a href="#two-major-challenges" data-toc-link="two-major-challenges">Two major challenges</a></li><li><a href="#memory-usage-and-confusion" data-toc-link="memory-usage-and-confusion">Memory usage and confusion</a></li><li><a href="#kv-cache" data-toc-link="kv-cache">KV Cache</a></li><li><a href="#memory-usage-of-kv-cache" data-toc-link="memory-usage-of-kv-cache">Memory usage of KV Cache</a></li><li><a href="#window-attention" data-toc-link="window-attention">Window Attention</a></li></ol></li><li><a href="#interesting-phenomenon" data-toc-link="interesting-phenomenon">Interesting phenomenon</a></li><li><a href="#solution" data-toc-link="solution">Solution</a><ol><li><a href="#streamingllm-integrated-with-paged-attention" data-toc-link="streamingllm-integrated-with-paged-attention">StreamingLLM integrated with Paged attention</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li><li><a href="#code-research" data-toc-link="code-research">Code Research</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/01/126_Acceleration_on_RTX4090/">Accelerate on RTX4090</a></h3><p>Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p></div><span class="row-reading">About 17 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

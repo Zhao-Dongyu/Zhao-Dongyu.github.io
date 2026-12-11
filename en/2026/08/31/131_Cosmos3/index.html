@@ -1,0 +1,682 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Cosmos3 learning and practice · Zhao Dongyu</title><meta name="description" content="From Cosmos3 principles to Astribot data adaptation, training, and real-robot tests, including deployment performance and action stability."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2026/08/31/131_Cosmos3/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/08/31/131_Cosmos3/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Cosmos3 learning and practice · Zhao Dongyu"><meta property="og:description" content="From Cosmos3 principles to Astribot data adaptation, training, and real-robot tests, including deployment performance and action stability."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2026/08/31/131_Cosmos3/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2026-08-31T18:53:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cosmos3 learning and practice","description":"From Cosmos3 principles to Astribot data adaptation, training, and real-robot tests, including deployment performance and action stability.","datePublished":"2026-08-31T18:53:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2026/08/31/131_Cosmos3/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/08/31/131_Cosmos3/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2026/08/31/131_Cosmos3/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=embodied">Embodied intelligence</a></div><h1 data-pagefind-meta="title">Cosmos3 learning and practice</h1><p class="article-deck">From Cosmos3 principles to Astribot data adaptation, training, and real-robot tests, including deployment performance and action stability.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2026-08-31T18:53:00+08:00">2026.08.31</time><span class="byline-divider">/</span><span>About 25 min</span><a class="translation-link" href="/2026/08/31/131_Cosmos3/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>9 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#directory" data-toc-link="directory">Directory</a></li><li><a href="#core-principles-of-cosmos3" data-toc-link="core-principles-of-cosmos3">1. Core principles of Cosmos3</a><ol><li><a href="#model-positioning-and-scale" data-toc-link="model-positioning-and-scale">1.1 Model positioning and scale</a></li><li><a href="#mot-how-understanding-and-generation-work-together" data-toc-link="mot-how-understanding-and-generation-work-together">1.2 MoT: How understanding and generation work together</a></li><li><a href="#world-prediction-and-action-generation" data-toc-link="world-prediction-and-action-generation">1.3 World prediction and action generation</a></li><li><a href="#from-general-model-to-robot-strategy" data-toc-link="from-general-model-to-robot-strategy">1.4 From general model to robot strategy</a></li></ol></li><li><a href="#astribot-data-and-model-adaptation" data-toc-link="astribot-data-and-model-adaptation">2. Astribot data and model adaptation</a><ol><li><a href="#three-cameras-and-timing-organization" data-toc-link="three-cameras-and-timing-organization">2.1 Three cameras and timing organization</a></li><li><a href="#normalization-and-action-definition" data-toc-link="normalization-and-action-definition">2.2 Normalization and action definition</a></li><li><a href="#which-weights-to-train-specifically" data-toc-link="which-weights-to-train-specifically">2.3 Which weights to train specifically?</a></li><li><a href="#how-to-learn-actions-and-future-videos-together" data-toc-link="how-to-learn-actions-and-future-videos-together">2.4 How to learn actions and future videos together</a></li></ol></li><li><a href="#my-training-records" data-toc-link="my-training-records">3. My training records</a><ol><li><a href="#experimental-process" data-toc-link="experimental-process">3.1 Experimental process</a></li><li><a href="#data-scale" data-toc-link="data-scale">3.2 Data scale</a></li><li><a href="#edge-20k-training-cost" data-toc-link="edge-20k-training-cost">3.3 Edge 20k training cost</a></li><li><a href="#loss-curve-and-training-duration" data-toc-link="loss-curve-and-training-duration">3.4 Loss curve and training duration</a></li></ol></li><li><a href="#training-and-deployment-operation-process" data-toc-link="training-and-deployment-operation-process">4. Training and deployment operation process</a><ol><li><a href="#prepare-environment-and-resources" data-toc-link="prepare-environment-and-resources">4.1 Prepare environment and resources</a></li><li><a href="#check-data-and-training-samples" data-toc-link="check-data-and-training-samples">4.2 Check data and training samples</a></li><li><a href="#convert-weights-and-start-training" data-toc-link="convert-weights-and-start-training">4.3 Convert weights and start training</a></li><li><a href="#export-deployment-weight" data-toc-link="export-deployment-weight">4.4 Export deployment weight</a></li><li><a href="#start-the-service-and-connect-to-the-robot" data-toc-link="start-the-service-and-connect-to-the-robot">4.5 Start the service and connect to the robot</a></li></ol></li><li><a href="#deployment-performance-and-real-time-performance" data-toc-link="deployment-performance-and-real-time-performance">5. Deployment performance and real-time performance</a><ol><li><a href="#edge-actual-measurement-on-rtx-5090" data-toc-link="edge-actual-measurement-on-rtx-5090">5.1 Edge actual measurement on RTX 5090</a></li><li><a href="#how-to-choose-between-deployments" data-toc-link="how-to-choose-between-deployments">5.2 How to choose between deployments</a></li><li><a href="#early-deployment-records-of-5.3-nanoa100" data-toc-link="early-deployment-records-of-5.3-nanoa100">Early deployment records of 5.3 Nano/A100</a></li><li><a href="#hardware-computing-power-and-bandwidth-reference" data-toc-link="hardware-computing-power-and-bandwidth-reference">5.4 Hardware computing power and bandwidth reference</a></li></ol></li><li><a href="#real-machine-test-and-model-comparison-of-picking-up-cubes" data-toc-link="real-machine-test-and-model-comparison-of-picking-up-cubes">6. Real machine test and model comparison of picking up cubes</a></li><li><a href="#reflection-and-next-steps" data-toc-link="reflection-and-next-steps">7. Reflection and next steps</a></li><li><a href="#related-information" data-toc-link="related-information">8. Related information</a></li></ol></nav></details><div class="prose" lang="en"><p>This record summarizes the core principles of Cosmos3 and my process on Astribot from data adaptation, model training to deployment and actual machine testing. In the early stage, Nano was used to connect the training and inference processes. After Edge was open sourced, it turned to Edge training, completed 20k checkpoints, and saved 20 videos of the block classification task.</p>
+<p>Training uses a modified <strong>cosmos-framework</strong>. Edge 20k achieved an average of <strong>8.7/10 points</strong> in the 20 block picking tests; RTX 5090 end-side inference has reached 4-step sampling of about <strong>680 ms</strong>. In actual deployment, reducing the number of sampling steps will cause motion jitter. Increasing the number of sampling steps to 50 will result in significantly smoother motion, but the time consumption will rise to about <strong>7.5 seconds</strong>. So the next phase focuses on finding the right trade-off between speed and stability of movement.</p>
+<p>Official entrance: <a href="https://github.com/NVIDIA/cosmos">NVIDIA Cosmos</a> · <a href="https://github.com/NVIDIA/cosmos-framework">Cosmos Framework</a> · <a href="https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf">Cosmos3 Technical Report</a></p>
+<span id="more" class="anchor-target"></span>
+<h2 id="directory">Directory</h2>
+<ol type="1">
+<li><a href="#principles">Core principles of Cosmos3</a></li>
+<li><a href="#adaptation">Astribot data and model adaptation</a></li>
+<li><a href="#training">My training record</a></li>
+<li><a href="#operations">Training and deployment operation process</a></li>
+<li><a href="#performance">Deployment performance and real-time performance</a></li>
+<li><a href="#results">Real machine test and model comparison of picking up blocks</a></li>
+<li><a href="#reflection">Reflection and Next Step</a></li>
+<li><a href="#references">Related information</a></li>
+</ol>
+<p><a id="principles"></a></p>
+<h2 id="core-principles-of-cosmos3">1. Core principles of Cosmos3</h2>
+<h3 id="model-positioning-and-scale">1.1 Model positioning and scale</h3>
+<p>Cosmos3 is oriented to the understanding, prediction and interaction of the physical world, and can process text, images, videos, audio and robot movements. For robot tasks, its characteristics are: based on current observations and task instructions, it simultaneously predicts future actions and future images, and links action learning with environmental changes.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Total parameters</th>
+<th style="text-align: right;">Single tower skeleton scale</th>
+<th>Purpose in this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cosmos3-Edge</td>
+<td style="text-align: right;">About 4B</td>
+<td style="text-align: right;">About 2B</td>
+<td>Post-training and actual machine testing</td>
+</tr>
+<tr>
+<td>Cosmos3-Nano</td>
+<td style="text-align: right;">About 16B</td>
+<td style="text-align: right;">About 8B</td>
+<td>Data adaptation, training and deployment verification</td>
+</tr>
+<tr>
+<td>Cosmos3-Super</td>
+<td style="text-align: right;">About 64B</td>
+<td style="text-align: right;">About 32B</td>
+<td>Technical research</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model contains two sets of Transformer parameters, so the total parameter amount is different from the scale of a single tower skeleton. Generic models, DROID-specific strategies, and local Astribot fine-tuned models also have their own uses; when used on Astribot, the camera, state, and action interfaces still need to be adapted.</p>
+<h3 id="mot-how-understanding-and-generation-work-together">1.2 MoT: How understanding and generation work together</h3>
+<figure>
+<img src="/images/131/official_fig05_mot.jpg" alt="Figure from the technical report: Cosmos3 MoT architecture and attention mask" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Figure from the technical report: Cosmos3 MoT architecture and attention mask</figcaption>
+</figure>
+<p><em>Technical Report Figure 5, p.11. The left side shows the two calculation paths of understanding and generation, and the right side shows the range of tokens they can read. </em></p>
+<p>Cosmos3 uses a Mixture-of-Transformers (MoT) structure, which consists of two parts that cooperate with each other:</p>
+<ul>
+<li><strong>Reasoner</strong> uses an autoregressive approach to process textual and visual information on the comprehension side to generate descriptions, inferences, or structured answers.</li>
+<li><strong>Generator</strong> generates continuous signals via stream matching, including video latent, audio latent, and robot motion. Both retain independent parameters at each layer. Generator can read the context of Reasoner and the generated sequence being denoised; Reasoner uses causal attention and does not read the noisy generated token. This preserves language understanding capabilities while also handling the continuous generation of videos and actions.</li>
+</ul>
+<p>There are two paths for visual input: comprehension tasks extract semantics via ViT, and generation tasks via video VAE encoding. The Wan2.2 VAE used by Cosmos3 compresses the image 4 times in time and 16×16 in space. Subsequent patch merging reduces the spatial scale in the backbone to 1/32 of the original image.</p>
+<h3 id="world-prediction-and-action-generation">1.3 World prediction and action generation</h3>
+<figure>
+<img src="/images/131/official_fig04_action_sequences.png" alt="Figure from the technical report: conditions and prediction positions for FD, ID, and Policy" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Figure from the technical report: conditions and prediction positions for FD, ID, and Policy</figcaption>
+</figure>
+<p><em>Technical Report Figure 4, p.10. The solid line represents the known conditions, and the dotted line represents the target that needs to be generated after adding noise; Policy generates future videos and actions at the same time. </em></p>
+<p>By changing the conditions and prediction goals, the model can take on three types of tasks:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Known conditions</th>
+<th>Prediction content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward Dynamics FD</td>
+<td>Current observation, given action</td>
+<td>Future video after executing the action</td>
+</tr>
+<tr>
+<td>Inverse dynamics ID</td>
+<td>An observed change</td>
+<td>Corresponding action</td>
+</tr>
+<tr>
+<td>Strategy Policy</td>
+<td>Current observations, ontology status, task instructions</td>
+<td>Future actions and videos</td>
+</tr>
+</tbody>
+</table></div>
+<p>This project mainly uses Policy. During training, the current picture and state are used as conditions, noise is added to future videos and actions, and the model learns how to gradually restore them. Expressed using a time convention for stream matching:</p>
+<p><span class="math display" aria-label="
+x_t=(1-t)x_0+t\epsilon,\qquad v^*=\epsilon-x_0.
+"><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="35.561ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 15718 1000"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g><g data-mml-node="mi" transform="translate(605,-150) scale(0.707)"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g></g><g data-mml-node="mo" transform="translate(1188,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mo" transform="translate(2243.8,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="mn" transform="translate(2632.8,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g><g data-mml-node="mo" transform="translate(3355,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mi" transform="translate(4355.3,0)"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g><g data-mml-node="mo" transform="translate(4716.3,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g><g data-mml-node="msub" transform="translate(5105.3,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g><g data-mml-node="mn" transform="translate(605,-150) scale(0.707)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g><g data-mml-node="mo" transform="translate(6336,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g><g data-mml-node="mi" transform="translate(7336.3,0)"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g><g data-mml-node="mi" transform="translate(7697.3,0)"><path data-c="1D716" d="M227 -11Q149 -11 95 41T40 174Q40 262 87 322Q121 367 173 396T287 430Q289 431 329 431H367Q382 426 382 411Q382 385 341 385H325H312Q191 385 154 277L150 265H327Q340 256 340 246Q340 228 320 219H138V217Q128 187 128 143Q128 77 160 52T231 26Q258 26 284 36T326 57T343 68Q350 68 354 58T358 39Q358 36 357 35Q354 31 337 21T289 0T227 -11Z"></path></g><g data-mml-node="mo" transform="translate(8103.3,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mstyle" transform="translate(8381.3,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msup" transform="translate(10547.9,0)"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z"></path></g><g data-mml-node="mo" transform="translate(518,413) scale(0.707)"><path data-c="2217" d="M229 286Q216 420 216 436Q216 454 240 464Q241 464 245 464T251 465Q263 464 273 456T283 436Q283 419 277 356T270 286L328 328Q384 369 389 372T399 375Q412 375 423 365T435 338Q435 325 425 315Q420 312 357 282T289 250L355 219L425 184Q434 175 434 161Q434 146 425 136T401 125Q393 125 383 131T328 171L270 213Q283 79 283 63Q283 53 276 44T250 35Q231 35 224 44T216 63Q216 80 222 143T229 213L171 171Q115 130 110 127Q106 124 100 124Q87 124 76 134T64 161Q64 166 64 169T67 175T72 181T81 188T94 195T113 204T138 215T170 230T210 250L74 315Q65 324 65 338Q65 353 74 363T98 374Q106 374 116 368T171 328L229 286Z"></path></g></g><g data-mml-node="mo" transform="translate(11747.3,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mi" transform="translate(12803,0)"><path data-c="1D716" d="M227 -11Q149 -11 95 41T40 174Q40 262 87 322Q121 367 173 396T287 430Q289 431 329 431H367Q382 426 382 411Q382 385 341 385H325H312Q191 385 154 277L150 265H327Q340 256 340 246Q340 228 320 219H138V217Q128 187 128 143Q128 77 160 52T231 26Q258 26 284 36T326 57T343 68Q350 68 354 58T358 39Q358 36 357 35Q354 31 337 21T289 0T227 -11Z"></path></g><g data-mml-node="mo" transform="translate(13431.3,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="msub" transform="translate(14431.5,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g><g data-mml-node="mn" transform="translate(605,-150) scale(0.707)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g><g data-mml-node="mo" transform="translate(15440,0)"><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z"></path></g></g></g></svg></mjx-container></span></p>
+<p>Among them, <span class="math inline" aria-label="x_0"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.375ex;" xmlns="http://www.w3.org/2000/svg" width="2.282ex" height="1.375ex" role="img" focusable="false" viewBox="0 -442 1008.6 607.6"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g><g data-mml-node="mn" transform="translate(605,-150) scale(0.707)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g></svg></mjx-container></span> is the real data and <span class="math inline" aria-label="\epsilon"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.025ex;" xmlns="http://www.w3.org/2000/svg" width="0.919ex" height="1ex" role="img" focusable="false" viewBox="0 -431 406 442"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D716" d="M227 -11Q149 -11 95 41T40 174Q40 262 87 322Q121 367 173 396T287 430Q289 431 329 431H367Q382 426 382 411Q382 385 341 385H325H312Q191 385 154 277L150 265H327Q340 256 340 246Q340 228 320 219H138V217Q128 187 128 143Q128 77 160 52T231 26Q258 26 284 36T326 57T343 68Q350 68 354 58T358 39Q358 36 357 35Q354 31 337 21T289 0T227 -11Z"></path></g></g></g></svg></mjx-container></span> is the noise. The model predicts the velocity field, and during inference, the video and actions are gradually obtained from the noise. Joint training allows the model to learn “how it should move” and “what will happen after the movement” at the same time. The cost is that it also needs to process visual tokens during inference.</p>
+<h3 id="from-general-model-to-robot-strategy">1.4 From general model to robot strategy</h3>
+<p>The generation side training roughly goes through three stages: first, learn the appearance and motion rules from large-scale multi-modal data, then add action data for mid-term training of FD, ID, and Policy, and finally fine-tune for specific robots and tasks.</p>
+<figure>
+<img src="/images/131/official_fig08_training_curriculum.png" alt="Figure from the technical report: pre-training, mid-training, and post-training on the generation side" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Figure from the technical report: pre-training, mid-training, and post-training on the generation side</figcaption>
+</figure>
+<p><em>Technical Report Figure 8, p.20. Action data is added in mid-term training, and then specialized models such as robot Policy are derived from the shared base. </em></p>
+<p>The official Nano-Policy-DROID uses 8-dimensional joints and gripper motion to predict 32 steps into the future. When adapting to a new robot, action encoding, decoding, modal embedding, and corresponding data distribution need to be reprocessed. Astribot’s 25-dimensional interface is connected at this step.</p>
+<p><a id="adaptation"></a></p>
+<h2 id="astribot-data-and-model-adaptation">2. Astribot data and model adaptation</h2>
+<p>The task is to put the blue square on the desktop into the right disk and the red square into the left disk. The input includes three-way cameras of the head, left wrist, and right wrist, the current robot status and task instructions, and the output is a 25-dimensional action of the next 32 steps.</p>
+<figure>
+<img src="/images/131/02_astribot_pipeline.jpg" alt="Astribot data and control pipeline" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Astribot data and control pipeline</figcaption>
+</figure>
+<h3 id="three-cameras-and-timing-organization">2.1 Three cameras and timing organization</h3>
+<p>The camera puzzle is fixed with the head angle looking up and the left and right wrist angles looking down. Training and deployment use the same layout, scaling, and color channel order.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Data</th>
+<th>Organization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video</td>
+<td>33 frames: current frame + 32 frames in the future</td>
+</tr>
+<tr>
+<td>State and action</td>
+<td>Current 25D state + future 32×25D action</td>
+</tr>
+<tr>
+<td>Model action input</td>
+<td><code>[33,25]</code> is completed to <code>[33,64]</code> after normalization</td>
+</tr>
+<tr>
+<td>conditional position</td>
+<td>first visual latent and current state in action sequence</td>
+</tr>
+<tr>
+<td>Action supervision</td>
+<td>Effective 25 dimensions of future position, ignoring complementary dimensions</td>
+</tr>
+<tr>
+<td>Deployment output</td>
+<td>Remove the conditional position, crop and denormalize, and get <code>[32,25]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The most error-prone thing here is timing alignment: whether the action label represents the current command, the target at the next moment, or the state difference needs to be determined during data conversion. The same frame number does not necessarily mean that the physical time is consistent, and an overall frame error will also affect motion learning.</p>
+<h3 id="normalization-and-action-definition">2.2 Normalization and action definition</h3>
+<p>The states and actions are quantile normalized, and q01 and q99 in the training data are used to map the main distribution of each dimension to approximately <code>[-1,1]</code>:</p>
+<p><span class="math display" aria-label="
+\tilde a_j=2\frac{a_j-q_{01,j}}{\max(q_{99,j}-q_{01,j},\epsilon)}-1.
+"><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -2.272ex;" xmlns="http://www.w3.org/2000/svg" width="30.175ex" height="5.298ex" role="img" focusable="false" viewBox="0 -1337.2 13337.5 2341.5"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mover"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mo" transform="translate(264.5,332) translate(-250 0)"><path data-c="7E" d="M179 251Q164 251 151 245T131 234T111 215L97 227L83 238Q83 239 95 253T121 283T142 304Q165 318 187 318T253 300T320 282Q335 282 348 288T368 299T388 318L402 306L416 295Q375 236 344 222Q330 215 313 215Q292 215 248 233T179 251Z"></path></g></g></g><g data-mml-node="mi" transform="translate(562,-150) scale(0.707)"><path data-c="1D457" d="M297 596Q297 627 318 644T361 661Q378 661 389 651T403 623Q403 595 384 576T340 557Q322 557 310 567T297 596ZM288 376Q288 405 262 405Q240 405 220 393T185 362T161 325T144 293L137 279Q135 278 121 278H107Q101 284 101 286T105 299Q126 348 164 391T252 441Q253 441 260 441T272 442Q296 441 316 432Q341 418 354 401T367 348V332L318 133Q267 -67 264 -75Q246 -125 194 -164T75 -204Q25 -204 7 -183T-12 -137Q-12 -110 7 -91T53 -71Q70 -71 82 -81T95 -112Q95 -148 63 -167Q69 -168 77 -168Q111 -168 139 -140T182 -74L193 -32Q204 11 219 72T251 197T278 308T289 365Q289 372 288 376Z"></path></g></g><g data-mml-node="mo" transform="translate(1181.1,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(2236.9,0)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g><g data-mml-node="mfrac" transform="translate(2736.9,0)"><g data-mml-node="mrow" transform="translate(2375.2,754.2)"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mi" transform="translate(562,-150) scale(0.707)"><path data-c="1D457" d="M297 596Q297 627 318 644T361 661Q378 661 389 651T403 623Q403 595 384 576T340 557Q322 557 310 567T297 596ZM288 376Q288 405 262 405Q240 405 220 393T185 362T161 325T144 293L137 279Q135 278 121 278H107Q101 284 101 286T105 299Q126 348 164 391T252 441Q253 441 260 441T272 442Q296 441 316 432Q341 418 354 401T367 348V332L318 133Q267 -67 264 -75Q246 -125 194 -164T75 -204Q25 -204 7 -183T-12 -137Q-12 -110 7 -91T53 -71Q70 -71 82 -81T95 -112Q95 -148 63 -167Q69 -168 77 -168Q111 -168 139 -140T182 -74L193 -32Q204 11 219 72T251 197T278 308T289 365Q289 372 288 376Z"></path></g></g><g data-mml-node="mo" transform="translate(1125.6,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="msub" transform="translate(2125.8,0)"><g data-mml-node="mi"><path data-c="1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="TeXAtom" transform="translate(479,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(1000,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(1278,0)"><path data-c="1D457" d="M297 596Q297 627 318 644T361 661Q378 661 389 651T403 623Q403 595 384 576T340 557Q322 557 310 567T297 596ZM288 376Q288 405 262 405Q240 405 220 393T185 362T161 325T144 293L137 279Q135 278 121 278H107Q101 284 101 286T105 299Q126 348 164 391T252 441Q253 441 260 441T272 442Q296 441 316 432Q341 418 354 401T367 348V332L318 133Q267 -67 264 -75Q246 -125 194 -164T75 -204Q25 -204 7 -183T-12 -137Q-12 -110 7 -91T53 -71Q70 -71 82 -81T95 -112Q95 -148 63 -167Q69 -168 77 -168Q111 -168 139 -140T182 -74L193 -32Q204 11 219 72T251 197T278 308T289 365Q289 372 288 376Z"></path></g></g></g></g><g data-mml-node="mrow" transform="translate(220,-710)"><g data-mml-node="mo"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path data-c="78" d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g><g data-mml-node="mo" transform="translate(1861,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="msub" transform="translate(2250,0)"><g data-mml-node="mi"><path data-c="1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="TeXAtom" transform="translate(479,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(1000,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(1278,0)"><path data-c="1D457" d="M297 596Q297 627 318 644T361 661Q378 661 389 651T403 623Q403 595 384 576T340 557Q322 557 310 567T297 596ZM288 376Q288 405 262 405Q240 405 220 393T185 362T161 325T144 293L137 279Q135 278 121 278H107Q101 284 101 286T105 299Q126 348 164 391T252 441Q253 441 260 441T272 442Q296 441 316 432Q341 418 354 401T367 348V332L318 133Q267 -67 264 -75Q246 -125 194 -164T75 -204Q25 -204 7 -183T-12 -137Q-12 -110 7 -91T53 -71Q70 -71 82 -81T95 -112Q95 -148 63 -167Q69 -168 77 -168Q111 -168 139 -140T182 -74L193 -32Q204 11 219 72T251 197T278 308T289 365Q289 372 288 376Z"></path></g></g></g><g data-mml-node="mo" transform="translate(4196.2,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="msub" transform="translate(5196.5,0)"><g data-mml-node="mi"><path data-c="1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="TeXAtom" transform="translate(479,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(1000,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(1278,0)"><path data-c="1D457" d="M297 596Q297 627 318 644T361 661Q378 661 389 651T403 623Q403 595 384 576T340 557Q322 557 310 567T297 596ZM288 376Q288 405 262 405Q240 405 220 393T185 362T161 325T144 293L137 279Q135 278 121 278H107Q101 284 101 286T105 299Q126 348 164 391T252 441Q253 441 260 441T272 442Q296 441 316 432Q341 418 354 401T367 348V332L318 133Q267 -67 264 -75Q246 -125 194 -164T75 -204Q25 -204 7 -183T-12 -137Q-12 -110 7 -91T53 -71Q70 -71 82 -81T95 -112Q95 -148 63 -167Q69 -168 77 -168Q111 -168 139 -140T182 -74L193 -32Q204 11 219 72T251 197T278 308T289 365Q289 372 288 376Z"></path></g></g></g><g data-mml-node="mo" transform="translate(6920.5,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(7365.1,0)"><path data-c="1D716" d="M227 -11Q149 -11 95 41T40 174Q40 262 87 322Q121 367 173 396T287 430Q289 431 329 431H367Q382 426 382 411Q382 385 341 385H325H312Q191 385 154 277L150 265H327Q340 256 340 246Q340 228 320 219H138V217Q128 187 128 143Q128 77 160 52T231 26Q258 26 284 36T326 57T343 68Q350 68 354 58T358 39Q358 36 357 35Q354 31 337 21T289 0T227 -11Z"></path></g><g data-mml-node="mo" transform="translate(7771.1,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g></g><rect width="8360.1" height="60" x="120" y="220"></rect></g><g data-mml-node="mo" transform="translate(11559.2,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mn" transform="translate(12559.5,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path></g></g></g></svg></mjx-container></span></p>
+<p>Use the same statistic for denormalization when deploying. The units and magnitudes of each channel are different, and the order of joints and grippers must be clear; division by zero must also be avoided for near-constant dimensions. Statistics should be calculated using only the training set after splitting train/val.</p>
+<p>The early code uses <code>normalizer_stats/astribot_lerobot_stats.json</code>, and subsequent recipes use <code>datasets/normalizers/astribot.json</code>. The JSON levels of the two are different. The actual reproduction must correspond to the loader, and you cannot just change the file name. Using statistics from other tasks is also a problem that needs to be avoided.</p>
+<h3 id="which-weights-to-train-specifically">2.3 Which weights to train specifically?</h3>
+<p>I use cosmos-framework for bot strategy fine-tuning. <strong>This set of recipes mainly trains the generation side backbone and its visual and action interfaces, freezing Reasoner and video VAE. </strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Module</th>
+<th>Whether to train</th>
+<th>Role in joint generation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generating side Transformer (<code>moe_gen</code>)</td>
+<td>Training</td>
+<td>Includes attention projection, MLP and normalization layers to learn the joint dynamics of video and action</td>
+</tr>
+<tr>
+<td>Time step encoding (<code>time_embedder</code>)</td>
+<td>Training</td>
+<td>Encoding denoising time step, shared by video and action branches</td>
+</tr>
+<tr>
+<td>Visual mapping (<code>vae2llm</code>, <code>llm2vae</code>)</td>
+<td>Training</td>
+<td>Map the video latent to the trunk, and then output the video velocity field</td>
+</tr>
+<tr>
+<td>Action mapping (<code>action2llm</code>, <code>llm2action</code>)</td>
+<td>Training, 5x base learning rate</td>
+<td>Mapping action input and action velocity field output by robot type</td>
+</tr>
+<tr>
+<td>Action modal encoding (<code>action_modality_embed</code>)</td>
+<td>Training, 5 times the basic learning rate</td>
+<td>Identify action token</td>
+</tr>
+<tr>
+<td>Reasoner</td>
+<td>Freeze</td>
+<td>Preserve language conditioning and existing understanding representations</td>
+</tr>
+<tr>
+<td>Wan2.2 video VAE</td>
+<td>Freeze</td>
+<td>Provide fixed video encoding and decoding space</td>
+</tr>
+<tr>
+<td>Understand side ViT</td>
+<td>Not enabled by default</td>
+<td>Robot observations are encoded by VAE</td>
+</tr>
+<tr>
+<td>Audio module</td>
+<td>Not enabled</td>
+<td>This task does not generate audio</td>
+</tr>
+<tr>
+<td>EMA model</td>
+<td>Does not participate in gradient optimization</td>
+<td>If enabled, updates via a sliding average of training weights</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The visual mapping layer is updated and the VAE ontology remains fixed. </strong> The model learns future changes in the existing video latent space without retraining the video encoder and decoder.</p>
+<p>When fine-tuning begins, the action input, output mapping, and modal encoding are reinitialized, and Astribot is adapted using 5x the base learning rate. The basic learning rate of the current recipe is <code>2e-4</code>, which is adjusted according to the learning rate plan during the training process.</p>
+<p>The above corresponds to the local Nano/Astribot formula; the complete running configuration of Edge 20k has not yet been archived, and its specific training scope still needs to be confirmed with the corresponding configuration.</p>
+<h3 id="how-to-learn-actions-and-future-videos-together">2.4 How to learn actions and future videos together</h3>
+<figure>
+<img src="/images/131/official_fig03_action_representation.jpg" alt="Figure from the technical report: unified action representation across robots and motion types" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Figure from the technical report: unified action representation across robots and motion types</figcaption>
+</figure>
+<p><em>Technical Report Figure 3, p.8. Different forms retain their own action interfaces and enter the shared backbone through domain-specific mapping; Astribot uses the 25D joint interface in this project. </em> Videos and actions enter <code>vae2llm</code> and <code>action2llm</code> respectively, and are jointly processed in the same Generator, and then the two sets of output mapping predict their respective velocity fields. Therefore, both losses jointly update the generative side backbone; the visual and motion interfaces are also adapted along with the joint goal.</p>
+<p>The current Astribot video recipe can be summarized as:</p>
+<p><span class="math display" aria-label="
+\mathcal L = 10\,\mathcal L_{\mathrm{video}} + 10\,\mathcal L_{\mathrm{action}}.
+"><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -0.357ex;" xmlns="http://www.w3.org/2000/svg" width="24.707ex" height="1.952ex" role="img" focusable="false" viewBox="0 -705 10920.4 862.8"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="mo" transform="translate(967.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(2023.6,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"></path></g><g data-mml-node="mstyle" transform="translate(3023.6,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msub" transform="translate(3190.6,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="TeXAtom" transform="translate(723,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="76" d="M338 431Q344 429 422 429Q479 429 503 431H508V385H497Q439 381 423 345Q421 341 356 172T288 -2Q283 -11 263 -11Q244 -11 239 -2Q99 359 98 364Q93 378 82 381T43 385H19V431H25L33 430Q41 430 53 430T79 430T104 429T122 428Q217 428 232 431H240V385H226Q187 384 184 370Q184 366 235 234L286 102L377 341V349Q377 363 367 372T349 383T335 385H331V431H338Z"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(528,0)"></path><path data-c="64" d="M376 495Q376 511 376 535T377 568Q377 613 367 624T316 637H298V660Q298 683 300 683L310 684Q320 685 339 686T376 688Q393 689 413 690T443 693T454 694H457V390Q457 84 458 81Q461 61 472 55T517 46H535V0Q533 0 459 -5T380 -11H373V44L365 37Q307 -11 235 -11Q158 -11 96 50T34 215Q34 315 97 378T244 442Q319 442 376 393V495ZM373 342Q328 405 260 405Q211 405 173 369Q146 341 139 305T131 211Q131 155 138 120T173 59Q203 26 251 26Q322 26 373 103V342Z" transform="translate(806,0)"></path><path data-c="65" d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" transform="translate(1362,0)"></path><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(1806,0)"></path></g></g></g></g><g data-mml-node="mo" transform="translate(5816.4,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g><g data-mml-node="mn" transform="translate(6816.6,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"></path></g><g data-mml-node="mstyle" transform="translate(7816.6,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msub" transform="translate(7983.6,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="TeXAtom" transform="translate(723,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z"></path><path data-c="63" d="M370 305T349 305T313 320T297 358Q297 381 312 396Q317 401 317 402T307 404Q281 408 258 408Q209 408 178 376Q131 329 131 219Q131 137 162 90Q203 29 272 29Q313 29 338 55T374 117Q376 125 379 127T395 129H409Q415 123 415 120Q415 116 411 104T395 71T366 33T318 2T249 -11Q163 -11 99 53T34 214Q34 318 99 383T250 448T370 421T404 357Q404 334 387 320Z" transform="translate(500,0)"></path><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(944,0)"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(1333,0)"></path><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(1611,0)"></path><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(2111,0)"></path></g></g></g></g><g data-mml-node="mo" transform="translate(10642.4,0)"><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z"></path></g></g></g></svg></mjx-container></span></p>
+<p>The conditional position does not participate in the denoising target, and the action loss only calculates the effective 25 dimensions. The same two coefficients does not mean that the two losses or gradient contributions are the same, and should still be observed separately during training.</p>
+<p>This also explains why training future videos does not require unfreezing the VAE: learning occurs in latent space, and updates are generated from the backbone and latent mapping layers. The difference between Joint and EEF lies in the action interface design; when changing to EEF, the coordinate system, rotation representation and IK/FK conversion need to be clarified.</p>
+<p><a id="training"></a></p>
+<h2 id="my-training-records">3. My training records</h2>
+<h3 id="experimental-process">3.1 Experimental process</h3>
+<p>In the early stage, Nano was mainly used to complete data adaptation and training deployment. <strong>On July 20, 2026, NVIDIA publicly released Cosmos3-Edge weights</strong>. Then I shifted the focus of training to Edge and continued to fine-tune and end-side deployment of the block picking task. <a href="https://huggingface.co/nvidia/Cosmos3-Edge#release-date">Official model card</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Main work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic verification</td>
+<td>Configure the environment, run the Nano action demo and policy service, and become familiar with the inference process</td>
+</tr>
+<tr>
+<td>Data adaptation and deployment</td>
+<td>Access Astribot data in the A100 environment to complete weight conversion, training, export and 25D service deployment</td>
+</tr>
+<tr>
+<td>Nano training</td>
+<td>Nano is saved to step 6000, records loss, training speed, and tries to reduce the learning rate</td>
+</tr>
+<tr>
+<td>Training configuration adjustment</td>
+<td>Adjust batch, gradient accumulation, data statistics and normalizer, and organize reproduction manual</td>
+</tr>
+<tr>
+<td>Edge training</td>
+<td>Edge completed 20,000 step training</td>
+</tr>
+<tr>
+<td>Real machine test</td>
+<td>Use Edge 20k to conduct block classification test and save 20 real machine videos</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="data-scale">3.2 Data scale</h3>
+<p>The data uses LeRobot v3 format and consists of parquet status/action, camera MP4 and metadata. A data statistics contains <strong>100 episodes, 95 of which are used for training</strong>; the original number of <code>task01</code> frames used in the Edge training record is <strong>54,991</strong>. Another training recipe counts <strong>50,297 training windows</strong>.</p>
+<p>Some statistical scripts will combine state and action to calculate quantiles, so the output of 109,982 rows is equal to <code>54,991×2</code>, which does not mean doubling the number of data frames. When comparing experiments later, the number of episodes, the number of original frames, and the number of actual training windows can be used uniformly.</p>
+<h3 id="edge-20k-training-cost">3.3 Edge 20k training cost</h3>
+<p>Edge uses <code>micro batch 16 × 8 GPUs × gradient accumulation 4</code>, and the global batch is <strong>512</strong>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training steps</td>
+<td style="text-align: right;">20,000</td>
+</tr>
+<tr>
+<td>Total time taken</td>
+<td style="text-align: right;">12 days and 4 hours, or 292 hours</td>
+</tr>
+<tr>
+<td>Average time per step throughout the process</td>
+<td style="text-align: right;">52.56 seconds</td>
+</tr>
+<tr>
+<td>Average per 1000 steps</td>
+<td style="text-align: right;">14.6 hours</td>
+</tr>
+<tr>
+<td>GPU hours</td>
+<td style="text-align: right;">About 2336 GPU·h, estimated based on full usage of 8 cards</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calculated based on <code>20,000×512÷54,991</code>, the sample exposure is approximately <strong>186.2 times</strong> the original number of frames. Since training uses timing windows and packing, this value is not directly equal to the strict epoch number.</p>
+<p>For training configuration and running records, see <a href="https://wandb.ai/zhaodongyu1024-peking-university/cosmos3-edge/runs/task01_sort_the_blocks_state_cmd">W&amp;B run</a>.</p>
+<h3 id="loss-curve-and-training-duration">3.4 Loss curve and training duration</h3>
+<figure>
+<img src="/images/131/08_edge_train_loss.png" alt="Cosmos3-Edge total training loss" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Cosmos3-Edge total training loss</figcaption>
+</figure>
+<p><em>Total training loss, screenshots cover approximately 21k steps. The following values ​​are approximate values ​​for chart reading. </em></p>
+<p>The total loss dropped rapidly from above 7 in the initial stage, to around 1 at around 2k, and then gradually dropped to around 0.6 around 20k. There is still a decline in the second half, but the speed slows down significantly; the single-step fluctuation is large, and checkpoint cannot be selected based on a certain low point.</p>
+<figure>
+<img src="/images/131/09_edge_modality_losses.png" alt="Cosmos3-Edge video, audio, and action losses" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Cosmos3-Edge video, audio, and action losses</figcaption>
+</figure>
+<p><em>From left to right are the flow matching losses of vision, sound, and action. The action graph uses a logarithmic vertical axis, which looks flat in the later stages, but there may still be a considerable relative decrease. </em></p>
+<ul>
+<li><strong>Action items improve the fastest in the early stage. </strong> The first few thousand steps have been reduced to a few thousandths; 0.0015–0.002 around 10k, and around 0.001 around 20k. We are still learning in the second half, but whether these drops can improve grabbing, splitting, and smoothness of movements requires real-machine comparison.</li>
+<li><strong>Video items continue to decline. </strong> 0.08, 0.07, 0.055–0.06 at about 5k, 10k, and 20k respectively, not significantly flat yet. If the goal also includes future video generation, the resulting footage should be compared at the same time. The value of the video item is significantly larger than the action item; if the aforementioned equal weight formula is used, the total loss will reflect more changes in the video item, but this does not mean that its contribution to the gradient is also dominant in the same proportion.</li>
+<li><strong>The sound item is always 0. </strong> This is consistent with the fact that sound training is not enabled for the current task and cannot be interpreted as sound generation has converged.</li>
+</ul>
+<p><strong>Does it take so long to train? You don’t have to default to 20k for your next run, but the best stopping point isn’t yet certain. </strong> The existing curve only has training loss, no validation set curve, and no real-machine results of the same conditions for earlier checkpoints. It is impossible to judge whether generalization continues to improve or whether it is overfitting. The score of 8.725 in 20k shows that this checkpoint is available, but it does not mean that you must train to 20k to reach this level.</p>
+<p>The next round of evaluation starts from 5k, comparing 5k, 10k, 15k, and 20k. The initial placement, sampling steps, action execution method and timeout rules are fixed, and the task score, full score ratio, completion time and jitter are recorded. If there is no stable improvement in two consecutive rounds, the earlier checkpoint will be given priority; if future video generation is required, the video quality will be included in the selection. <strong>If the actual machine performance of 10k and 20k is equivalent, based on the average speed estimate this time, about 146 hours, or 6 days and 2 hours, can be saved, which is about half of the training cost. </strong></p>
+<p><a id="operations"></a></p>
+<h2 id="training-and-deployment-operation-process">4. Training and deployment operation process</h2>
+<p>The key steps for Nano/Astribot remain below. The training code and TOML can be viewed in the local cosmos-framework. <code>/zhaodongyu/...</code> in the command is unified as a server path example, which corresponds to the actual data and weight directories during deployment.</p>
+<h3 id="prepare-environment-and-resources">4.1 Prepare environment and resources</h3>
+<p>First set the project, data and model paths:</p>
+<div class="sourceCode" id="cb1"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">COSMOS_REPO</span><span class="op">=</span>/zhaodongyu/2026/cosmos-framework-a100</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ASTRIBOT_ROOT</span><span class="op">=</span>/zhaodongyu/2026/benchmark_dataset/lerobotv3/task01_joint</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DATASET_PATH</span><span class="op">=</span><span class="st">"</span><span class="va">$ASTRIBOT_ROOT</span><span class="st">"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">HF_COSMOS3_NANO</span><span class="op">=</span>/models/base/nv-community/Cosmos3-Nano</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BASE_CHECKPOINT_PATH</span><span class="op">=</span>/zhaodongyu/checkpoints/Cosmos3-Nano-dcp</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WAN_VAE_PATH</span><span class="op">=</span>/zhaodongyu/Wan2.2_VAE.pth</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$COSMOS_REPO</span><span class="st">"</span></span></code></pre></div></div>
+<p>The historical environment uses the CUDA 12.8 dependency group, and also installs training and policy service dependencies. An installation problem of 5090 came from the mismatch between Python 3.14 and <code>cp313</code> wheel, which was solved by Python 3.13.14 at that time:</p>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> python install 3.13.14</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--all-extras</span> <span class="at">--group</span><span class="op">=</span>cu128-train <span class="at">--group</span><span class="op">=</span>policy-server <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--python</span> 3.13.14</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nvidia-smi</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">'import torch; print(torch.__version__, torch.version.cuda); print(torch.ones(1, device="cuda"))'</span></span></code></pre></div></div>
+<p>Prepare Nano weights, tokenizer/config and Wan2.2 VAE, and confirm that you can actually read a video of data. Offline mode should be turned on after the resource cache is complete.</p>
+<h3 id="check-data-and-training-samples">4.2 Check data and training samples</h3>
+<p>Before training, take a sample and view the three-camera puzzle, task instructions and action values. It is important to confirm that the video is 33 frames, the action sequence is <code>[33,25]</code>, and step 0 comes from the current state; after transformation, the action is completed to <code>[33,64]</code>.</p>
+<p>Before starting training, you need to switch the data directory and task instructions to the task of picking up blocks. The current training recipe uses 30 FPS, and the historical deployment records use 15 Hz; when reproducing, the time definition of data sampling and action execution should be checked, and set uniformly in the actual effective configuration.</p>
+<p>Also check the forward and reverse transformations of normalizer and divide train/val by episode. After completing these checks, run a small number of steps to confirm that training, saving, and recovery are normal before starting long-term training.</p>
+<h3 id="convert-weights-and-start-training">4.3 Convert weights and start training</h3>
+<p>Convert HF weights to DCP for training:</p>
+<div class="sourceCode" id="cb3"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> cosmos_framework.scripts.convert_model_to_dcp <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint-path</span> <span class="st">"</span><span class="va">$HF_COSMOS3_NANO</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> <span class="st">"</span><span class="va">$BASE_CHECKPOINT_PATH</span><span class="st">"</span></span></code></pre></div></div>
+<p>The historical training entrance uses <code>action_policy_astribot_repro.toml</code>. The main configuration includes learning rate, batch, token upper limit, activation checkpointing and save interval. The override path corresponding to the token upper limit is <code>model.config.max_num_tokens_after_packing</code>.</p>
+<div class="sourceCode" id="cb4"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ASTRIBOT_TASK_PROMPT</span><span class="op">=</span><span class="st">"Put the blue block on the table into the right plate, and the red block into the left plate."</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NPROC_PER_NODE</span><span class="op">=</span>8</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PYTORCH_ALLOC_CONF</span><span class="op">=</span>expandable_segments:True</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Run 5 steps first to check samples, training, and checkpoint saving.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">IMAGINAIRE_OUTPUT_ROOT</span><span class="op">=</span>outputs/smoke_astribot</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EXTRA_TAIL_OVERRIDES</span><span class="op">=</span><span class="st">"trainer.max_iter=5 checkpoint.save_iter=5 dataloader_train.max_samples_per_batch=4"</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/launch_sft_action_policy_astribot.sh</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">unset</span> <span class="va">EXTRA_TAIL_OVERRIDES</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Full training uses a separate output directory.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">IMAGINAIRE_OUTPUT_ROOT</span><span class="op">=</span>outputs/nano_astribot</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/launch_sft_action_policy_astribot.sh</span></code></pre></div></div>
+<p>Observe video loss, action loss, learning rate, video memory and s/iter respectively during training. Check <code>latest_checkpoint.txt</code> before continuing training to ensure that the expected step is restored and the same data and normalizer are retained.</p>
+<h3 id="export-deployment-weight">4.4 Export deployment weight</h3>
+<p>The following takes the 6000 checkpoint steps in the record as an example:</p>
+<div class="sourceCode" id="cb5"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">RUN_DIR</span><span class="op">=</span>/zhaodongyu/outputs/train/cosmos3_action_astribot/action_sft/action_policy_astribot_repro</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">CHECKPOINT</span><span class="op">=</span><span class="st">"</span><span class="va">$RUN_DIR</span><span class="st">/checkpoints/iter_000006000"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EXPORT_DIR</span><span class="op">=</span><span class="st">"</span><span class="va">$RUN_DIR</span><span class="st">/model_hf_iter_000006000"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONPATH</span><span class="op">=</span>. <span class="ex">python</span> <span class="at">-m</span> cosmos_framework.scripts.export_model <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint-path</span> <span class="st">"</span><span class="va">$CHECKPOINT</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config-file</span> <span class="st">"</span><span class="va">$RUN_DIR</span><span class="st">/config.yaml"</span> <span class="dt">\</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> <span class="st">"</span><span class="va">$EXPORT_DIR</span><span class="st">"</span></span></code></pre></div></div>
+<p>Model weights, training configuration, action definitions and normalizer should be saved together. Add step to the directory name, and the subsequent model switching and comparison results will be much clearer.</p>
+<h3 id="start-the-service-and-connect-to-the-robot">4.5 Start the service and connect to the robot</h3>
+<div class="sourceCode" id="cb6"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MASTER_ADDR</span><span class="op">=</span>127.0.0.1</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MASTER_PORT</span><span class="op">=</span>29517</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WORLD_SIZE</span><span class="op">=</span>1</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">RANK</span><span class="op">=</span>0</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">LOCAL_RANK</span><span class="op">=</span>0</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONPATH</span><span class="op">=</span>. <span class="ex">python</span> <span class="at">-m</span> cosmos_framework.scripts.action_policy_server_robolab <span class="dt">\</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint-path</span> <span class="st">"</span><span class="va">$EXPORT_DIR</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--domain-name</span> astribot <span class="dt">\</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--action-dim</span> 25 <span class="dt">\</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--action-chunk-size</span> 32 <span class="dt">\</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">--conditioning-fps</span> 15 <span class="dt">\</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--num-steps</span> 4 <span class="dt">\</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">--resolution</span> 480 <span class="dt">\</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">--port</span> 8000</span></code></pre></div></div>
+<p>There are service records using joint position, quantile normalization, 4-step UniPC, guidance 3 and shift 5. The client sends three camera images, 25D status and instructions, and the service returns <code>[32,25]</code> action.</p>
+<p>Check the <code>/healthz</code> before accessing it, then use the saved observations to complete an inference and check the action magnitude, gripper direction and joint limits. Historical services have experienced automatic rollback after failure to read the transform configuration. Therefore, after successful startup, you still need to confirm that the actual transform used is consistent with training.</p>
+<p><a id="performance"></a></p>
+<h2 id="deployment-performance-and-real-time-performance">5. Deployment performance and real-time performance</h2>
+<h3 id="edge-actual-measurement-on-rtx-5090">5.1 Edge actual measurement on RTX 5090</h3>
+<p>Taking the task of picking up blocks as an example, the client-side deployment of Cosmos3-Edge presents a very direct trade-off between speed and smoothness:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table style="width:100%;">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr>
+<th>Number of noise reduction sampling steps</th>
+<th style="text-align: right;">Single inference time</th>
+<th>Action performance</th>
+<th>Applicable directions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 steps</td>
+<td style="text-align: right;">About <strong>680 ms</strong></td>
+<td>Fast response, but the action is a bit jittery</td>
+<td>Optimization starting point for low-latency closed loop</td>
+</tr>
+<tr>
+<td>50 steps</td>
+<td style="text-align: right;">About <strong>7.5 s</strong></td>
+<td>The action is much smoother</td>
+<td>Smoothness reference, segmented execution that allows waiting</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="/images/131/07_edge_5090_sampling.png" alt="Cosmos3-Edge sampling steps and inference latency on RTX 5090" loading="lazy" decoding="async"> From 4 steps to 50 steps, the reasoning time increases to about <strong>11 times</strong>. More steps improved the smoothness of the movements in this test, but the overall benefit needs to be judged in conjunction with grab and task scores. The benchmark score table does not record the number of sampling steps, so a score of 8.7 is not attributed to a certain configuration.</p>
+<h3 id="how-to-choose-between-deployments">5.2 How to choose between deployments</h3>
+<p><strong>First find the minimum number of sampling steps that meets the smoothness requirements between 4-50 steps. </strong> In the next round, the checkpoint, instructions and initial placement can be fixed, and steps 8, 12, 16, and 20 are tested in sequence, and the task score, motion jitter, overall completion time, and reasoning p50/p95 are recorded at the same time. These intermediate gears have not been measured, and the optimal value cannot be directly determined based on the time consumption at both ends.</p>
+<p>If we continue with 32 actions and a 15 Hz execution frequency, one action block covers approximately <strong>2.13 seconds</strong>. 4-step inference accounts for about 32% of this budget and has the opportunity to overlap with execution; 50-step inference takes about 3.5 times the budget, and continuous control will obviously wait. If only the action prefix is ​​executed each time, the budget will be even shorter. For example, executing 8 steps only takes about 0.53 seconds, and even 680 ms may not keep up. Actual deployment needs to be recalculated based on controller frequency.</p>
+<p>In addition to selecting the number of steps, you can try action block connection, overlapping segment fusion, moderate interpolation or joint speed/acceleration constraints one by one to observe whether the jitter comes from within a single block or the interface between two blocks. Smoothing increases lag, and jaw opening and closing should be handled separately. Asynchronous reasoning can hide some waiting, but it cannot continuously compensate for the problem that the action output speed is lower than the consumption speed.</p>
+<p>The current service adjusts the number of steps through <code>--num-steps</code>; <code>decode_video=False</code> only skips video decoding and still retains the visual calculation in joint denoising.</p>
+<h3 id="early-deployment-records-of-5.3-nanoa100">Early deployment records of 5.3 Nano/A100</h3>
+<p>The total time taken for a Nano request is <strong>4532.6 ms</strong>, of which model inference <strong>2960.6 ms</strong>, preprocessing <strong>52.4 ms</strong>, post-processing <strong>0.1 ms</strong>, and about <strong>1.52 seconds</strong> have not been covered by sub-timing.</p>
+<figure>
+<img src="/images/131/04_local_latency.png" alt="Nano A100 inference time and action time budget" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Nano A100 inference time and action time budget</figcaption>
+</figure>
+<p>This record is retained for review of early service bottlenecks. It’s a different model and running configuration than the later Edge/5090, and the gap can’t be entirely attributed to the graphics card. Current deployment decisions should prioritize Edge’s end-to-end latency, motion stability, and task score.</p>
+<h3 id="hardware-computing-power-and-bandwidth-reference">5.4 Hardware computing power and bandwidth reference</h3>
+<p>The following table summarizes the existing hardware parameters to facilitate comparison of the computing capabilities and bandwidth of each platform.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Indicators</th>
+<th style="text-align: right;">A100</th>
+<th style="text-align: right;">RTX 5090</th>
+<th style="text-align: right;">H20</th>
+<th style="text-align: right;">Thor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP16</td>
+<td style="text-align: right;">312 TFLOPS</td>
+<td style="text-align: right;">209.5 TFLOPS</td>
+<td style="text-align: right;">148 TFLOPS</td>
+<td style="text-align: right;">About 258 TFLOPS</td>
+</tr>
+<tr>
+<td>FP8 / INT8</td>
+<td style="text-align: right;">624 TOPS</td>
+<td style="text-align: right;">419 TFLOPS</td>
+<td style="text-align: right;">296 TFLOPS</td>
+<td style="text-align: right;">517 TFLOPS</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td style="text-align: right;">2039 GB/s</td>
+<td style="text-align: right;">1792 GB/s</td>
+<td style="text-align: right;">4000 GB/s</td>
+<td style="text-align: right;">273 GB/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Actual deployment also depends on a combination of usage accuracy, sparse computing settings, video memory capacity, and end-to-end time consumption. For the task of picking up blocks, the final choice of configuration is based on action quality and completion efficiency.</p>
+<p><a id="results"></a></p>
+<h2 id="real-machine-test-and-model-comparison-of-picking-up-cubes">6. Real machine test and model comparison of picking up cubes</h2>
+<p>The test uses <strong>2 red and 2 blue</strong> four blocks. The goal is to put the blue block into the right disk and the red block into the left disk. There are 20 initial arrangements in total. The scoring instructions are 2.5 points for completing a piece correctly, out of 10 points; overtime will be scored as completed. Benchmark block picking result records include the following 6 sets of configurations. The mean is recalculated from the 20 scores of each group, and the full score ratio is calculated based on the number of times the score is 10 points.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Training record</th>
+<th>Accuracy</th>
+<th style="text-align: right;">Average score / 10</th>
+<th style="text-align: right;">Number of perfect scores</th>
+<th style="text-align: right;">Full score ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pi0</td>
+<td>50k step, 29 epoch</td>
+<td>FP32</td>
+<td style="text-align: right;">6.600</td>
+<td style="text-align: right;">7 / 20</td>
+<td style="text-align: right;">35%</td>
+</tr>
+<tr>
+<td>pi0</td>
+<td>100k step</td>
+<td>FP32</td>
+<td style="text-align: right;">5.700</td>
+<td style="text-align: right;">6 / 20</td>
+<td style="text-align: right;">30%</td>
+</tr>
+<tr>
+<td>pi0</td>
+<td>100k step</td>
+<td>BF16</td>
+<td style="text-align: right;">5.325</td>
+<td style="text-align: right;">7 / 20</td>
+<td style="text-align: right;">35%</td>
+</tr>
+<tr>
+<td><strong>Cosmos3-Edge</strong></td>
+<td><strong>20k step</strong></td>
+<td>Unspecified</td>
+<td style="text-align: right;"><strong>8.725</strong></td>
+<td style="text-align: right;"><strong>13 / 20</strong></td>
+<td style="text-align: right;"><strong>65%</strong></td>
+</tr>
+<tr>
+<td>fastwam</td>
+<td>30 epoch</td>
+<td>unspecified</td>
+<td style="text-align: right;">4.375</td>
+<td style="text-align: right;">4 / 20</td>
+<td style="text-align: right;">20%</td>
+</tr>
+</tbody>
+</table></div>
+<p>In this batch of tests, Cosmos3-Edge has the highest average score and perfect score ratio, with the average score being about 2.1 points higher than pi0 50k / FP32. The 100k configuration of pi0 does not exceed its 50k configuration, indicating that longer training may not correspond to better real-machine performance; this does not directly determine the optimal number of stopping steps for Cosmos3. Each group has different training steps, accuracy, and deployment configurations. The comparison results reflect the performance in this test.</p>
+<figure>
+<img src="/images/131/10_task01_all_models_scores.png" alt="Per-trial scores for six model configurations on the block-picking task" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Per-trial scores for six model configurations on the block-picking task</figcaption>
+</figure>
+<p><em>Each row corresponds to the same group of 001-020 placement numbers. The original table contains non-2.5 scale values ​​such as 1.5, 3, 4, 6.5, etc. The original scores are used here. The complete data can be found in <a href="/images/131/task01_all_models_scores.csv">All Models Scored CSV</a>. </em></p>
+<p>The low scores of Cosmos3-Edge are concentrated in a few places. 007, 016, and 020 are 6.5, 5, and 3 points respectively, which are worth reviewing first. Its 13 perfect scores correspond to <strong>65% perfect score ratio</strong>; the average score of 8.725 / 10 should not be directly converted into a mission success rate.</p>
+<p>These 20 live videos are all 1280×720, 15 FPS, with a total duration of about 35 minutes and 55 seconds. Next, we will first show a real-machine video of the full-score test (trial 001), and then give an overview of the frames of all the videos.</p>
+<video controls="" preload="metadata" width="100%" style="max-width: 960px;">
+<source src="/images/131/cosmos3_edge_20k_001.mp4" type="video/mp4">
+</video>
+<p><em>Cosmos3-Edge 20k, block picking trial 001 (out of 10/10), about 62 seconds. </em></p>
+<p>The following overview covers the first 10 videos, taking frames according to the progress of 2%, 25%, 50%, 75%, and 98%, and only showing the camera footage.</p>
+<figure>
+<img src="/images/131/video_contact_1.jpg" alt="Edge 20k real-robot recordings 001-005" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Edge 20k real-robot recordings 001-005</figcaption>
+</figure>
+<figure>
+<img src="/images/131/video_contact_2.jpg" alt="Edge 20k real-robot recordings 006-010" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Edge 20k real-robot recordings 006-010</figcaption>
+</figure>
+<p>You can see the process of grabbing and dividing the disks in the screen, and there are also phenomena such as mixed playback and not all returning to the correct position. Subsequently, low-scoring tests should be reviewed in conjunction with the scores to distinguish color corresponding errors, failed grabs, repeated attempts, and waiting times. The recording length includes startup or reset and cannot be directly regarded as the success time.</p>
+<p>See overview 011-020 below for complete content.</p>
+<figure>
+<img src="/images/131/video_contact_3.jpg" alt="Edge 20k real-robot recordings 011-015" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Edge 20k real-robot recordings 011-015</figcaption>
+</figure>
+<figure>
+<img src="/images/131/video_contact_4.jpg" alt="Edge 20k real-robot recordings 016-020" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Edge 20k real-robot recordings 016-020</figcaption>
+</figure>
+<p><a id="reflection"></a></p>
+<h2 id="reflection-and-next-steps">7. Reflection and next steps</h2>
+<p><strong>First of all, data adaptation affects the results more than imagined. </strong> Three-camera layout, status and action timing, 25-dimensional channel definition, normalization, any deviation in any link will be transmitted to the final control. When subsequently changing data or tasks, you should first check the input, label, model output, and denormalization results along a single episode before investing in long-term training. <strong>Secondly, evaluation should start earlier instead of training to 20k by default. </strong> Edge’s action loss decreases fastest in the first few thousand steps, and still improves in the later stages; the training curve cannot directly give the optimal stopping point. Subsequently, the sub-item loss should be compared with the actual performance of the fixed scene to determine whether it is worthwhile to continue training.</p>
+<p><strong>Finally, deployment needs to consider both response speed and action quality. </strong> The 4-step configuration of Edge/5090 is already faster, but jitter will affect the grab; the 50-step configuration is smoother, but makes waiting and observation obsolescence a new problem. The appropriate configuration should be a trade-off between task score, overall time consumption and action stability, rather than pursuing the fastest or smoothest alone.</p>
+<p>Next, do three things first:</p>
+<ol type="1">
+<li><strong>Analyze low-scoring tests. </strong> Combined with the average score of 8.7 points, review 007, 016, and 020 first, and unify the scoring instructions for non-2.5 points to summarize the main reasons for failure.</li>
+<li><strong>Determine the appropriate training duration. </strong> Compare Edge’s 5k, 10k, 15k, and 20k checkpoints. When the task performance is equivalent, the version with lower training cost will be given priority.</li>
+<li><strong>Determine the end-side sampling configuration. </strong> Supplementary test steps 8, 12, 16, and 20 on 5090, fix the execution strategy, compare jitter, task score and completion time, and then adjust the connection of action blocks.</li>
+</ol>
+<p>Each run only needs to associate the model step, data version, normalizer, main configuration and corresponding video. In this way, the next time you review, you can directly answer “Which change improved what?” and reduce the time of searching for commands and files again.</p>
+<p><a id="references"></a></p>
+<h2 id="related-information">8. Related information</h2>
+<ul>
+<li><strong>Principle and official implementation</strong>: <a href="https://github.com/NVIDIA/cosmos">NVIDIA Cosmos main entrance</a>, <a href="https://research.nvidia.com/labs/cosmos-lab/cosmos3/">Cosmos3 project page</a>, <a href="https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf">Technical report</a>, <a href="https://github.com/NVIDIA/cosmos-framework">Cosmos Framework</a>, <a href="https://nvidia.github.io/cosmos-framework/">Official document</a>.</li>
+<li><strong>Official Model</strong>: <a href="https://huggingface.co/nvidia/Cosmos3-Edge">Cosmos3-Edge</a>.</li>
+<li><strong>Training Record</strong>: <a href="https://wandb.ai/zhaodongyu1024-peking-university/cosmos3-edge/runs/task01_sort_the_blocks_state_cmd">W&amp;B run</a>.</li>
+<li>The original pictures of the technical report are taken from Figures 3, 4, 5, and 8; the training loss uses this W&amp;B screenshot.</li>
+</ul>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a><a href="/en/tags/Robot/">#Robot</a><a href="/en/tags/Cosmos3/">#Cosmos3</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=embodied" class="toc-topic">Embodied intelligence</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#directory" data-toc-link="directory">Directory</a></li><li><a href="#core-principles-of-cosmos3" data-toc-link="core-principles-of-cosmos3">1. Core principles of Cosmos3</a><ol><li><a href="#model-positioning-and-scale" data-toc-link="model-positioning-and-scale">1.1 Model positioning and scale</a></li><li><a href="#mot-how-understanding-and-generation-work-together" data-toc-link="mot-how-understanding-and-generation-work-together">1.2 MoT: How understanding and generation work together</a></li><li><a href="#world-prediction-and-action-generation" data-toc-link="world-prediction-and-action-generation">1.3 World prediction and action generation</a></li><li><a href="#from-general-model-to-robot-strategy" data-toc-link="from-general-model-to-robot-strategy">1.4 From general model to robot strategy</a></li></ol></li><li><a href="#astribot-data-and-model-adaptation" data-toc-link="astribot-data-and-model-adaptation">2. Astribot data and model adaptation</a><ol><li><a href="#three-cameras-and-timing-organization" data-toc-link="three-cameras-and-timing-organization">2.1 Three cameras and timing organization</a></li><li><a href="#normalization-and-action-definition" data-toc-link="normalization-and-action-definition">2.2 Normalization and action definition</a></li><li><a href="#which-weights-to-train-specifically" data-toc-link="which-weights-to-train-specifically">2.3 Which weights to train specifically?</a></li><li><a href="#how-to-learn-actions-and-future-videos-together" data-toc-link="how-to-learn-actions-and-future-videos-together">2.4 How to learn actions and future videos together</a></li></ol></li><li><a href="#my-training-records" data-toc-link="my-training-records">3. My training records</a><ol><li><a href="#experimental-process" data-toc-link="experimental-process">3.1 Experimental process</a></li><li><a href="#data-scale" data-toc-link="data-scale">3.2 Data scale</a></li><li><a href="#edge-20k-training-cost" data-toc-link="edge-20k-training-cost">3.3 Edge 20k training cost</a></li><li><a href="#loss-curve-and-training-duration" data-toc-link="loss-curve-and-training-duration">3.4 Loss curve and training duration</a></li></ol></li><li><a href="#training-and-deployment-operation-process" data-toc-link="training-and-deployment-operation-process">4. Training and deployment operation process</a><ol><li><a href="#prepare-environment-and-resources" data-toc-link="prepare-environment-and-resources">4.1 Prepare environment and resources</a></li><li><a href="#check-data-and-training-samples" data-toc-link="check-data-and-training-samples">4.2 Check data and training samples</a></li><li><a href="#convert-weights-and-start-training" data-toc-link="convert-weights-and-start-training">4.3 Convert weights and start training</a></li><li><a href="#export-deployment-weight" data-toc-link="export-deployment-weight">4.4 Export deployment weight</a></li><li><a href="#start-the-service-and-connect-to-the-robot" data-toc-link="start-the-service-and-connect-to-the-robot">4.5 Start the service and connect to the robot</a></li></ol></li><li><a href="#deployment-performance-and-real-time-performance" data-toc-link="deployment-performance-and-real-time-performance">5. Deployment performance and real-time performance</a><ol><li><a href="#edge-actual-measurement-on-rtx-5090" data-toc-link="edge-actual-measurement-on-rtx-5090">5.1 Edge actual measurement on RTX 5090</a></li><li><a href="#how-to-choose-between-deployments" data-toc-link="how-to-choose-between-deployments">5.2 How to choose between deployments</a></li><li><a href="#early-deployment-records-of-5.3-nanoa100" data-toc-link="early-deployment-records-of-5.3-nanoa100">Early deployment records of 5.3 Nano/A100</a></li><li><a href="#hardware-computing-power-and-bandwidth-reference" data-toc-link="hardware-computing-power-and-bandwidth-reference">5.4 Hardware computing power and bandwidth reference</a></li></ol></li><li><a href="#real-machine-test-and-model-comparison-of-picking-up-cubes" data-toc-link="real-machine-test-and-model-comparison-of-picking-up-cubes">6. Real machine test and model comparison of picking up cubes</a></li><li><a href="#reflection-and-next-steps" data-toc-link="reflection-and-next-steps">7. Reflection and next steps</a></li><li><a href="#related-information" data-toc-link="related-information">8. Related information</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2026-04-21">2026.04.21</time><div class="row-main"><div class="row-meta"><span>Embodied intelligence</span></div><h3><a href="/en/2026/04/21/129_RLToken/">RLToken practice</a></h3><p>The core idea of RL Token, Action Chunk RL, and data preparation, exploring how VLA models combine with reinforcement learning.</p></div><span class="row-reading">About 6 min</span></article><article class="post-row compact"><time class="row-date" datetime="2026-01-28">2026.01.28</time><div class="row-main"><div class="row-meta"><span>Embodied intelligence</span></div><h3><a href="/en/2026/01/28/128_Pi_model/">π model practice and structural analysis</a></h3><p>From model structure and vision-language modules to action generation, covering π simulation, real-robot deployment, and acceleration.</p></div><span class="row-reading">About 27 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

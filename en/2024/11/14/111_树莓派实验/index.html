@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Raspberry Pi Zero Experiment · Zhao Dongyu</title><meta name="description" content="Do some experiments on Raspberry Pi zero w, and record the overall process here."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Raspberry Pi Zero Experiment · Zhao Dongyu"><meta property="og:description" content="Do some experiments on Raspberry Pi zero w, and record the overall process here."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-11-14T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Raspberry Pi Zero Experiment","description":"Do some experiments on Raspberry Pi zero w, and record the overall process here.","datePublished":"2024-11-14T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=hardware">Hardware and edge computing</a></div><h1 data-pagefind-meta="title">Raspberry Pi Zero Experiment</h1><p class="article-deck">Do some experiments on Raspberry Pi zero w, and record the overall process here.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-11-14T00:00:00+08:00">2024.11.14</time><span class="byline-divider">/</span><span>About 12 min</span><a class="translation-link" href="/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>8 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#preparation" data-toc-link="preparation">Preparation</a></li><li><a href="#raspberry-pi-zero-w" data-toc-link="raspberry-pi-zero-w">Raspberry Pi zero w</a><ol><li><a href="#architecture-information" data-toc-link="architecture-information">Architecture information</a></li><li><a href="#cpu-information" data-toc-link="cpu-information">CPU information</a></li><li><a href="#main-frequency" data-toc-link="main-frequency">Main frequency</a></li><li><a href="#temperature" data-toc-link="temperature">Temperature</a></li></ol></li><li><a href="#cross-compile" data-toc-link="cross-compile">Cross compile</a></li><li><a href="#software-information" data-toc-link="software-information">Software information</a></li><li><a href="#speed-up" data-toc-link="speed-up">Speed up?</a></li><li><a href="#section" data-toc-link="section">2024-11-17</a></li><li><a href="#build-tflm" data-toc-link="build-tflm">Build TFLM</a></li><li><a href="#data-analysis" data-toc-link="data-analysis">Data analysis</a><ol><li><a href="#lenet-5-model" data-toc-link="lenet-5-model">lenet-5 model</a></li></ol></li></ol></nav></details><div class="prose" lang="en"><p>Do some experiments on Raspberry Pi <code>zero w</code>, and record the overall process here.</p>
+<span id="more" class="anchor-target"></span>
+<h2 id="preparation">Preparation</h2>
+<p>Download <code>Raspberry Pi Imager</code> and install <code>Raspberry Pi OS</code> at <a href="https://www.raspberrypi.com/software/">official website</a>.</p>
+<p>Download <code>operating system image</code>, considering its lower hardware configuration (1GHz single-core processor and 512MB memory), choose to use <strong>Raspberry Pi OS (Legacy)</strong>, which is A stable legacy version of Raspberry Pi OS Bullseye, the specific information is:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>  Raspberry Pi OS (Legacy) Lite
+  Release date: October 22nd 2024
+  System: 32-bit
+  Kernel version: 6.1
+  Debian version: 11 (bullseye)
+  Size: 366MB
+  Show SHA256 file integrity hash:
+  45dd65d579ec2b106a1e3181032144406eab61df892fcd2da8d83382fa4f7e51</code></pre></div>
+<p>For the burning process, just follow the <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html">Official Tutorial</a> step by step.</p>
+<p>However, I could not connect to the Internet (guessing that the wifi password set in the burning tool was garbled), I created a file named <code>wpa_supplicant.conf</code> in the Boot directory.</p>
+<p>Paste the following content directly into</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>country=CN
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+update_config=1
+
+network={
+   ssid="power_cube"
+   psk="22222222"
+}</code></pre></div>
+<p>Use <code>Angry IP Scanner</code> software to scan and determine the IP of the Raspberry Pi after connecting to wifi, and start the ssh connection development journey smoothly.</p>
+<h2 id="raspberry-pi-zero-w">Raspberry Pi zero w</h2>
+<p>https://www.raspberrypi.com/products/raspberry-pi-zero-w/</p>
+<p>Raspberry Pi Zero is a small-sized and cost-effective card-based development motherboard in the Raspberry Pi series. Raspberry Pi Zero uses the BCM2835 processor with ARM11 core, which is economical and applicable. The Raspberry Pi Zero W has an onboard wireless network card based on the original Zero, supporting Bluetooth and WiFi functions. The Zero WH is based on the Zero W and has a 40PIN pin header soldered to facilitate user debugging and use.</p>
+<p>The main features are:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>  802.11 b/g/n wireless LAN
+  Bluetooth 4.1
+  Bluetooth Low Energy (BLE)
+  1GHz, single-core CPU
+  512MB RAM
+  Mini HDMI® port and micro USB On-The-Go (OTG) port
+  Micro USB power
+  HAT-compatible 40-pin header
+  Composite video and reset headers
+  CSI camera connector</code></pre></div>
+<h3 id="architecture-information">Architecture information</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>pi@raspberrypi:~ $ uname -m
+armv6l</code></pre></div>
+<ul>
+<li>armv6l: indicates ARMv6 architecture (usually Raspberry Pi Zero, Zero W).</li>
+<li>armv7l: Represents ARMv7 architecture (Raspberry Pi 2).</li>
+<li>aarch64 or armv8: Indicates the 64-bit ARMv8 architecture (Raspberry Pi 3, Raspberry Pi 4, if running a 64-bit operating system).</li>
+</ul>
+<h3 id="cpu-information">CPU information</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>pi@raspberrypi:~ $ cat /proc/cpuinfo
+processor   : 0
+model name  : ARMv6-compatible processor rev 7 (v6l)
+BogoMIPS    : 697.95
+Features    : half thumb fastmult vfp edsp java tls 
+CPU implementer : 0x41
+CPU architecture: 7
+CPU variant : 0x0
+CPU part    : 0xb76
+CPU revision    : 7
+
+Hardware    : BCM2835
+Revision    : 9000c1
+Serial      : 000000008caea6be
+Model       : Raspberry Pi Zero W Rev 1.1</code></pre></div>
+<ul>
+<li>half: Half-precision floating point arithmetic support (16-bit floating point numbers).</li>
+<li>thumb: Supports Thumb 16-bit compressed instruction set to save code space.</li>
+<li>fastmult: supports fast integer multiplication operations to improve performance.</li>
+<li>vfp: supports vector floating point arithmetic hardware to accelerate floating point calculations.</li>
+<li>edsp: Enhanced DSP instruction set for accelerated digital signal processing.</li>
+<li>java: Supports Jazelle instruction set extension for accelerating Java bytecode execution.</li>
+<li>tls: supports thread local storage for multi-threaded programming.</li>
+</ul>
+<p>These features enable the ARMv6 processor on the Raspberry Pi Zero W to combine floating-point calculations, digital signal processing and memory space saving capabilities, making it suitable for embedded and lightweight multi-tasking applications.</p>
+<h3 id="main-frequency">Main frequency</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>pi@raspberrypi:~ $ vcgencmd measure_clock arm
+frequency(48)=700000000</code></pre></div>
+<p>Currently it is 700MHz. After some experiments, when the CPU infers the model, it will become <code>1 GHz</code>, as <a href="https://forums.raspberrypi.com/viewtopic.php?t=127934">document</a> said: &gt; It runs at 700MHz when idle and 1000MHz when busy (the core is above 50% utilized).</p>
+<h3 id="temperature">Temperature</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>vcgencmd measure_temp</code></pre></div>
+<p>If the temperature approaches or exceeds 80°C, better cooling is needed.</p>
+<h2 id="cross-compile">Cross compile</h2>
+<p>Raspberry Pi Zero W uses the BCM2835 chip and the architecture is ARMv6, so it requires an ARMv6-compatible cross-compilation tool chain.</p>
+<p>I tried the <a href="https://github.com/raspberrypi/tools">cross-compilation link</a> on the official website</p>
+<ul>
+<li><p><strong>Path</strong>: <code>tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/</code></p></li>
+<li><p><code>arm-linux-gnueabihf-gcc</code> (ARMv6 compatible GCC compiler)</p></li>
+<li><p><code>arm-linux-gnueabihf-g++</code> (ARMv6 compatible G++ compiler)</p></li>
+</ul>
+<p>The cross-compilation chain of Raspberry Pi is configured, and the compilation error is reported:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="text"><code>.../gcc-linaro-arm-linux-gnueabihf-raspbian-x64/bin/arm-linux-gnueabihf-gcc: cannot execute binary file</code></pre></div>
+<p>This is because arm-linux-gnueabihf-gcc is a binary file for Linux systems, and the macOS architecture does not support running this tool chain directly.</p>
+<p>So install a docker on mac</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>  docker version
+  Client:
+  Version: 27.3.1
+  API version: 1.47
+  Go version: go1.22.7
+  Git commit: ce12230
+  Built: Fri Sep 20 11:38:18 2024
+  OS/Arch: darwin/arm64
+  Context:default</code></pre></div>
+<p>Start a Linux container and mount the project directory:</p>
+<div class="sourceCode" id="cb10"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--platform</span> linux/amd64 <span class="at">-it</span> <span class="at">-v</span> /Users/zhaodongyu/Projects:/Projects <span class="at">--name</span> aidget ubuntu:20.04 /bin/bash</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> start aidget</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec <span class="at">-it</span> aidget /bin/bash</span></code></pre></div></div>
+<p>This will mount your project directory to /Projects in the Docker container.</p>
+<p>Note, be sure to add <code>--platform linux/amd64</code>! I am a MAC M1 computer. This option can force Docker to use the x86-64 simulation environment. Otherwise, an error <code>rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2</code> will be reported. (I’ve been disgusted by this question for a long time)</p>
+<p>After experiments, it was found that there is a problem when the executable program compiled by the official cross-compilation chain runs on the Raspberry Pi <code>zero w</code>.</p>
+<p>Refer to <a href="https://forums.raspberrypi.com/viewtopic.php?t=336678">official communication document</a> and download <a href="https://github.com/tttapa/docker-arm-cross-toolchain/releases/latest/download/x-tools-armv6-rpi-linux-gnueabihf-gcc12.tar.xz">1.0.0 cross-compilation chain</a> <a href="https://github.com/tttapa/docker-arm-cross-toolchain?tab=readme-ov-file">here</a>.</p>
+<ul>
+<li>Target triplet:armv6-rpi-linux-gnueabihf</li>
+<li>GCC 12.4 &gt; ABI BREAK: the armv6-rpi-linux-gnueabihf toolchain is now built using -march=armv6 instead of -march=armv6kz to provide compatibility with the ARMv6 version of Raspberry Pi OS. This may affect the ABI, so you are advised to recompile all code and dependencies after upgrading. (See tttapa/RPi-Cross-Cpp-Development#4 (comment) for more information.)</li>
+</ul>
+<p>After downloading, unzip:</p>
+<p><code>tar -xf x-tools-aarch64-rpi3-linux-gnu-armv6-rpi-linux-gnueabihf-gcc12.tar.xz</code></p>
+<p>Install related tools in the container:</p>
+<div class="sourceCode" id="cb11"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> update</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> install make</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> install <span class="at">-y</span> binutils</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># apt install -y gcc-arm-linux-gnueabihf</span></span></code></pre></div></div>
+<p>The meanings of these flags are as follows:</p>
+<ul>
+<li>-march=armv6: Specify ARMv6 architecture, applicable to Raspberry Pi Zero and Pi 1.</li>
+<li>-mfloat-abi=hard: Use hardware floating point ABI.</li>
+<li>-mfpu=vfp: Specifies to use VFP (Vector Floating Point) floating point unit.</li>
+<li>-marm: Force the use of the ARM instruction set instead of the Thumb instruction set.</li>
+</ul>
+<h2 id="software-information">Software information</h2>
+<p>Gcc version of Raspberry Pi (bullseye):</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>pi@raspberrypi:~ $ gcc --version
+gcc (Raspbian 10.2.1-6+rpi1) 10.2.1 20210110
+Copyright (C) 2020 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</code></pre></div>
+<h2 id="speed-up">Speed up?</h2>
+<p>Processor performance: BCM2835 uses a 1GHz single-core ARM11 processor with an ARMv6 architecture, which lags behind modern ARM processors (ARMv7, ARMv8, etc.) and lacks many optimized instruction sets (such as NEON SIMD instructions) in modern processors.</p>
+<p>Since CMSIS-NN mainly optimizes the ARM Cortex-M series processors, it does not have special acceleration support for ARMv6. However, CMSIS-NN’s optimization strategies such as quantization, convolution optimization, loop unrolling, and instruction scheduling can provide inspiration for neural network inference on ARMv6.</p>
+<h2 id="section">2024-11-17</h2>
+<p><a href="https://github.com/mit-han-lab/tinyengine">tinyengine</a> is a good inference framework. I want to PK inference data with it. After some transplantation, I encountered various problems, including but not limited to <a href="https://github.com/mit-han-lab/tinyengine/issues/43">get_kernel_buffer undefined</a>, arm cortex-M7/M4 cores. I made some targeted acceleration operators. It does take some effort to transplant them. If the operator performance is poor, it will be ineffective, so I gave up. If it can PK, this must be a powerful opponent!</p>
+<p>I found that using tf_convertor.parseOperatorInfo() to parse the model is much simpler than using flatbuffer to parse it. I also need to optimize my conversion script.</p>
+<p>tf_convertor.parseOperatorInfo() is a Python API provided by TensorFlow, which simplifies the operation and analysis of the TFLite model and provides advanced encapsulation to facilitate direct reading of operator information in the TFLite model.</p>
+<p>Directly parse FlatBuffer. The file format of the TFLite model is a FlatBuffer binary file. Direct parsing can obtain all model information, including parts not supported by the TensorFlow tool chain.</p>
+<p>Comparison summary</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Features</th>
+<th>tf_convertor.parseOperatorInfo()</th>
+<th>Parse FlatBuffer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development difficulty</td>
+<td>Simple, highly encapsulated</td>
+<td>High, need to parse FlatBuffer structure</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Low, relies on functionality provided by TensorFlow</td>
+<td>High, has access to low-level and custom information</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Low, relies on TensorFlow tool chain to run</td>
+<td>High, operates binary data directly</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td>TensorFlow toolchain</td>
+<td>FlatBuffer library, no TensorFlow required</td>
+</tr>
+<tr>
+<td>Applicable scenarios</td>
+<td>Rapid development, standard model analysis</td>
+<td>Require in-depth analysis or lightweight projects</td>
+</tr>
+</tbody>
+</table></div>
+<p>Since the project is intended for everyone to use, it is indeed a better choice to use tf_convertor.parseOperatorInfo() to quickly obtain basic information. We decided to change it to this method. If this method fails, we will switch to parsing FlatBuffer.</p>
+<p>I originally wanted to use some tflite of tinyengine as experimental models. Since this framework cannot be used, I might as well use some public models of tflite instead. So the main target of PK was changed to tflite for micro (no challenge)</p>
+<h2 id="build-tflm">Build TFLM</h2>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>cd Projects/RaspberryPi/tflm
+git clone https://github.com/tensorflow/tflite-micro.git</code></pre></div>
+<blockquote>
+<p>commit b23864944c0bc6c2603408754fd2b9b3dbaa862d</p>
+</blockquote>
+<p>Create a new <code>rpi_zero_w_makefile.inc</code> in the <code>tflite-micro/tensorflow/lite/micro/tools/make/targets/</code> directory</p>
+<p>The content is:</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>TARGET_TOOLCHAIN_PREFIX := ~/x-tools/armv6-rpi-linux-gnueabihf/bin/armv6-rpi-linux-gnueabihf-
+
+CXXFLAGS += $(FLAGS_GCC)
+CCFLAGS += $(FLAGS_GCC)
+
+PLATFORM_FLAGS = \
+  -DTF_LITE_MCU_DEBUG_LOG \
+  -mfloat-abi=hard \
+  -mfpu=vfp \
+  -funsigned-char \
+  -mlittle-endian \
+  -Wno-type-limits \
+  -Wno-unused-private-field \
+  -fomit-frame-pointer \
+  -MD \
+  -march=armv6 \
+  -marm
+
+ifneq ($(PIC),)
+  PLATFORM_FLAGS += -fpic
+endif
+
+# Common + C/C++ flags
+CXXFLAGS += $(PLATFORM_FLAGS)
+CCFLAGS += $(PLATFORM_FLAGS)
+
+CC := $(TARGET_TOOLCHAIN_PREFIX)gcc
+CXX := $(TARGET_TOOLCHAIN_PREFIX)g++
+AR := $(TARGET_TOOLCHAIN_PREFIX)ar</code></pre></div>
+<p>Compile static library:</p>
+<p><code>make -f tensorflow/lite/micro/tools/make/Makefile TARGET=rpi_zero_w microlite</code></p>
+<p>Get the static library:</p>
+<p><code>x-tools/armv6-rpi-linux-gnueabihf/bin/armv6-rpi-linux-gnueabihf-ar: creating gen/rpi_zero_w_x86_64_default_gcc/lib/libtensorflow-microlite.a</code></p>
+<p>For the sake of fair competition, we compile the <code>BUILD_TYPE := release</code> version. There is no problem when compiling, but an error will be reported when running:</p>
+<blockquote>
+<p>undefined reference to `MicroPrintf(char const*, …)’</p>
+</blockquote>
+<p>Comment out the code about MicroPrintf in include/tensorflow/lite/micro/micro_mutable_op_resolver.h and it will compile.</p>
+<h2 id="data-analysis">Data analysis</h2>
+<h3 id="lenet-5-model">lenet-5 model</h3>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="text"><code>pi@raspberrypi:~/lenet5 $ size empty 
+   text    data     bss     dec     hex filename
+   2191     340       4    2535     9e7 empty
+pi@raspberrypi:~/lenet5 $ size tfml_default 
+   text    data     bss     dec     hex filename
+ 117353  252116      16  369485   5a34d tfml_default
+pi@raspberrypi:~/lenet5 $ size tfml_release 
+   text    data     bss     dec     hex filename
+  85925  252100      12  338037   52875 tfml_release
+</code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr>
+<th>filename</th>
+<th style="text-align: right;">text</th>
+<th style="text-align: right;">data</th>
+<th style="text-align: right;">bss</th>
+<th style="text-align: right;">dec</th>
+<th style="text-align: right;">invoke time</th>
+<th>heap(B)</th>
+<th>stack(B)</th>
+<th>Remarks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty</td>
+<td style="text-align: right;">2191</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2535</td>
+<td style="text-align: right;"></td>
+<td>27368</td>
+<td>2292</td>
+<td></td>
+</tr>
+<tr>
+<td>tfml_default</td>
+<td style="text-align: right;">117353</td>
+<td style="text-align: right;">252116</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">369485</td>
+<td style="text-align: right;"></td>
+<td>67880</td>
+<td>42464</td>
+<td></td>
+</tr>
+<tr>
+<td>tfml_release</td>
+<td style="text-align: right;">85925</td>
+<td style="text-align: right;">252100</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">338037</td>
+<td style="text-align: right;"></td>
+<td>67880</td>
+<td>42464</td>
+<td></td>
+</tr>
+<tr>
+<td>aidget</td>
+<td style="text-align: right;">x</td>
+<td style="text-align: right;">x</td>
+<td style="text-align: right;">x</td>
+<td style="text-align: right;">x</td>
+<td style="text-align: right;">x</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>tfml_default</td>
+<td style="text-align: right;">115162</td>
+<td style="text-align: right;">251776</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">18.37 ms</td>
+<td>40512</td>
+<td>40172</td>
+<td>-empty</td>
+</tr>
+<tr>
+<td>tfml_release</td>
+<td style="text-align: right;">83734</td>
+<td style="text-align: right;">251416</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">17.11 ms</td>
+<td>40512</td>
+<td>40172</td>
+<td>-empty</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>text</li>
+<li>Represents the size of the code segment (.text).
+<ul>
+<li>Contains the executable instructions of the program.</li>
+<li>When larger, the program contains more functionality or logic.</li>
+</ul></li>
+<li>data
+<ul>
+<li>Indicates the size of initialized global and static variables.</li>
+<li>Contains the initial value of the variable.</li>
+</ul></li>
+<li>bss
+<ul>
+<li>Represents the size of global and static variables that are uninitialized or initialized to zero by default.</li>
+<li>Only memory is allocated, no actual data is included.</li>
+</ul></li>
+<li>dec
+<ul>
+<li>Total size (text + data + bss) in bytes.</li>
+</ul></li>
+<li>hex
+<ul>
+<li>Hexadecimal representation of dec.</li>
+</ul></li>
+</ul>
+<h4 id="speed-test">Speed test</h4>
+<div class="sourceCode" id="cb16"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pi@raspberrypi:~/lenet5</span> $ ./tfml_release </span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Time</span> taken: 17.111680108 seconds</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">output</span> = 0.100160</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pi@raspberrypi:~/lenet5</span> $ ./tfml_default </span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Time</span> taken: 18.373274514 seconds</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">output</span> = 0.100160</span></code></pre></div></div>
+<h4 id="heap-test">heap test</h4>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_empty.out ./empty 
+
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_default.out ./tfml_default_1
+
+pi@raspberrypi:~/lenet5 $ valgrind --tool=massif --stacks=yes --massif-out-file=massif_output_tfml_release.out ./tfml_release_1
+
+
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_empty.out 
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_default.out 
+pi@raspberrypi:~/lenet5 $ ms_print massif_output_tfml_release.out 
+</code></pre></div>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Node CONV_2D (number 0) invoke time: 11.220000
+Node TANH (number 1) invoke time: 1.351000
+Node MUL (number 2) invoke time: 0.506000
+Node ADD (number 3) invoke time: 0.387000
+Node MAX_POOL_2D (number 4) invoke time: 0.294000
+Node CONV_2D (number 5) invoke time: 5.136000
+Node TANH (number 6) invoke time: 0.469000
+Node MUL (number 7) invoke time: 0.178000
+Node ADD (number 8) invoke time: 0.128000
+Node MAX_POOL_2D (number 9) invoke time: 0.100000
+Node RESHAPE (number 10) invoke time: 0.013000
+Node FULLY_CONNECTED (number 11) invoke time: 1.234000
+Node TANH (number 12) invoke time: 0.049000
+Node FULLY_CONNECTED (number 13) invoke time: 0.272000
+Node TANH (number 14) invoke time: 0.038000
+Node FULLY_CONNECTED (number 15) invoke time: 0.038000
+Node SOFTMAX (number 16) invoke time: 0.013000</code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>index</th>
+<th>operator</th>
+<th>tflm</th>
+<th>aidget</th>
+<th>aidget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>CONV_2D</td>
+<td>11.22</td>
+<td>14.502</td>
+<td>6.038</td>
+</tr>
+<tr>
+<td>1</td>
+<td>TANH</td>
+<td>1.351</td>
+<td>2.725</td>
+<td>0.334</td>
+</tr>
+<tr>
+<td>2</td>
+<td>MUL</td>
+<td>0.506</td>
+<td>0.269</td>
+<td>0.193</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ADD</td>
+<td>0.387</td>
+<td>2.725</td>
+<td>0.176</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MAX_POOL_2D</td>
+<td>0.294</td>
+<td>1.114</td>
+<td>0.496</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CONV_2D</td>
+<td>5.136</td>
+<td>11.357</td>
+<td>5.152</td>
+</tr>
+<tr>
+<td>6</td>
+<td>TANH</td>
+<td>0.469</td>
+<td>0.857</td>
+<td>0.119</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MUL</td>
+<td>0.178</td>
+<td>0.094</td>
+<td>0.066</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ADD</td>
+<td>0.128</td>
+<td>0.092</td>
+<td>0.059</td>
+</tr>
+<tr>
+<td>9</td>
+<td>MAX_POOL_2D</td>
+<td>0.100</td>
+<td>0.155</td>
+<td>0.161</td>
+</tr>
+<tr>
+<td>10</td>
+<td>RESHAPE</td>
+<td>0.013</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td>FULLY_CONNECTED</td>
+<td>1.234</td>
+<td>3.805</td>
+<td>1.163</td>
+</tr>
+<tr>
+<td>12</td>
+<td>TANH</td>
+<td>0.049</td>
+<td>0.075</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>13</td>
+<td>FULLY_CONNECTED</td>
+<td>0.272</td>
+<td>0.385</td>
+<td>0.251</td>
+</tr>
+<tr>
+<td>14</td>
+<td>TANH</td>
+<td>0.038</td>
+<td>0.059</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>15</td>
+<td>FULLY_CONNECTED</td>
+<td>0.038</td>
+<td>0.036</td>
+<td>0.027</td>
+</tr>
+<tr>
+<td>16</td>
+<td>SOFTMAX</td>
+<td>0.013</td>
+<td>0.010</td>
+<td>0.006</td>
+</tr>
+</tbody>
+</table></div>
+<p>https://github.com/tensorflow/models/blob/master/research/slim/nets/mobilenet_v1.md</p>
+<p>https://github.com/tensorflow/models/blob/master/research/slim/nets/mobilenet/README.md <a href="https://arxiv.org/abs/1704.04861">MobileNets</a> are small, low-latency, low-power models parameterized to meet the resource constraints of a variety of use cases. They can be built upon for classification, detection, embeddings and segmentation similar to how other popular large scale models, such as Inception, are used. MobileNets can be run efficiently on mobile devices with <a href="https://www.tensorflow.org/lite">TensorFlow Lite</a>.</p>
+<p><a href="https://arxiv.org/abs/1801.04381">MobileNetV2</a> and <a href="https://arxiv.org/abs/1905.02244">MobilenetV3</a> networks.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">Model</th>
+<th style="text-align: center;">Quantized</th>
+<th style="text-align: center;">Million MACs</th>
+<th style="text-align: center;">Million Parameters</th>
+<th style="text-align: center;">Top-1 Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><a href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224.tgz">float_v1_1.0_224</a></td>
+<td style="text-align: center;"><a href="http://download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224_quant.tgz">uint8</a></td>
+<td style="text-align: center;">569</td>
+<td style="text-align: center;">4.24</td>
+<td style="text-align: center;">70.9</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">float_v2_1.0_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v2/checkpoints/mobilenet_v2_1.0_224.tgz">uint8</a></td>
+<td style="text-align: center;">300</td>
+<td style="text-align: center;">3.47</td>
+<td style="text-align: center;">71.8</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_float.tgz">float_v3_large_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-large_224_1.0_uint8.tgz">uint8</a></td>
+<td style="text-align: center;">217</td>
+<td style="text-align: center;">5.4</td>
+<td style="text-align: center;">75.2</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_float.tgz">float_v3_small_224</a></td>
+<td style="text-align: center;"><a href="https://storage.googleapis.com/mobilenet_v3/checkpoints/v3-small_224_1.0_uint8.tgz">uint8</a></td>
+<td style="text-align: center;">66</td>
+<td style="text-align: center;">2.9</td>
+<td style="text-align: center;">67.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/examples/micro_speech/models/micro_speech_quantized.tflite</p>
+<p>lenet5</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Raspberry/">#Raspberry</a><a href="/en/tags/Tech/">#Tech</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=hardware" class="toc-topic">Hardware and edge computing</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#preparation" data-toc-link="preparation">Preparation</a></li><li><a href="#raspberry-pi-zero-w" data-toc-link="raspberry-pi-zero-w">Raspberry Pi zero w</a><ol><li><a href="#architecture-information" data-toc-link="architecture-information">Architecture information</a></li><li><a href="#cpu-information" data-toc-link="cpu-information">CPU information</a></li><li><a href="#main-frequency" data-toc-link="main-frequency">Main frequency</a></li><li><a href="#temperature" data-toc-link="temperature">Temperature</a></li></ol></li><li><a href="#cross-compile" data-toc-link="cross-compile">Cross compile</a></li><li><a href="#software-information" data-toc-link="software-information">Software information</a></li><li><a href="#speed-up" data-toc-link="speed-up">Speed up?</a></li><li><a href="#section" data-toc-link="section">2024-11-17</a></li><li><a href="#build-tflm" data-toc-link="build-tflm">Build TFLM</a></li><li><a href="#data-analysis" data-toc-link="data-analysis">Data analysis</a><ol><li><a href="#lenet-5-model" data-toc-link="lenet-5-model">lenet-5 model</a></li></ol></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2026-11-25">2026.11.25</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2026/11/25/132_DGX_Spark/">Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection</a></h3><p>DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance.</p></div><span class="row-reading">About 6 min</span></article><article class="post-row compact"><time class="row-date" datetime="2024-12-02">2024.12.02</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2024/12/02/114_tensorflow%E5%AE%9E%E7%8E%B0%E9%87%8F%E5%8C%96softmax%E7%AE%97%E5%AD%90/">113_tensorflow implements quantized softmax operator</a></h3><p>I studied the softmax operator that implements int8 quantization in tensorflow.</p></div><span class="row-reading">About 4 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

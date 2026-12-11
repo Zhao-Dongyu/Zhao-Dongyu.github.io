@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Accelerate on RTX4090 · Zhao Dongyu</title><meta name="description" content="Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2025/08/01/126_Acceleration_on_RTX4090/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/08/01/126_Acceleration_on_RTX4090/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Accelerate on RTX4090 · Zhao Dongyu"><meta property="og:description" content="Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2025/08/01/126_Acceleration_on_RTX4090/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2025-08-01T16:27:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Accelerate on RTX4090","description":"Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.","datePublished":"2025-08-01T16:27:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2025/08/01/126_Acceleration_on_RTX4090/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/08/01/126_Acceleration_on_RTX4090/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2025/08/01/126_Acceleration_on_RTX4090/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">Accelerate on RTX4090</h1><p class="article-deck">Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2025-08-01T16:27:00+08:00">2025.08.01</time><span class="byline-divider">/</span><span>About 17 min</span><a class="translation-link" href="/2025/08/01/126_Acceleration_on_RTX4090/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>6 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#origin" data-toc-link="origin">Origin</a></li><li><a href="#performance-verification-experiment" data-toc-link="performance-verification-experiment">1. Performance verification experiment</a><ol><li><a href="#fp16-tensor" data-toc-link="fp16-tensor">1.1 FP16 Tensor</a></li><li><a href="#fp8-tensor" data-toc-link="fp8-tensor">1.2 FP8 Tensor</a></li><li><a href="#conclusion" data-toc-link="conclusion">1.3 Conclusion</a></li></ol></li><li><a href="#precision-loss" data-toc-link="precision-loss">2. Precision loss</a><ol><li><a href="#related-discussions" data-toc-link="related-discussions">2.1 Related discussions</a></li><li><a href="#data-distribution" data-toc-link="data-distribution">2.2 Data distribution</a></li></ol></li><li><a href="#operator-modification" data-toc-link="operator-modification">3. Operator modification</a><ol><li><a href="#gemm" data-toc-link="gemm">3.1 GEMM</a></li><li><a href="#flash-attention" data-toc-link="flash-attention">3.2 Flash Attention</a></li></ol></li><li><a href="#results" data-toc-link="results">4. Results</a><ol><li><a href="#fa-benchmark" data-toc-link="fa-benchmark">4.1 FA Benchmark</a></li><li><a href="#qwen2.5-speedup" data-toc-link="qwen2.5-speedup">4.2 Qwen2.5 Speedup</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li></ol></nav></details><div class="prose" lang="en"><p>RTX4090 has a very peculiar feature. The throughput of matmul using fp16 accum is twice that of matmul using fp32 accum.</p>
+<p><strong>This is very tempting acceleration! </strong></p>
+<span id="more" class="anchor-target"></span>
+<h2 id="origin">Origin</h2>
+<p>The origin of the matter is seeing RTX4090 related data in <a href="https://images.nvidia.cn/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf">nvidia-ada-gpu-architecture</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: center;">Graphics Card</th>
+<th style="text-align: center;">TFLOPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Peak FP8 Tensor TFLOPS with FP16 Accumulate</td>
+<td style="text-align: center;">660.6</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak FP8 Tensor TFLOPS with FP32 Accumulate</td>
+<td style="text-align: center;">330.3</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak FP16 Tensor TFLOPS with FP16 Accumulate</td>
+<td style="text-align: center;">330.3</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak FP16 Tensor TFLOPS with FP32 Accumulate</td>
+<td style="text-align: center;">165.2</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak BF16 Tensor TFLOPS with FP32 Accumulate</td>
+<td style="text-align: center;">165.2</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak TF32 Tensor TFLOPS</td>
+<td style="text-align: center;">82.6</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak INT8 Tensor TOPS</td>
+<td style="text-align: center;">660.6</td>
+</tr>
+<tr>
+<td style="text-align: center;">Peak INT4 Tensor TOPS</td>
+<td style="text-align: center;">1321.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>For consumer cards such as the 4090, the throughput of matmul using <code>fp16 accum</code> is twice that of matmul using <code>fp32 accum</code>. Data center cards like the A100/H00 do not have this feature.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>- Consumer grade graphics card
+It is a graphics card designed for ordinary consumers, mainly used in personal computers to meet the daily needs of games, multimedia processing, etc.
+- Data center graphics card
+It is a graphics card designed for data center and enterprise-level applications. It is mainly used for large-scale computing tasks, such as deep learning, data analysis and high-performance computing.</code></pre></div>
+<p><strong>This is very tempting acceleration! </strong></p>
+<p>So I plan to do the following parts:</p>
+<ol type="1">
+<li>Verify the acceleration effect</li>
+<li>Combined with attention to verify accuracy loss</li>
+<li>Integrate into vllm for acceleration</li>
+</ol>
+<h2 id="performance-verification-experiment">1. Performance verification experiment</h2>
+<h3 id="fp16-tensor">1.1 FP16 Tensor</h3>
+<p>The experiment uses <a href="https://github.com/NVIDIA/cutlass">cutlass</a> code (<code>commit bdd641790ad49353b40ada41330552a78d2f8b5a</code>)</p>
+<p>Guidance document <a href="https://docs.nvidia.com/cutlass/media/docs/cpp/quickstart.html">CUTLASS C++ Quick Start Guide</a></p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>$ mkdir build &amp;&amp; cd build
+$ cmake .. -DCUTLASS_NVCC_ARCHS=89
+// $ make -j12
+$ make cutlass_profiler -j12</code></pre></div>
+<p>Refer to <a href="https://docs.nvidia.com/cutlass/media/docs/cpp/profiler.html">profiler</a> to execute the test</p>
+<details>
+<summary>
+Click to expand/collapse test code
+</summary>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Single test
+./tools/profiler/cutlass_profiler --kernels=gemm --op_class=tensorop --m=4096 --n=4096 --k=4096 --accum=f16,f32 --A=f16:row --B=f16:column --D=f16:column --stages=3  --output=report.csv
+Batch test
+./tools/profiler/cutlass_profiler --kernels=gemm --op_class=tensorop --m=256:16384:256 --n=4096 --k=4096 --accum=f16,f32 --A=f16:row --B=f16:column --D=f16:column --stages=3 --output=report.csv
+</code></pre></div>
+<p>Write a small script to run the test</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>#!/bin/bash
+
+start_size=256
+end_size=16384
+step_size=256
+
+for size in $(seq $start_size $step_size $end_size); do
+    ./tools/profiler/cutlass_profiler --kernels=gemm --op_class=tensorop --m=$size --n=$size --k=$size --accum=f16,f32 --A=f16:row --B=f16:column --D=f16:column --stages=3 --output=report/report_${size}.csv
+done</code></pre></div>
+<p>Record related Arguments</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Arguments: --gemm_kind=universal --m=4096 --n=4096 --k=4096 --A=f16:row --B=f16:column --C=f16:column --D=f16:column  \
+            --alpha=1 --beta=0 --split_k_mode=serial --split_k_slices=1 --batch_count=1 --raster_order=heuristic  \
+            --runtime_input_datatype_a=invalid --runtime_input_datatype_b=invalid --use_pdl=false --swizzle_size=1  \
+            --op_class=tensorop --accum=f16 --cta_m=256 --cta_n=128 --cta_k=32 --cluster_m=1 --cluster_n=1 --cluster_k=1  \
+            --cluster_m_fallback=0 --cluster_n_fallback=0 --cluster_k_fallback=0 --stages=3 --warps_m=4 --warps_n=2  \
+            --warps_k=1 --inst_m=16 --inst_n=8 --inst_k=16 --min_cc=80 --max_cc=1024</code></pre></div>
+</details>
+<p>Among them, it can be found</p>
+<ul>
+<li>The operator used by accum = fp16 is <code>cutlass_tensorop_h16816gemm_256x128_32x3_tn_align8</code></li>
+<li>The operator used by accum = fp32 is <code>cutlass_tensorop_f16_s16816gemm_f16_256x128_32x3_tn_align8</code></li>
+</ul>
+<p><span style="color: red;"> <strong>No wonder the performance of the two is doubled. <code>h16816gemm</code> uses half precision (FP16) gemm, while <code>s16816gemm</code> uses single precision (FP32) gemm. </strong> </span></p>
+<p>ncu take a look</p>
+<div class="sourceCode" id="cb6"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ncu</span> <span class="at">--target-processes</span> all <span class="at">--set</span> full <span class="at">--import-source</span> yes <span class="at">-f</span> <span class="at">-o</span> ncu_log_ada_fp16_1024_f16acc ./tools/profiler/cutlass_profiler <span class="at">--kernels</span><span class="op">=</span>gemm <span class="at">--op_class</span><span class="op">=</span>tensorop <span class="at">--m</span><span class="op">=</span>1024 <span class="at">--n</span><span class="op">=</span>1024 <span class="at">--k</span><span class="op">=</span>1024 <span class="at">--accum</span><span class="op">=</span>f16 <span class="at">--A</span><span class="op">=</span>f16:row <span class="at">--B</span><span class="op">=</span>f16:column <span class="at">--D</span><span class="op">=</span>f16:column <span class="at">--stages</span><span class="op">=</span>3</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ncu</span> <span class="at">--target-processes</span> all <span class="at">--set</span> full <span class="at">--import-source</span> yes <span class="at">-f</span> <span class="at">-o</span> ncu_log_ada_fp16_1024_f32acc ./tools/profiler/cutlass_profiler <span class="at">--kernels</span><span class="op">=</span>gemm <span class="at">--op_class</span><span class="op">=</span>tensorop <span class="at">--m</span><span class="op">=</span>1024 <span class="at">--n</span><span class="op">=</span>1024 <span class="at">--k</span><span class="op">=</span>1024 <span class="at">--accum</span><span class="op">=</span>f32 <span class="at">--A</span><span class="op">=</span>f16:row <span class="at">--B</span><span class="op">=</span>f16:column <span class="at">--D</span><span class="op">=</span>f16:column <span class="at">--stages</span><span class="op">=</span>3</span></code></pre></div></div>
+<p>Test results:</p>
+<p><img src="/images/126/gemm_fp16.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Sure enough, the acceleration effect is very obvious!</p>
+<h3 id="fp8-tensor">1.2 FP8 Tensor</h3>
+<p>Compile separately in cutlass project</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>cd cutlass/examples/58_ada_fp8_gemm/
+nvcc -o ada_fp8_gemm ada_fp8_gemm.cu -I../../include -I../../tools/util/include -arch=sm_89 -std=c++17 -O3 -lcudart -lcublas -lcublasLt --expt-relaxed-constexpr</code></pre></div>
+<p>I created a new project, the code is excerpted from <a href="https://github.com/NVIDIA/cutlass">cutlass</a>/examples/58_ada_fp8_gemm, the relevant code is open sourced to <a href="https://github.com/Zhao-Dongyu/AdaGemm/tree/main/ada_fp8_gemm">github</a></p>
+<div class="sourceCode" id="cb8"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ada_fp8_gemm/</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nvcc</span> <span class="at">-o</span> ada_fp8_gemm ada_fp8_gemm.cu <span class="at">-Iinclude</span> <span class="at">-arch</span><span class="op">=</span>sm_89 <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O3</span> <span class="at">-lcudart</span> <span class="at">-lcublas</span> <span class="at">-lcublasLt</span> <span class="at">--expt-relaxed-constexpr</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Single</span> test</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./ada_fp8_gemm</span> <span class="at">--m</span><span class="op">=</span>1024 <span class="at">--n</span><span class="op">=</span>1024 <span class="at">--k</span><span class="op">=</span>1024 <span class="at">--iterations</span><span class="op">=</span>100 <span class="at">--warmup-iterations</span><span class="op">=</span>10 <span class="at">--reference-check</span><span class="op">=</span>true</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">Batch</span> test</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> benchmark_script.sh</span></code></pre></div></div>
+<p>The official code is divided into two types: <code>staged</code> and <code>fast</code>:</p>
+<div class="sourceCode" id="cb9"><div class="code-block"><div class="code-toolbar"><span>cpp</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>TestbedRunner<span class="op">&lt;</span>Gemm_<span class="op">&lt;</span>cutlass<span class="op">::</span>arch<span class="op">::</span>OpMultiplyAdd<span class="op">&gt;&gt;</span> testbed_staged_accum<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>TestbedRunner<span class="op">&lt;</span>Gemm_<span class="op">&lt;</span>cutlass<span class="op">::</span>arch<span class="op">::</span>OpMultiplyAddFastAccum<span class="op">&gt;&gt;</span> testbed_fast_accum<span class="op">;</span></span></code></pre></div></div>
+<p>These two modes represent an accuracy versus performance trade-off:</p>
+<ul>
+<li>OpMultiplyAdd: Precision is given priority, suitable for scenarios that require high numerical stability
+<ul>
+<li>Accuracy advantage: Under the limited precision of FP8, staged calculation may be more stable</li>
+</ul></li>
+<li>OpMultiplyAddFastAccum: Performance priority, suitable for large-scale high-performance computing
+<ul>
+<li>Speed advantage: Make full use of Tensor Core’s FMA instructions</li>
+</ul></li>
+</ul>
+<p>It should be noted that <code>cutlass::arch::OpMultiplyAddFastAccum</code>, which is only used for SM89 FP8 kernels.</p>
+<p>Check the code carefully, in the template class of the code</p>
+<div class="sourceCode" id="cb10"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>template <span class="op">&lt;</span>typename MathOperator<span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>using Gemm_ <span class="op">=</span> cutlass<span class="op">::</span>gemm<span class="op">::</span>device<span class="op">::</span>GemmUniversalWithAbsMax<span class="op">&lt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    ElementA<span class="op">,</span> LayoutA<span class="op">,</span> ElementB<span class="op">,</span> LayoutB<span class="op">,</span> ElementOutput<span class="op">,</span> LayoutC<span class="op">,</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    ElementAccumulator<span class="op">,</span> cutlass<span class="op">::</span>arch<span class="op">::</span>OpClassTensorOp<span class="op">,</span> cutlass<span class="op">::</span>arch<span class="op">::</span>Sm89<span class="op">,</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    cutlass<span class="op">::</span>gemm<span class="op">::</span>GemmShape<span class="op">&lt;</span><span class="dv">128</span><span class="op">,</span> <span class="dv">64</span><span class="op">,</span> <span class="dv">128</span><span class="op">&gt;,</span> cutlass<span class="op">::</span>gemm<span class="op">::</span>GemmShape<span class="op">&lt;</span><span class="dv">64</span><span class="op">,</span> <span class="dv">32</span><span class="op">,</span> <span class="dv">128</span><span class="op">&gt;,</span> cutlass<span class="op">::</span>gemm<span class="op">::</span>GemmShape<span class="op">&lt;</span><span class="dv">16</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">32</span><span class="op">&gt;,</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    EpilogueOutputOp<span class="op">,</span> cutlass<span class="op">::</span>gemm<span class="op">::</span>threadblock<span class="op">::</span>GemmIdentityThreadblockSwizzle<span class="op">&lt;&gt;,</span> kStages<span class="op">,</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    kAlignmentA<span class="op">,</span> kAlignmentB<span class="op">,</span> MathOperator</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;;</span></span></code></pre></div></div>
+<p><code>OpMultiplyAddFastAccum</code> and <code>OpMultiplyAdd</code> affect <code>MathOperator</code>, giving <code>class GemmUniversalBase</code> to <code>Operator</code>.</p>
+<p>Test results: <img src="/images/126/gemm_fp8.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>There are some abnormalities when the size of MNK is relatively large. Let’s analyze it separately.</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>ncu --target-processes all --set full --import-source yes -f -o ncu_log_ada_fp8_4096 ./ada_fp8_gemm --m=4096 --n=4096 --k=4096 --iterations=1 --warmup-iterations=0 --reference-check=false
+
+ncu --target-processes all --set full --import-source yes -f -o ncu_log_ada_fp8_14080 ./ada_fp8_gemm --m=14080 --n=14080 --k=14080 --iterations=1 --warmup-iterations=0 --reference-check=false</code></pre></div>
+<p><img src="/images/126/fp8_compare.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>When M=N=k=4096, Size = (32,64,1)x(128,1,1)</li>
+<li>When M=N=k=8192, Size = (64,128,1)x(128,1,1)</li>
+<li>When M=N=k=14080, Size = (110,220,1)x(128,1,1)</li>
+</ul>
+<p>The conclusion from the inspection is that when using the (110,220,1)x(128,1,1) kernel, the L1/L2 cache throughput drops a lot, resulting in a decrease in overall performance.</p>
+<h3 id="conclusion">1.3 Conclusion</h3>
+<p>For the fp16 operator, using FP16 Accumulate actually uses half precision (FP16) gemm, which indeed has a huge performance improvement compared to using FP32 gemm.</p>
+<h2 id="precision-loss">2. Precision loss</h2>
+<p><img src="/images/126/fp16.png" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>FP16 (half-precision floating point) is a 16-bit floating point format consisting of the following three parts:</p>
+<ul>
+<li><strong>1 sign bit (S)</strong>: indicates the sign of the number.</li>
+<li><strong>5 exponent bits (E)</strong>: Represents the exponent part.
+<ul>
+<li>can represent integers from 0 to 31. In FP16, the exponent bit uses offset representation, and the offset is 15. Therefore, 15 is subtracted from the value of the exponent bit to get the actual exponent. For the largest positive number, the exponent bit is 31 and the actual exponent is <code>31 - 15 = 16</code>.</li>
+</ul></li>
+<li><strong>10 mantissa digits (M)</strong>: represents the decimal part.
+<ul>
+<li>Can represent integers from 0 to 1023. In FP16, the mantissa bit represents a binary decimal, that is, 1 + mantissa/1024. For the largest positive number, the mantissa bits are 1023, and the binary decimal represented is <span class="math inline" aria-label="1 + 1023/1024 = 1.9990234375"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="30.167ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 13334 1000"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g><g data-mml-node="mo" transform="translate(722.2,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g><g data-mml-node="mn" transform="translate(1722.4,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(1000,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(1500,0)"></path></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(3722.4,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mn" transform="translate(4222.4,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(1000,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1500,0)"></path></g><g data-mml-node="mo" transform="translate(6500.2,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(7556,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(778,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1278,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1778,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(2278,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(2778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(3278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(3778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(4278,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(4778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(5278,0)"></path></g></g></g></svg></mjx-container></span>. <strong>Maximum positive number</strong>: When E=30 and M=1023, the represented value is approximately: 65504</li>
+<li><span class="math inline" aria-label="1.9990234375 × 2^{16}"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.05ex;" xmlns="http://www.w3.org/2000/svg" width="17.751ex" height="1.937ex" role="img" focusable="false" viewBox="0 -833.9 7846.1 855.9"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(778,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1278,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1778,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(2278,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(2778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(3278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(3778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(4278,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(4778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(5278,0)"></path></g><g data-mml-node="mi" transform="translate(5778,0)"><path data-c="D7" d="M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z"></path></g><g data-mml-node="msup" transform="translate(6556,0)"><g data-mml-node="mn"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g><g data-mml-node="TeXAtom" transform="translate(533,363) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(500,0)"></path></g></g></g></g></g></svg></mjx-container></span>. Calculated: <span class="math inline" aria-label="1.9990234375×2^{16}=1.9990234375×65536=65504"><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.186ex;" xmlns="http://www.w3.org/2000/svg" width="49.93ex" height="2.072ex" role="img" focusable="false" viewBox="0 -833.9 22069.2 915.9"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(778,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1278,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1778,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(2278,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(2778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(3278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(3778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(4278,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(4778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(5278,0)"></path></g><g data-mml-node="mi" transform="translate(5778,0)"><path data-c="D7" d="M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z"></path></g><g data-mml-node="msup" transform="translate(6556,0)"><g data-mml-node="mn"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g><g data-mml-node="TeXAtom" transform="translate(533,363) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(500,0)"></path></g></g></g><g data-mml-node="mo" transform="translate(8123.9,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(9179.7,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(778,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1278,0)"></path><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1778,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(2278,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(2778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(3278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(3778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(4278,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(4778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(5278,0)"></path></g><g data-mml-node="mi" transform="translate(14957.7,0)"><path data-c="D7" d="M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z"></path></g><g data-mml-node="mn" transform="translate(15735.7,0)"><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(500,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1000,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(1500,0)"></path><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(2000,0)"></path></g><g data-mml-node="mo" transform="translate(18513.4,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(19569.2,0)"><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(500,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1000,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(1500,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(2000,0)"></path></g></g></g></svg></mjx-container></span></li>
+</ul></li>
+</ul>
+<p>In other words, <strong>when the gemm result exceeds 65504, there will be accuracy problems caused by saturation</strong>. This is very critical. Once saturation occurs, inf will be caused. After inf is stored in the kv cache, there is no chance of correct output. So clamp should be done in time.</p>
+<h3 id="related-discussions">2.1 Related discussions</h3>
+<p>Relevant discussion materials are mainly concentrated in 2023, learn about it :)</p>
+<ul>
+<li><p><a href="https://forums.developer.nvidia.com/t/ada-geforce-rtx-4090-fp8-cublaslt-performance/250737/2">Ada GeForce (RTX 4090) FP8 cuBLASLt performance</a></p>
+<ul>
+<li>FP8 calculations can only achieve half of the rated throughput, about 330-340 TFLOPS</li>
+<li>One possibility is that it could be related to clock throttling triggered by power capping.</li>
+</ul></li>
+<li><p><a href="https://forums.developer.nvidia.com/t/fp8-fp16-accumulation-on-ada-rtx-4090/294400">Fp8/fp16 accumulation on ada RTX 4090</a></p>
+<p>To use FP8 kernels, the following set of requirements must be satisfied:</p>
+<ul>
+<li>All matrix pointers must be 16-byte aligned.</li>
+<li>A must be transposed and B non-transposed (The “TN” format).</li>
+<li><strong>The compute type must be CUBLAS_COMPUTE_32F.</strong></li>
+<li>The scale type must be CUDA_R_32F.</li>
+</ul></li>
+<li><p><a href="https://github.com/jax-ml/jax/pull/17328">feat(pallas): Optimize Pallas Attention + Benchmark #17328</a></p>
+<ul>
+<li>FP16 accumulation for Q @ K matmul
+<ul>
+<li>not committing due to questions on numerical stability</li>
+<li>However, performance gains (extra 20%) are very tempting</li>
+</ul></li>
+</ul></li>
+<li><p><a href="https://github.com/Dao-AILab/flash-attention/issues/543">perf: matmul accumulation does not need to default to float #543</a></p>
+<ul>
+<li>Accumulation is done in fp32 for numerical precision and numerical stability. Fp16 might get inf if e.g.&nbsp;Q @ K^T has entries larger than 65k.</li>
+<li>even Q @ K fp16 accumulation stability can be feasible with the right model choice.</li>
+<li>Due to the softmax scaling present in FlashAttention, the output of each block will be scaled to a possibly very small extent</li>
+<li>Do you think it may be feasible to use fp16 accumulation for P @ V?
+<ul>
+<li>We know that:
+<ul>
+<li>Delayed softmax reciprocal (FA2): exp(k - amax) &lt;= 1.0</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li><p>In-loop reciprocal (FA1): P is normalized to 1. In particular sum(P_j, axis=1) = 1 for all j</p></li>
+</ul>
+<h3 id="data-distribution">2.2 Data distribution</h3>
+<p>Run Qwen2.5-VL-7B-Instruct and look at the distribution of Vit attention.</p>
+<p><img src="/images/126/cycle_2_combined_analysis.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>The maximum value does not exceed 65505</p>
+<p>language model</p>
+<ul>
+<li><p>prefill stage</p>
+<p><img src="/images/126/cycle_1_combined_analysis_prefill.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p></li>
+<li><p>decode stage</p>
+<p><img src="/images/126/cycle_1_combined_analysis_decode.png" width="100%" loading="lazy" decoding="async" alt="Article image"></p></li>
+</ul>
+<p>(More details are at <a href="https://github.com/Zhao-Dongyu/flash-attention-learning/tree/main/misc/statics">flash-attention-learning</a>)</p>
+<p>Pay special attention to the distribution of the first and last layers, especially the intermediate result Q@K^T, which exceeds 65505, which means it must be lossy.</p>
+<p>The code for counting this data distribution in vllm is located at <a href="https://github.com/Zhao-Dongyu/flash-attention-learning/tree/main/misc/flash_attn.py">v1/attention/backends/flash_attn.py</a></p>
+<p>Originally, I thought, since flash attention is tiling, could this data range be shared, but then I thought, I still need to accum, which is unavoidable.</p>
+<h2 id="operator-modification">3. Operator modification</h2>
+<h3 id="gemm">3.1 GEMM</h3>
+<p>Calculating Change the calculations involving fp16 gemm in vllm to the custom myop operator (using FP16 Accumulate)</p>
+<p>When it comes to vllm compile, you need to use direct_register_custom_op to register, otherwise an error will be reported.</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>/usr/local/lib/python3.12/dist-packages/torch/_dynamo/variables/functions.py:1262: UserWarning: Dynamo does not know how to trace the builtin `None.pybind11_object.__new__.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))</code></pre></div>
+<p>Wrote in <code>vllm/vllm/utils.py</code>:</p>
+<div class="sourceCode" id="cb13"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">`torch.library.custom_op` can have significant overhead because it</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">needs to consider complicated dispatching logic. This function</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">directly registers a custom op and dispatches it to the CUDA backend.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">See https://gist.github.com/youkaichao/ecbea9ec9fc79a45d2adce1784d7a9a5</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">for more details.</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">By default, the custom op is registered to the vLLM library. If you</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co">want to register it to a different library, you can pass the library</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co">object to the `target_lib` argument.</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co">IMPORTANT: the lifetime of the operator is tied to the lifetime of the</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co">library object. If you want to bind the operator to a different library,</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co">make sure the library object is alive when the operator is used.</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div></div>
+<p>The https://gist.github.com/youkaichao/ecbea9ec9fc79a45d2adce1784d7a9a5 mentioned is a good example of learning and practice</p>
+<div class="sourceCode" id="cb14"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standard approach (significant overhead)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>torch.library.custom_op(<span class="st">"my_op"</span>, my_func)  </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># vLLM optimized approach (low overhead)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>direct_register_custom_op(<span class="st">"my_op"</span>, my_func, ...)</span></code></pre></div></div>
+<p>torch.library.custom_op needs to consider complex distribution logic</p>
+<ul>
+<li>Supports multiple device backends (CPU, CUDA, ROCm, TPU, etc.)</li>
+<li>Dynamic type inference and validation</li>
+<li>Compatibility check</li>
+</ul>
+<p>How to optimize direct_register_custom_op?</p>
+<ul>
+<li>Distribute directly to a specific backend (usually CUDA)</li>
+<li>Skip complex distribution logic</li>
+<li>Reduce runtime overhead</li>
+</ul>
+<p>Points to note</p>
+<div class="sourceCode" id="cb15"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>direct_register_custom_op(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    op_name<span class="op">=</span><span class="st">"myop_gemm_normal"</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    op_func<span class="op">=</span>myop_gemm_normal,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    mutates_args<span class="op">=</span>[<span class="st">"output_tensor"</span>],</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    fake_impl<span class="op">=</span>myop_gemm_normal_fake,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    target_lib<span class="op">=</span>myop_lib,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div></div>
+<p>mutates_args=[“output_tensor”], then in the myop_gemm_normal function, be sure to use in-place operations on output_tensor.</p>
+<ul>
+<li>For example, a = a + b and a += b in python
+<ul>
+<li>a = a + b: Create a new tensor without modifying the original data and retaining the calculation graph. It is suitable for scenarios that require gradients.</li>
+<li>a += b: In-place operation, which may destroy the calculation graph and does not retain gradient information. It is suitable for scenarios that save memory but do not require gradients.</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb16"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> vllm.utils <span class="im">import</span> direct_register_custom_op</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.library <span class="im">import</span> Library</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>myop_lib <span class="op">=</span> Library(<span class="st">"myop"</span>, <span class="st">"FRAGMENT"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> myop</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>myop_gemm <span class="op">=</span> myop.GemmNormal(</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    input_dtype<span class="op">=</span>torch.float16,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    output_dtype<span class="op">=</span>torch.float16,</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    transpose_weight<span class="op">=</span><span class="va">False</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> myop_gemm_normal(</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    input_tensor: torch.Tensor,</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    weight_tensor: torch.Tensor,</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    output_tensor: torch.Tensor,</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    bias_tensor: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    input_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    weight_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    output_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    tuning: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    fast_accum: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    myop_gemm.forward(</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>            input_tensor,</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>            weight_tensor,</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>            output_tensor,</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>            <span class="va">None</span>,</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>            bias_tensor,</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>            input_scale,</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>            weight_scale,</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>            output_scale,</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>            tuning,</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>            fast_accum,</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> myop_gemm_normal_fake(</span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>    input_tensor: torch.Tensor,</span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    weight_tensor: torch.Tensor,</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>    output_tensor: torch.Tensor,</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    bias_tensor: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    input_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    weight_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>    output_scale: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>    tuning: Optional[torch.Tensor] <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>    fast_accum: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">pass</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>direct_register_custom_op(</span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>    op_name<span class="op">=</span><span class="st">"myop_gemm_normal"</span>,</span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>    op_func<span class="op">=</span>myop_gemm_normal,</span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>    mutates_args<span class="op">=</span>[<span class="st">"output_tensor"</span>],</span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>    fake_impl<span class="op">=</span>myop_gemm_normal_fake,</span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>    target_lib<span class="op">=</span>myop_lib,</span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>Call</span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>torch.ops.myop.myop_gemm_normal(</span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>    input_tensor <span class="op">=</span> x,</span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a>    weight_tensor <span class="op">=</span> layer.weight,</span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>    output_tensor <span class="op">=</span> output,</span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>    bias_tensor <span class="op">=</span> bias,</span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a>    input_scale <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a>    weight_scale <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-66"><a href="#cb16-66" aria-hidden="true" tabindex="-1"></a>    output_scale <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-67"><a href="#cb16-67" aria-hidden="true" tabindex="-1"></a>    tuning <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb16-68"><a href="#cb16-68" aria-hidden="true" tabindex="-1"></a>    fast_accum<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb16-69"><a href="#cb16-69" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div></div>
+<p>After the replacement, the performance skyrocketed, it is feasible and feasible, continue to accelerate fa!</p>
+<h3 id="flash-attention">3.2 Flash Attention</h3>
+<p>I modified the relevant code of <a href="https://github.com/vllm-project/flash-attention">vllm-project/flash-attention</a></p>
+<p>The most critical line of modification is</p>
+<div class="sourceCode" id="cb17"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>diff <span class="op">--</span>git a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>kernel_traits<span class="op">.</span>h b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>kernel_traits<span class="op">.</span>h</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>index <span class="dv">1</span><span class="er">c94672..c4ebc8a</span> <span class="dv">100644</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">---</span> a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>kernel_traits<span class="op">.</span>h</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="op">+++</span> b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>kernel_traits<span class="op">.</span>h</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">29</span><span class="op">,</span><span class="dv">7</span> <span class="op">+</span><span class="dv">29</span><span class="op">,</span><span class="dv">8</span> @@ <span class="kw">struct</span> Flash_kernel_traits <span class="op">{</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a> <span class="pp">#if defined(__CUDA_ARCH__) &amp;&amp;  __CUDA_ARCH__ &gt;= 800</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>     using MMA_Atom_Arch <span class="op">=</span> std<span class="op">::</span>conditional_t<span class="op">&lt;</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>         std<span class="op">::</span>is_same_v<span class="op">&lt;</span>elem_type<span class="op">,</span> cutlass<span class="op">::</span>half_t<span class="op">&gt;,</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>        MMA_Atom<span class="op">&lt;</span>SM80_16x8x16_F32F16F16F32_TN<span class="op">&gt;,</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        <span class="co">// MMA_Atom&lt;SM80_16x8x16_F32F16F16F32_TN&gt;,</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        MMA_Atom<span class="op">&lt;</span>SM80_16x8x16_F16F16F16F16_TN<span class="op">&gt;,</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>         MMA_Atom<span class="op">&lt;</span>SM80_16x8x16_F32BF16BF16F32_TN<span class="op">&gt;</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>     <span class="op">&gt;;</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a> <span class="pp">#else</span></span></code></pre></div></div>
+<p>That is, modify <code>MMA_Atom_Arch</code> to <code>SM80_16x8x16_F16F16F16F16_TN</code>.</p>
+<p>Report an error</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="text"><code>flash-attention/csrc/flash_attn/src/softmax.h(160): error: no operator "*=" matches these operands
+            operand types are: cutlass::half_t *= float
+                  for (int ni = 0; ni &lt; size&lt;1&gt;(acc_o_rowcol); ++ni) { acc_o_rowcol(mi, ni) *= scores_scale; }
+                                                                                            ^</code></pre></div>
+<p>solution</p>
+<div class="sourceCode" id="cb19"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>diff <span class="op">--</span>git a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>softmax<span class="op">.</span>h b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>softmax<span class="op">.</span>h</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>index <span class="bn">015</span><span class="er">89ad..2e1e14d</span> <span class="dv">100644</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">---</span> a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>softmax<span class="op">.</span>h</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="op">+++</span> b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>softmax<span class="op">.</span>h</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">157</span><span class="op">,</span><span class="dv">7</span> <span class="op">+</span><span class="dv">157</span><span class="op">,</span><span class="dv">8</span> @@ <span class="kw">struct</span> Softmax <span class="op">{</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>                 <span class="dt">float</span> scores_scale <span class="op">=</span> exp2f<span class="op">((</span>scores_max_prev<span class="op">(</span>mi<span class="op">)</span> <span class="op">-</span> scores_max_cur<span class="op">)</span> <span class="op">*</span> softmax_scale_log2<span class="op">);</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>                 row_sum<span class="op">(</span>mi<span class="op">)</span> <span class="op">*=</span> scores_scale<span class="op">;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>                 <span class="pp">#pragma unroll</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>                <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> ni <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> ni <span class="op">&lt;</span> size<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;(</span>acc_o_rowcol<span class="op">);</span> <span class="op">++</span>ni<span class="op">)</span> <span class="op">{</span> acc_o_rowcol<span class="op">(</span>mi<span class="op">,</span> ni<span class="op">)</span> <span class="op">*=</span> scores_scale<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="co">// for (int ni = 0; ni &lt; size&lt;1&gt;(acc_o_rowcol); ++ni) { acc_o_rowcol(mi, ni) *= scores_scale; }</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> ni <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> ni <span class="op">&lt;</span> size<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;(</span>acc_o_rowcol<span class="op">);</span> <span class="op">++</span>ni<span class="op">)</span> <span class="op">{</span> acc_o_rowcol<span class="op">(</span>mi<span class="op">,</span> ni<span class="op">)</span> <span class="op">*=</span> cutlass<span class="op">::</span>half_t<span class="op">(</span>scores_scale<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>             <span class="op">}</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>             FLASH_NAMESPACE<span class="op">::</span>scale_apply_exp2<span class="op">(</span>scores<span class="op">,</span> row_max<span class="op">,</span> softmax_scale_log2<span class="op">);</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>             <span class="co">// We don't do the reduce across threads here since we don't need to use the row_sum.</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">180</span><span class="op">,</span><span class="dv">7</span> <span class="op">+</span><span class="dv">181</span><span class="op">,</span><span class="dv">8</span> @@ <span class="kw">struct</span> Softmax <span class="op">{</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>             lse<span class="op">(</span>mi<span class="op">)</span> <span class="op">=</span> <span class="op">(</span>sum <span class="op">==</span> <span class="fl">0.</span><span class="bu">f</span> <span class="op">||</span> sum <span class="op">!=</span> sum<span class="op">)</span> <span class="op">?</span> <span class="op">(</span>Split <span class="op">?</span> <span class="op">-</span>INFINITY <span class="op">:</span> INFINITY<span class="op">)</span> <span class="op">:</span> row_max<span class="op">(</span>mi<span class="op">)</span> <span class="op">*</span> softmax_scale <span class="op">+</span> __logf<span class="op">(</span>sum<span class="op">);</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>             <span class="dt">float</span> scale <span class="op">=</span> <span class="op">!</span>Is_dropout <span class="op">?</span> inv_sum <span class="op">:</span> inv_sum <span class="op">*</span> rp_dropout<span class="op">;</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>             <span class="pp">#pragma unroll</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>            <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> ni <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> ni <span class="op">&lt;</span> size<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;(</span>acc_o_rowcol<span class="op">);</span> <span class="op">++</span>ni<span class="op">)</span> <span class="op">{</span> acc_o_rowcol<span class="op">(</span>mi<span class="op">,</span> ni<span class="op">)</span> <span class="op">*=</span> scale<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="co">// for (int ni = 0; ni &lt; size&lt;1&gt;(acc_o_rowcol); ++ni) { acc_o_rowcol(mi, ni) *= scale; }</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> ni <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> ni <span class="op">&lt;</span> size<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;(</span>acc_o_rowcol<span class="op">);</span> <span class="op">++</span>ni<span class="op">)</span> <span class="op">{</span> acc_o_rowcol<span class="op">(</span>mi<span class="op">,</span> ni<span class="op">)</span> <span class="op">*=</span> cutlass<span class="op">::</span>half_t<span class="op">(</span>scale<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>         <span class="op">}</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>         <span class="cf">return</span> lse<span class="op">;</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>     <span class="op">};</span></span></code></pre></div></div>
+<p>Report an error</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="text"><code>flash-attention/csrc/flash_attn/src/mask.h(184): note #3328-D: built-in operator-=(&lt;arithmetic&gt;, &lt;promoted arithmetic&gt;) does not match because argument #1 does not match parameter
+                                          tensor(make_coord(i, mi), make_coord(j, nj)) -= alibi_slope * abs(row_idx + max_seqlen_k - max_seqlen_q - col_idx);</code></pre></div>
+<p>solution</p>
+<div class="sourceCode" id="cb21"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>diff <span class="op">--</span>git a<span class="op">/</span>CMakeLists<span class="op">.</span>txt b<span class="op">/</span>CMakeLists<span class="op">.</span>txt</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>index e4423ef<span class="op">..</span>d17505e <span class="dv">100644</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="op">---</span> a<span class="op">/</span>CMakeLists<span class="op">.</span>txt</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">+++</span> b<span class="op">/</span>CMakeLists<span class="op">.</span>txt</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">166</span><span class="op">,</span><span class="dv">7</span> <span class="op">+</span><span class="dv">166</span><span class="op">,</span><span class="dv">7</span> @@ <span class="cf">if</span> <span class="op">(</span>FA2_ENABLED<span class="op">)</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>     target_compile_definitions<span class="op">(</span>_vllm_fa2_C PRIVATE</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>         FLASHATTENTION_DISABLE_BACKWARD</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>         FLASHATTENTION_DISABLE_DROPOUT</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>        # FLASHATTENTION_DISABLE_ALIBI</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        FLASHATTENTION_DISABLE_ALIBI</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>         <span class="pp"># </span><span class="er">FLASHATTENTION_DISABLE_SOFTCAP</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>         FLASHATTENTION_DISABLE_UNEVEN_K</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>         <span class="pp"># </span><span class="er">FLASHATTENTION_DISABLE_LOCAL</span></span></code></pre></div></div>
+<p>In order to prevent the occurrence of inf and causing the model output to be all exclamation marks, a protection must be added:</p>
+<div class="sourceCode" id="cb22"><div class="code-block"><div class="code-toolbar"><span>c</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>diff <span class="op">--</span>git a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>flash_fwd_kernel<span class="op">.</span>h b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>flash_fwd_kernel<span class="op">.</span>h</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>index <span class="fl">7512828.</span><span class="er">.d6e2608</span> <span class="dv">100644</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">---</span> a<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>flash_fwd_kernel<span class="op">.</span>h</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="op">+++</span> b<span class="op">/</span>csrc<span class="op">/</span>flash_attn<span class="op">/</span>src<span class="op">/</span>flash_fwd_kernel<span class="op">.</span>h</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">903</span><span class="op">,</span><span class="dv">6</span> <span class="op">+</span><span class="dv">903</span><span class="op">,</span><span class="dv">16</span> @@ <span class="kw">inline</span> __device__ <span class="dt">void</span> compute_attn_1rowblock_splitkv<span class="op">(</span><span class="dt">const</span> Params <span class="op">&amp;</span>params<span class="op">,</span> cons</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>             acc_s<span class="op">,</span> tSrQ<span class="op">,</span> tSrK<span class="op">,</span> tSsQ<span class="op">,</span> tSsK<span class="op">,</span> tiled_mma<span class="op">,</span> smem_tiled_copy_Q<span class="op">,</span> smem_tiled_copy_K<span class="op">,</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>             smem_thr_copy_Q<span class="op">,</span> smem_thr_copy_K</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>         <span class="op">);</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        #pragma unroll</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">(</span>acc_s<span class="op">);</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="cf">if</span> <span class="op">(::</span>isinf<span class="op">(</span>acc_s<span class="op">(</span>i<span class="op">)))</span> <span class="op">{</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="cf">if</span> <span class="op">(</span>acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                    acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">=</span> <span class="dv">65500</span><span class="er">f</span><span class="op">;</span>  <span class="co">// Clamp positive inf to large finite value</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                    acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">=</span> <span class="op">-</span><span class="dv">65500</span><span class="er">f</span><span class="op">;</span> <span class="co">// Clamp negative inf to large negative finite value</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="op">}</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="op">}</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        <span class="op">}</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>         <span class="co">// if (cute::thread0()) { print(acc_s); }</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>         <span class="cf">if</span> <span class="kw">constexpr</span> <span class="op">(</span>Is_softcap<span class="op">){</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>             FLASH_NAMESPACE<span class="op">::</span>apply_softcap<span class="op">(</span>acc_s<span class="op">,</span> params<span class="op">.</span>softcap<span class="op">);</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>@@ <span class="op">-</span><span class="dv">974</span><span class="op">,</span><span class="dv">6</span> <span class="op">+</span><span class="dv">984</span><span class="op">,</span><span class="dv">16</span> @@ <span class="kw">inline</span> __device__ <span class="dt">void</span> compute_attn_1rowblock_splitkv<span class="op">(</span><span class="dt">const</span> Params <span class="op">&amp;</span>params<span class="op">,</span> cons</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>             acc_s<span class="op">,</span> tSrQ<span class="op">,</span> tSrK<span class="op">,</span> tSsQ<span class="op">,</span> tSsK<span class="op">,</span> tiled_mma<span class="op">,</span> smem_tiled_copy_Q<span class="op">,</span> smem_tiled_copy_K<span class="op">,</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>             smem_thr_copy_Q<span class="op">,</span> smem_thr_copy_K</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>         <span class="op">);</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        #pragma unroll</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">(</span>acc_s<span class="op">);</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="cf">if</span> <span class="op">(::</span>isinf<span class="op">(</span>acc_s<span class="op">(</span>i<span class="op">)))</span> <span class="op">{</span></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="cf">if</span> <span class="op">(</span>acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                    acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">=</span> <span class="dv">65500</span><span class="er">f</span><span class="op">;</span>  <span class="co">// Clamp positive inf to large finite value</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                    acc_s<span class="op">(</span>i<span class="op">)</span> <span class="op">=</span> <span class="op">-</span><span class="dv">65500</span><span class="er">f</span><span class="op">;</span> <span class="co">// Clamp negative inf to large negative finite value</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>                <span class="op">}</span></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>            <span class="op">}</span></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a><span class="op">+</span>        <span class="op">}</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>         <span class="cf">if</span> <span class="kw">constexpr</span> <span class="op">(</span>Is_softcap<span class="op">){</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>             FLASH_NAMESPACE<span class="op">::</span>apply_softcap<span class="op">(</span>acc_s<span class="op">,</span> params<span class="op">.</span>softcap<span class="op">);</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>         <span class="op">}</span></span></code></pre></div></div>
+<h2 id="results">4. Results</h2>
+<h3 id="fa-benchmark">4.1 FA Benchmark</h3>
+<p>I ran fa separately on 4090, and the effect was almost doubled, which is very good!</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: center;">Accumulate</th>
+<th style="text-align: center;">headdim</th>
+<th style="text-align: center;">causal</th>
+<th style="text-align: center;">seqlen</th>
+<th style="text-align: center;">TFLOPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fav2</td>
+<td style="text-align: center;">FP32</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">137.9</td>
+</tr>
+<tr>
+<td>Fav3</td>
+<td style="text-align: center;">FP32</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">142.2</td>
+</tr>
+<tr>
+<td>Fav3</td>
+<td style="text-align: center;">FP16</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">False</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;"><strong>261.4</strong></td>
+</tr>
+<tr>
+<td>Fav2</td>
+<td style="text-align: center;">FP32</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">136.2</td>
+</tr>
+<tr>
+<td>Fav3</td>
+<td style="text-align: center;">FP32</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;">144.9</td>
+</tr>
+<tr>
+<td>Fav3</td>
+<td style="text-align: center;">FP16</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">True</td>
+<td style="text-align: center;">8192</td>
+<td style="text-align: center;"><strong>254.6</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="qwen2.5-speedup">4.2 Qwen2.5 Speedup</h3>
+<p>pic size = 1920x1080</p>
+<p>backend = Fav2</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 31%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: center;">DataType</th>
+<th style="text-align: right;">Speed</th>
+<th style="text-align: left;">others</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td style="text-align: center;">bf16</td>
+<td style="text-align: right;">3.06s/photo</td>
+<td style="text-align: left;">transformer version</td>
+</tr>
+<tr>
+<td>v1</td>
+<td style="text-align: center;">bf16</td>
+<td style="text-align: right;">2.06s/photo</td>
+<td style="text-align: left;">Using vllm single concurrency</td>
+</tr>
+<tr>
+<td>v2</td>
+<td style="text-align: center;">bf16</td>
+<td style="text-align: right;">0.910s/photo</td>
+<td style="text-align: left;">Using vllm <strong>Asynchronous multi-concurrency</strong></td>
+</tr>
+<tr>
+<td>v3</td>
+<td style="text-align: center;"><strong>fp16</strong></td>
+<td style="text-align: right;">0.904s/photo</td>
+<td style="text-align: left;">Using vllm <strong>Asynchronous multi-concurrency</strong></td>
+</tr>
+<tr>
+<td>v4</td>
+<td style="text-align: center;"><strong>fp16</strong></td>
+<td style="text-align: right;">0.788s/photo</td>
+<td style="text-align: left;">Based on v3, myop is added to accelerate gemm <br> <strong>gemm uses FP16 Accumulate</strong></td>
+</tr>
+<tr>
+<td>v5</td>
+<td style="text-align: center;"><strong>fp16</strong></td>
+<td style="text-align: right;">0.600s/picture</td>
+<td style="text-align: left;">Add customized fa2 <br> based on v4 <strong>fa2 uses FP16 Accumulate</strong></td>
+</tr>
+<tr>
+<td>v6</td>
+<td style="text-align: center;"><strong>fp16</strong></td>
+<td style="text-align: right;">0.500s/picture</td>
+<td style="text-align: left;">Change the order of image text based on v5 <br> <strong>Enhanced prefix caching</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li><p>The reason why the performance of the two can be doubled is that <code>h16816gemm</code> uses half precision (FP16) gemm, while <code>s16816gemm</code> uses single precision (FP32) gemm.</p></li>
+<li><p>Using FP16 Accumulate actually uses half precision (FP16) gemm. Compared with using FP32 gemm, there is indeed a huge performance improvement, especially the fp16 operator.</p></li>
+<li><p>You need to pay attention to the overflow clamp, otherwise the result will be contamination.</p></li>
+<li><p>The acceleration effect is good, but it does suffer slightly. It is acceptable in preliminary evaluation, but further evaluation is needed.</p></li>
+</ul>
+<p>Others: <a href="https://github.com/Zhao-Dongyu/flash-attention-learning/blob/main/misc/merge_and_converter.py">merge model and convert model weights</a></p>
+<p>Finally give them a <a href="https://github.com/Dao-AILab/flash-attention/issues/543#issuecomment-3182698689">reply</a> to their discussion two years ago.</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a><a href="/en/tags/HPC/">#HPC</a><a href="/en/tags/flash-attention/">#flash attention</a><a href="/en/tags/CUDA/">#CUDA</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#origin" data-toc-link="origin">Origin</a></li><li><a href="#performance-verification-experiment" data-toc-link="performance-verification-experiment">1. Performance verification experiment</a><ol><li><a href="#fp16-tensor" data-toc-link="fp16-tensor">1.1 FP16 Tensor</a></li><li><a href="#fp8-tensor" data-toc-link="fp8-tensor">1.2 FP8 Tensor</a></li><li><a href="#conclusion" data-toc-link="conclusion">1.3 Conclusion</a></li></ol></li><li><a href="#precision-loss" data-toc-link="precision-loss">2. Precision loss</a><ol><li><a href="#related-discussions" data-toc-link="related-discussions">2.1 Related discussions</a></li><li><a href="#data-distribution" data-toc-link="data-distribution">2.2 Data distribution</a></li></ol></li><li><a href="#operator-modification" data-toc-link="operator-modification">3. Operator modification</a><ol><li><a href="#gemm" data-toc-link="gemm">3.1 GEMM</a></li><li><a href="#flash-attention" data-toc-link="flash-attention">3.2 Flash Attention</a></li></ol></li><li><a href="#results" data-toc-link="results">4. Results</a><ol><li><a href="#fa-benchmark" data-toc-link="fa-benchmark">4.1 FA Benchmark</a></li><li><a href="#qwen2.5-speedup" data-toc-link="qwen2.5-speedup">4.2 Qwen2.5 Speedup</a></li></ol></li><li><a href="#summary" data-toc-link="summary">Summary</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-03-03">2025.03.03</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/03/03/118_FlashMLA%E5%AE%9E%E8%B7%B5/">FlashMLA in practice</a></h3><p>Comparing MLA implementations on H20, with benchmarks and memory heatmaps, to see the performance limits of FlashMLA.</p></div><span class="row-reading">About 11 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

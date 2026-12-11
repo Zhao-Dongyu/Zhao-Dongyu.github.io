@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Install Tensorflow on Mac M1 · Zhao Dongyu</title><meta name="description" content="I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported: The TensorFlow lib…"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2024/11/22/113_MacM1_tensorflow/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/22/113_MacM1_tensorflow/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Install Tensorflow on Mac M1 · Zhao Dongyu"><meta property="og:description" content="I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported: The TensorFlow lib…"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2024/11/22/113_MacM1_tensorflow/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-11-22T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install Tensorflow on Mac M1","description":"I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported: The TensorFlow lib…","datePublished":"2024-11-22T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2024/11/22/113_MacM1_tensorflow/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/22/113_MacM1_tensorflow/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2024/11/22/113_MacM1_tensorflow/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=notes">Tools and learning</a></div><h1 data-pagefind-meta="title">Install Tensorflow on Mac M1</h1><p class="article-deck">I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported: The TensorFlow lib…</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-11-22T00:00:00+08:00">2024.11.22</time><span class="byline-divider">/</span><span>About 3 min</span><a class="translation-link" href="/2024/11/22/113_MacM1_tensorflow/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>3 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#delete-existing-conda" data-toc-link="delete-existing-conda">Delete existing conda</a><ol><li><a href="#check-conda-installation-path" data-toc-link="check-conda-installation-path">1. Check Conda installation path</a></li><li><a href="#delete-conda-files" data-toc-link="delete-conda-files">2. Delete Conda files</a></li><li><a href="#delete-conda-configuration-file" data-toc-link="delete-conda-configuration-file">3. Delete Conda configuration file</a></li><li><a href="#check-whether-it-is-completely-deleted" data-toc-link="check-whether-it-is-completely-deleted">4. Check whether it is completely deleted</a></li></ol></li><li><a href="#install-miniforge" data-toc-link="install-miniforge">Install Miniforge</a><ol><li><a href="#step-1-install-miniforge-recommended" data-toc-link="step-1-install-miniforge-recommended">Step 1: Install Miniforge (recommended)</a></li><li><a href="#step-2-create-a-new-environment-and-install-tensorflow" data-toc-link="step-2-create-a-new-environment-and-install-tensorflow">Step 2: Create a new environment and install TensorFlow</a></li><li><a href="#step-3-test-installation" data-toc-link="step-3-test-installation">Step 3: Test installation</a></li></ol></li><li><a href="#check-if-tensorflow-is-available" data-toc-link="check-if-tensorflow-is-available">Check if TensorFlow is available</a></li></ol></nav></details><div class="prose" lang="en"><p>I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported:</p>
+<p><code>The TensorFlow library was compiled to use AVX instructions, but these aren't available on your machine.</code></p>
+<span id="more" class="anchor-target"></span>
+<ul>
+<li><p>Try to reinstall using conda, the error is as above;</p></li>
+<li><p>Docker builds x86 environment installation and reports illegal instructions;</p></li>
+</ul>
+<p><a href="https://tensorflow.google.cn/install/source?hl=zh-cn">Official website</a> It is said that from version 1.6 onwards, precompiled binary files will use AVX instructions, causing some CPUs to be unable to execute them.</p>
+<p>It was so annoying that I started searching for computer hosts to build an Ubuntu one. Fortunately, I found a solution later:</p>
+<h2 id="delete-existing-conda">Delete existing conda</h2>
+<h3 id="check-conda-installation-path">1. Check Conda installation path</h3>
+<p>Typically, Conda is installed in one of the following paths: ~/anaconda3 or ~/miniconda3</p>
+<p>If you are unsure of the path, you can run the following command to confirm the installation location:</p>
+<p><code>which conda</code> or <code>conda info</code></p>
+<p>Find the path to the base environment in the output.</p>
+<h3 id="delete-conda-files">2. Delete Conda files</h3>
+<h4 id="delete-the-installation-directory">1. Delete the installation directory:</h4>
+<p><code>rm -rf ~/anaconda3</code> <code>rm -rf ~/miniconda3</code></p>
+<p>Choose one of them based on the actual path.</p>
+<h4 id="clear-environment-variables">2. Clear environment variables:</h4>
+<p>Open a terminal and edit the ~/.zshrc (Mac default terminal) or ~/.bashrc file:</p>
+<p><code>nano ~/.zshrc</code></p>
+<p>Remove anything related to Conda (such as anaconda3/bin or miniconda3/bin in the PATH environment variable).</p>
+<h4 id="refresh-environment-variables">3. Refresh environment variables:</h4>
+<p><code>source ~/.zshrc</code></p>
+<h3 id="delete-conda-configuration-file">3. Delete Conda configuration file</h3>
+<p>Regardless of the platform, Conda’s configuration files are usually located at:</p>
+<p><code>~/.condarc</code></p>
+<p>Delete this file:</p>
+<p><code>rm ~/.condarc</code></p>
+<h3 id="check-whether-it-is-completely-deleted">4. Check whether it is completely deleted</h3>
+<p>Run the following command to confirm that Conda has been removed:</p>
+<p><code>conda --version</code></p>
+<p>If it says command not found, it has been completely deleted.</p>
+<h2 id="install-miniforge">Install Miniforge</h2>
+<p>Installing TensorFlow on Apple Silicon like Mac M1/M2 requires some special steps because the default TensorFlow version may not support the ARM architecture.</p>
+<h3 id="step-1-install-miniforge-recommended">Step 1: Install Miniforge (recommended)</h3>
+<p>Miniforge is a lightweight version of Conda that automatically adapts to the Apple Silicon architecture.</p>
+<p>1.1 Download Miniforge</p>
+<p>Run the following commands in the terminal to download and install Miniforge:</p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-arm64.sh
+bash Miniforge3-MacOSX-arm64.sh</code></pre></div>
+<p>Follow the prompts to complete the installation.</p>
+<p>1.2 Activating the environment</p>
+<p>Run the following command to activate the Conda environment:</p>
+<p><code>source ~/miniforge3/bin/activate</code></p>
+<h3 id="step-2-create-a-new-environment-and-install-tensorflow">Step 2: Create a new environment and install TensorFlow</h3>
+<h4 id="create-a-new-environment">1. Create a new environment:</h4>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>conda create -n tensorflow_env python=3.10 -y
+conda activate tensorflow_env</code></pre></div>
+<h4 id="install-tensorflow-for-macos">2. Install TensorFlow for macOS:</h4>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>conda install -c apple tensorflow-deps
+python -m pip install tensorflow-macos
+python -m pip install tensorflow-metal</code></pre></div>
+<p>Description:</p>
+<ul>
+<li>tensorflow-macos is a version of TensorFlow specially optimized for macOS.</li>
+<li>tensorflow-metal is a plugin for accelerating GPU on M1/M2.</li>
+</ul>
+<h3 id="step-3-test-installation">Step 3: Test installation</h3>
+<p>Run the following Python script to test whether the installation was successful:</p>
+<p><code>import tensorflow as tf</code></p>
+<h2 id="check-if-tensorflow-is-available">Check if TensorFlow is available</h2>
+<div class="sourceCode" id="cb4"><div class="code-block"><div class="code-toolbar"><span>python</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"TensorFlow Version:"</span>, tf.__version__)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Is GPU available:"</span>, tf.config.list_physical_devices(<span class="st">'GPU'</span>))</span></code></pre></div></div>
+<p>If the output is similar to the following, the installation is successful:</p>
+<blockquote>
+<p>TensorFlow Version: 2.x.x Is GPU available: [PhysicalDevice(name=‘/physical_device:GPU:0’, device_type=‘GPU’)]</p>
+</blockquote>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Mac/">#Mac</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=notes" class="toc-topic">Tools and learning</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#delete-existing-conda" data-toc-link="delete-existing-conda">Delete existing conda</a><ol><li><a href="#check-conda-installation-path" data-toc-link="check-conda-installation-path">1. Check Conda installation path</a></li><li><a href="#delete-conda-files" data-toc-link="delete-conda-files">2. Delete Conda files</a></li><li><a href="#delete-conda-configuration-file" data-toc-link="delete-conda-configuration-file">3. Delete Conda configuration file</a></li><li><a href="#check-whether-it-is-completely-deleted" data-toc-link="check-whether-it-is-completely-deleted">4. Check whether it is completely deleted</a></li></ol></li><li><a href="#install-miniforge" data-toc-link="install-miniforge">Install Miniforge</a><ol><li><a href="#step-1-install-miniforge-recommended" data-toc-link="step-1-install-miniforge-recommended">Step 1: Install Miniforge (recommended)</a></li><li><a href="#step-2-create-a-new-environment-and-install-tensorflow" data-toc-link="step-2-create-a-new-environment-and-install-tensorflow">Step 2: Create a new environment and install TensorFlow</a></li><li><a href="#step-3-test-installation" data-toc-link="step-3-test-installation">Step 3: Test installation</a></li></ol></li><li><a href="#check-if-tensorflow-is-available" data-toc-link="check-if-tensorflow-is-available">Check if TensorFlow is available</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-07-17">2025.07.17</time><div class="row-main"><div class="row-meta"><span>Tools and learning</span></div><h3><a href="/en/2025/07/17/125_c%2B%2Btemplate/">c++ template</a></h3><p>I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the…</p></div><span class="row-reading">About 14 min</span></article><article class="post-row compact"><time class="row-date" datetime="2024-11-13">2024.11.13</time><div class="row-main"><div class="row-meta"><span>Tools and learning</span></div><h3><a href="/en/2024/11/13/110_C%2B%2BPrimer/">C++Primer learning</a></h3><p>Learn C++</p></div><span class="row-reading">About 13 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

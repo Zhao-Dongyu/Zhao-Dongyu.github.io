@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>tflite-micro · Zhao Dongyu</title><meta name="description" content="Recently I worked on tflite-micro again. The last time I worked on it was two years ago. At that time, I …"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2023/10/27/91_tflite-micro/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2023/10/27/91_tflite-micro/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="tflite-micro · Zhao Dongyu"><meta property="og:description" content="Recently I worked on tflite-micro again. The last time I worked on it was two years ago. At that time, I …"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2023/10/27/91_tflite-micro/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2023-10-27T17:55:37+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"tflite-micro","description":"Recently I worked on tflite-micro again. The last time I worked on it was two years ago. At that time, I …","datePublished":"2023-10-27T17:55:37+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2023/10/27/91_tflite-micro/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2023/10/27/91_tflite-micro/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2023/10/27/91_tflite-micro/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=hardware">Hardware and edge computing</a></div><h1 data-pagefind-meta="title">tflite-micro</h1><p class="article-deck">Recently I worked on tflite-micro again. The last time I worked on it was two years ago. At that time, I …</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2023-10-27T17:55:37+08:00">2023.10.27</time><span class="byline-divider">/</span><span>About 3 min</span><a class="translation-link" href="/2023/10/27/91_tflite-micro/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>4 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#clone-repository" data-toc-link="clone-repository">Clone repository</a></li><li><a href="#compile-static-library" data-toc-link="compile-static-library">Compile static library</a></li><li><a href="#write-demo-debug" data-toc-link="write-demo-debug">Write demo &amp; debug</a><ol><li><a href="#encountered-a-problem" data-toc-link="encountered-a-problem">Encountered a problem:</a></li><li><a href="#solution" data-toc-link="solution">Solution:</a></li><li><a href="#encountered-a-problem-1" data-toc-link="encountered-a-problem-1">Encountered a problem:</a></li><li><a href="#solution-1" data-toc-link="solution-1">Solution:</a></li><li><a href="#encountered-a-problem-2" data-toc-link="encountered-a-problem-2">Encountered a problem</a></li><li><a href="#solution-2" data-toc-link="solution-2">Solution</a></li><li><a href="#encountered-a-problem-3" data-toc-link="encountered-a-problem-3">Encountered a problem</a></li><li><a href="#solution-3" data-toc-link="solution-3">Solution</a></li></ol></li><li><a href="#further-reduce-library-size" data-toc-link="further-reduce-library-size">Further reduce library size</a></li></ol></nav></details><div class="prose" lang="en"><p>Recently I worked on tflite-micro again. The last time I worked on it was two years ago. At that time, I was just an engineering novice. I encountered a problem and got stuck. This time it was relatively smooth. Let me record the process.</p>
+<span id="more" class="anchor-target"></span>
+<p>Paper: <a href="https://arxiv.org/abs/2010.08678">TensorFlow Lite Micro: Embedded Machine Learning on TinyML Systems</a></p>
+<h2 id="clone-repository">Clone repository</h2>
+<p>In tensorflow’s <a href="https://github.com/tensorflow/tensorflow/tree/master/tensorflow/lite/micro">git</a>, you can see that git has been migrated to a separate <a href="https://github.com/tensorflow/tflite-micro">warehouse</a>.</p>
+<ul>
+<li>As of June 25, 2021, the TFLM codebase has moved to a <a href="https://github.com/tensorflow/tflite-micro">stand-alone github repository</a>.</li>
+</ul>
+<p>So execute the command on ubuntu:</p>
+<p><code>git clone https://github.com/tensorflow/tflite-micro.git</code></p>
+<p>At this time <code>commit 7ac0b662b6402c1fccc8ec8d1db84f0f34dd4a85</code></p>
+<h2 id="compile-static-library">Compile static library</h2>
+<p>Asked for help ChatGPT 4.0:</p>
+<p>“In this https://github.com/tensorflow/tflite-micro, how to compile the static library?”</p>
+<p>In the TensorFlow Lite Micro GitHub repository, you can use the following steps to compile the static library:</p>
+<ol type="1">
+<li>First, you need to clone the repository:</li>
+</ol>
+<p><code>git clone https://github.com/tensorflow/tflite-micro.git</code></p>
+<ol start="2" type="1">
+<li>Enter the cloned warehouse directory:</li>
+</ol>
+<p><code>cd tflite-micro</code></p>
+<ol start="3" type="1">
+<li>Use the make command to compile the static library:</li>
+</ol>
+<p><code>make -f tensorflow/lite/micro/tools/make/Makefile TARGET=&lt;TARGET&gt; TARGET_ARCH=&lt;ARCH&gt; microlite</code></p>
+<p>In the above command, <code>&lt;TARGET&gt;</code> should be replaced with your target platform (such as <code>linux</code>), and <code>&lt;ARCH&gt;</code> should be replaced with your target architecture (such as <code>x86_64</code>). This will generate a static library named <code>libtensorflow-microlite.a</code> in the <code>tensorflow/lite/micro/tools/make/gen/&lt;TARGET&gt;_&lt;ARCH&gt;/lib/</code> directory.</p>
+<p>Note that you may need to modify these steps based on your specific needs and environment. For example, you may need to install additional dependencies or modify the makefile to include the features you need.</p>
+<p>It was great, so I executed the command:</p>
+<p><code>make -f tensorflow/lite/micro/tools/make/Makefile TARGET=linux TARGET_ARCH=x86_64 microlite</code></p>
+<p>Under the <code>make/download/</code> directory, <code>flatbuffers</code>, <code>gemmlowp</code>, <code>kissfft</code>, <code>pigweed</code>, and <code>ruy</code> were downloaded respectively.</p>
+<p>After compilation is completed, the static library file is obtained</p>
+<p><code>ar: creating gen/linux_x86_64_default/lib/libtensorflow-microlite.a</code></p>
+<h2 id="write-demo-debug">Write demo &amp; debug</h2>
+<p>I wrote a small demo based on the helloworld project.</p>
+<h3 id="encountered-a-problem">Encountered a problem:</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Failed to allocate tail memory. Requested: 2760, available 1376, missing: 1384
+Failed to allocate memory for context-&gt;eval_tensors, 2760 bytes required
+Failed starting model allocation.</code></pre></div>
+<h3 id="solution">Solution:</h3>
+<p>Temporarily increase ArenaSize first, and then adjust it back according to actual usage:</p>
+<p><code>constexpr int kTensorArenaSize = 300000;</code></p>
+<h3 id="encountered-a-problem-1">Encountered a problem:</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code> Didn't find op for builtin opcode 'LEAKY_RELU'
+ Failed to get registration from op code LEAKY_RELU
+ 
+ Segmentation fault (core dumped)</code></pre></div>
+<h3 id="solution-1">Solution:</h3>
+<p>Add operator registration <code>TF_LITE_ENSURE_STATUS(op_resolver.AddLeakyRelu());</code></p>
+<h3 id="encountered-a-problem-2">Encountered a problem</h3>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>Couldn't register builtin op #98, resolver size 
+is too small (1).</code></pre></div>
+<h3 id="solution-2">Solution</h3>
+<div class="sourceCode" id="cb4"><div class="code-block"><div class="code-toolbar"><span>cpp</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> HelloWorldOpResolver <span class="op">=</span> tflite<span class="op">::</span>MicroMutableOpResolver<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;;</span></span></code></pre></div></div>
+<p>The 1 here represents the number of registrations, which is sloppy. I should have added a few <code>op_resolver</code> and write them here.</p>
+<h3 id="encountered-a-problem-3">Encountered a problem</h3>
+<p>Once executed to <code>interpreter.input(0)-&gt;data.f[0] = 1.f;</code>, a segfault occurs.</p>
+<h3 id="solution-3">Solution</h3>
+<p><code>CFLAGS = -DTF_LITE_STATIC_MEMORY</code></p>
+<h2 id="further-reduce-library-size">Further reduce library size</h2>
+<p>In order to compress the size, <code>BUILD_TYPE</code> uses <code>release</code> for compilation. During this period, you will encounter problems that <code>MicroPrintf</code> does not support (release_with_logs is OK), just make some comments.</p>
+<p>And compiling <code>-Os</code> can reduce a lot of space occupation.</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/tflite-micro/">#tflite-micro</a><a href="/en/tags/tech/">#tech</a><a href="/en/tags/TinyML/">#TinyML</a><a href="/en/tags/notes/">#notes</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=hardware" class="toc-topic">Hardware and edge computing</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#clone-repository" data-toc-link="clone-repository">Clone repository</a></li><li><a href="#compile-static-library" data-toc-link="compile-static-library">Compile static library</a></li><li><a href="#write-demo-debug" data-toc-link="write-demo-debug">Write demo &amp; debug</a><ol><li><a href="#encountered-a-problem" data-toc-link="encountered-a-problem">Encountered a problem:</a></li><li><a href="#solution" data-toc-link="solution">Solution:</a></li><li><a href="#encountered-a-problem-1" data-toc-link="encountered-a-problem-1">Encountered a problem:</a></li><li><a href="#solution-1" data-toc-link="solution-1">Solution:</a></li><li><a href="#encountered-a-problem-2" data-toc-link="encountered-a-problem-2">Encountered a problem</a></li><li><a href="#solution-2" data-toc-link="solution-2">Solution</a></li><li><a href="#encountered-a-problem-3" data-toc-link="encountered-a-problem-3">Encountered a problem</a></li><li><a href="#solution-3" data-toc-link="solution-3">Solution</a></li></ol></li><li><a href="#further-reduce-library-size" data-toc-link="further-reduce-library-size">Further reduce library size</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2026-11-25">2026.11.25</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2026/11/25/132_DGX_Spark/">Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection</a></h3><p>DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance.</p></div><span class="row-reading">About 6 min</span></article><article class="post-row compact"><time class="row-date" datetime="2024-12-02">2024.12.02</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2024/12/02/114_tensorflow%E5%AE%9E%E7%8E%B0%E9%87%8F%E5%8C%96softmax%E7%AE%97%E5%AD%90/">113_tensorflow implements quantized softmax operator</a></h3><p>I studied the softmax operator that implements int8 quantization in tensorflow.</p></div><span class="row-reading">About 4 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

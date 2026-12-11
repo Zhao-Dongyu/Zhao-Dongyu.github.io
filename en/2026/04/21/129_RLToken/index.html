@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>RLToken practice · Zhao Dongyu</title><meta name="description" content="The core idea of RL Token, Action Chunk RL, and data preparation, exploring how VLA models combine with reinforcement learning."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2026/04/21/129_RLToken/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/04/21/129_RLToken/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="RLToken practice · Zhao Dongyu"><meta property="og:description" content="The core idea of RL Token, Action Chunk RL, and data preparation, exploring how VLA models combine with reinforcement learning."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2026/04/21/129_RLToken/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2026-04-21T09:34:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"RLToken practice","description":"The core idea of RL Token, Action Chunk RL, and data preparation, exploring how VLA models combine with reinforcement learning.","datePublished":"2026-04-21T09:34:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2026/04/21/129_RLToken/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/04/21/129_RLToken/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2026/04/21/129_RLToken/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=embodied">Embodied intelligence</a></div><h1 data-pagefind-meta="title">RLToken practice</h1><p class="article-deck">The core idea of RL Token, Action Chunk RL, and data preparation, exploring how VLA models combine with reinforcement learning.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2026-04-21T09:34:00+08:00">2026.04.21</time><span class="byline-divider">/</span><span>About 6 min</span><a class="translation-link" href="/2026/04/21/129_RLToken/">中文</a></div></header><div class="prose" lang="en"><p><a href="https://www.pi.website/research/rlt">rlt blog</a> <a href="https://www.pi.website/download/rlt.pdf">paper</a></p>
+<p>The VLA (Vision-Language-Action) model can already be used for “universal operation”, but it cannot operate at the last millimeter. For example, the movement slows down, repeated trials are required, and delicate tasks are prone to failure.</p>
+<p>RL is good at optimizing key details, and it is easy to arrive at solutions fine-tuned with reinforcement learning (RL). But RL training has a disadvantage:</p>
+<ul>
+<li>RL training large models → very slow and expensive</li>
+<li>Small model RL → learns quickly but is not smart How can we utilize the generalization ability of VLA and the efficient learning of RL?</li>
+</ul>
+<ol type="1">
+<li><p>“Extract a compressed representation” from VLA, that is, RL token</p></li>
+<li><p>Use a small network to do RL Freeze VLA Training: little actor, little critic Input: RL token and action Output: corrective action</p></li>
+</ol>
+<p>module function VLA provides understanding + initial action RL token provides status representation Actor-Critic does local optimization</p>
+<p>RLT’s core innovation</p>
+<p>Innovation 1: RL Token (the most critical) 👉 “Compressed state representation” specially designed for RL Function: Retain VLA knowledge reduce dimensionality Improve sample efficiency</p>
+<p>Innovation 2: Action Chunk RL 👉 Do RL on the “action segment” instead of single step Benefits: shorten horizon easier to learn</p>
+<p>Innovation 3: Direct optimization actions (not residuals) 👉Actor directly outputs actions instead of: residual noise</p>
+<p>Innovation 4: Use VLA as a “reference strategy” Two key points: (1) Input reference action RL is not a blind guess (2) Add regular constraints Not straying too far from VLA</p>
+<p>essential change From: ❌ RL exploration from scratch becomes: ✅ RL is fine-tuned around “good strategies”</p>
+<p>RLT = giving RL a “smart brain interface”</p>
+<p>Chunk-level RL makes RL more “flexible” (more frequent adjustments) and shortens the time scale (horizon)</p>
+<p>If chunks are not used: 50Hz × 10 seconds = 500 steps It is difficult to send reward back Use chunk: 10 steps for each decision horizon shortened 10 times</p>
+<p>Why use off-policy? Because: Data is expensive Must be reused</p>
+<p>Compressing VLA information using a “bottleneck structure”</p>
+<p>Because the representation for the RL token must retain enough information to enable the decoder to reconstruct the inputs, it acts as a bottleneck.</p>
+<p>RL token must retain important information Otherwise: Can’t be rebuilt big loss ✔ Also low-dimensional 👉 Suitable for RL</p>
+<p>Based on RL token: Learn a little strategy to “fix VLA action”</p>
+<p>It may be easy to pick up a screwdriver, but it’s much harder to align a small screw quickly and accurately. If you want to increase this upper limit, you have to go to RL.</p>
+<blockquote>
+<p>Reinforcement learning (RL) is a natural way to improve such tasks: by trying, observing outcomes, and adjusting, a robot can refine behaviors that are difficult to learn from demonstrations alone. RLT is designed to improve those delicate tasks that require meticulous operation, learned through minutes or hours of real-world experience.</p>
+</blockquote>
+<blockquote>
+<p>RLT adds a special output token that provides a compact interface between the VLA and a lightweight RL policy, allowing the robot to adapt its behavior in just a few hours without fine-tuning the full model.</p>
+</blockquote>
+<p>Implementation method:</p>
+<p>We train the VLA to produce an “RL token” that can then provide a concise summary of the VLA’s internal representations. This RL token is then used as the input into a much smaller model that can be trained with RL in real time.</p>
+<p>The RL token is used by an actor and critic, which are trained with a sample-efficient off-policy RL method.</p>
+<p>RL Token</p>
+<ul>
+<li>a concise summary of the VLA’s internal representations</li>
+<li>Provides a concise summary of VLA internal representation</li>
+</ul>
+<p>RLT first transforms the VLA by adding an encoder-decoder Transformer. This module is trained through a bottleneck structure, which enables it to predict the internal embeddings of the model, resulting in a compressed representation, which we call RL token. This RL token summarizes the information required by the actor (policy) and critic (value function) in reinforcement learning under the current observation. Therefore, even with very small actor and critic networks, learning and improvement can be based on the rich internal representation of the model itself.</p>
+<p>Essentially, large models are used for perception and small models are used for decision-making. RLT = Use a bottleneck Transformer to compress the internal representation of the large model into RL tokens, so that small RL networks can also utilize the capabilities of the large model for learning.</p>
+<p>First, RL policies predict action chunks rather than low-level control actions at each step. This is consistent with the action structure of VLA, allowing the policy to learn temporal motions. Secondly, RL strategies do not make decisions from scratch: The actor receives as input the actions predicted by the VLA, so it learns to “modify the actions of the VLA” rather than replace it entirely. We also add a regularization term (regularization) when updating the policy, so that the policy tends to be close to this reference action (the output of the VLA). This way: When VLA is already performing well, the strategy does not deviate too far Only when critic judges that there is a better solution, it will deviate In order to prevent the early training strategy from directly copying VLA, we introduced reference-action dropout: 👉 Randomly discard reference action input, forcing the actor to learn to generate actions independently Finally, we can also add human interventions directly to RL updates: When the robot gets stuck or makes a mistake, human corrections can be incorporated into the training to further improve the strategy. These designs make online RL a general method (recipe) that can be directly connected to any pre-trained VLA without the need for complex engineering for specific tasks.</p>
+<p>RL How to use VLA? VLA → gives initial action RL actor → “fine-tune” on this basis</p>
+<p>Why use action chunk? Low-level control: learn every step (difficult, lots of data) Chunk: learn a group of actions together (efficient)</p>
+<p>How to control exploration</p>
+<ul>
+<li><p>Reference action input (VLA action)</p></li>
+<li><p>Regular constraints (stay close)</p></li>
+<li><p>critic decides when to deviate</p>
+<p>Trust VLA by default Only change if it’s better</p></li>
+</ul>
+<p>The meaning of reference-action dropout Prevent actor = copy(VLA) Force actor = able to make independent decisions</p>
+<p>role of human intervention 👉 Equivalent to: Online error correction Human feedback → go directly to RL Similar to: imitation learning + RL hybrid</p>
+<p>Let RL not learn from scratch, but “safely fine-tune” on the basis of VLA to complete adaptation with minimal data.</p>
+<p>👉 What actually outputs the action is: RL actor (in the inference phase) 👉 VLA provides “transcendental action + representation ability” 👉 RL token is just a “state compression representation” for actor/critic</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>Observation (image/state)
+  ↓
+VLA → Generate:
+      1️⃣ Internal embedding
+      2️⃣ An initial action (reference action)
+  ↓
+RL token (compressed embedding)
+  ↓
+RL actor (input: RL token + VLA action)
+  ↓
+final action (execution)</code></pre></div>
+<p>Download <a href="https://modelscope.cn/datasets/agibot_world/GenieSim3.0-Dataset/tree/master/dataset/pick_block_color/g1">dataset</a></p>
+<div class="code-block"><div class="code-toolbar"><span>shell</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="shell"><code>modelscope download \
+  --dataset agibot_world/GenieSim3.0-Dataset \
+  --local_dir /home/x/dataset \
+  --include "dataset/pick_block_color/g1/*"</code></pre></div>
+<p>Volume compressed package (<code>pick_block_color_g1.tar.gz.*</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Volume</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pick_block_color_g1.tar.gz.000</code></td>
+<td style="text-align: right;">37.58 GB</td>
+</tr>
+<tr>
+<td><code>pick_block_color_g1.tar.gz.001</code></td>
+<td style="text-align: right;">37.58 GB</td>
+</tr>
+<tr>
+<td><code>pick_block_color_g1.tar.gz.002</code></td>
+<td style="text-align: right;">37.58 GB</td>
+</tr>
+<tr>
+<td><code>pick_block_color_g1.tar.gz.003</code></td>
+<td style="text-align: right;">36.98 GB</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>≈149.72 GB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>git clone https://github.com/huggingface/lerobot.git git switch -c feat/RL-token –track origin/feat/RL-token</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a><a href="/en/tags/VLA/">#VLA</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=embodied" class="toc-topic">Embodied intelligence</a><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2026-08-31">2026.08.31</time><div class="row-main"><div class="row-meta"><span>Embodied intelligence</span></div><h3><a href="/en/2026/08/31/131_Cosmos3/">Cosmos3 learning and practice</a></h3><p>From Cosmos3 principles to Astribot data adaptation, training, and real-robot tests, including deployment performance and action stability.</p></div><span class="row-reading">About 25 min</span></article><article class="post-row compact"><time class="row-date" datetime="2026-01-28">2026.01.28</time><div class="row-main"><div class="row-meta"><span>Embodied intelligence</span></div><h3><a href="/en/2026/01/28/128_Pi_model/">π model practice and structural analysis</a></h3><p>From model structure and vision-language modules to action generation, covering π simulation, real-robot deployment, and acceleration.</p></div><span class="row-reading">About 27 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

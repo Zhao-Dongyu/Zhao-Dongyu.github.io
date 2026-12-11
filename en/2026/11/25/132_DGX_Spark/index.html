@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection · Zhao Dongyu</title><meta name="description" content="DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance."><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2026/11/25/132_DGX_Spark/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/11/25/132_DGX_Spark/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection · Zhao Dongyu"><meta property="og:description" content="DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance."><meta property="og:url" content="https://zhao-dongyu.github.io/en/2026/11/25/132_DGX_Spark/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2026-11-25T18:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection","description":"DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance.","datePublished":"2026-11-25T18:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2026/11/25/132_DGX_Spark/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2026/11/25/132_DGX_Spark/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2026/11/25/132_DGX_Spark/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=hardware">Hardware and edge computing</a></div><h1 data-pagefind-meta="title">Getting started with DGX Spark: Unboxing, Dashboard and dual-machine interconnection</h1><p class="article-deck">DGX Spark setup, Dashboard, dual-machine connection, and notes on unified memory and compute performance.</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2026-11-25T18:00:00+08:00">2026.11.25</time><span class="byline-divider">/</span><span>About 6 min</span><a class="translation-link" href="/2026/11/25/132_DGX_Spark/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>6 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#directory" data-toc-link="directory">Directory</a></li><li><a href="#device-2" data-toc-link="device-2">1. Device</a></li><li><a href="#setup-2" data-toc-link="setup-2">2. Setup</a></li><li><a href="#cluster-2" data-toc-link="cluster-2">3. Cluster</a></li><li><a href="#reflection-2" data-toc-link="reflection-2">4. Reflection</a></li><li><a href="#references-2" data-toc-link="references-2">5. References</a></li></ol></nav></details><div class="prose" lang="en"><p>I recently got a <code>NVIDIA DGX Spark</code>, a small console that costs about 47,000. This is the first time I have used it. It is positioned as a desktop-level “personal AI supercomputer”: - Body approximately 150×150×50.5 mm - Core is GB10 Grace Blackwell - Official nominal about 1 PFLOPS (sparse FP4) - With 128 GB CPU/GPU unified memory.</p>
+<p>Here I would like to share the startup configuration, dual-machine interconnection scheme, and the overall experience after getting started. Like the Thor I used last time, it is a unified large memory route, but Spark is more of a desktop development box.</p>
+<p>Official entrance: <a href="https://docs.nvidia.com/dgx/dgx-spark/">DGX Spark User Guide</a>. In addition, this review of <a href="https://huggingface.co/blog/exolabs/the-dgx-spark-handbook">The DGX Spark Handbook</a> is very well written and worth reading.</p>
+<span id="more" class="anchor-target"></span>
+<h2 id="directory">Directory</h2>
+<ol type="1">
+<li><a href="#device">Device</a></li>
+<li><a href="#setup">Setup</a></li>
+<li><a href="#cluster">Cluster</a></li>
+<li><a href="#reflection">Reflection</a></li>
+<li><a href="#references">References</a></li>
+</ol>
+<p><a id="device"></a></p>
+<h2 id="device-2">1. Device</h2>
+<p>Write down the hardware and system information first for easy comparison later.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Projects</th>
+<th>Information</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device Model</td>
+<td>NVIDIA DGX Spark</td>
+</tr>
+<tr>
+<td>Device name</td>
+<td><code>spark-13ae</code></td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>10-core Cortex-X925 + 10-core Cortex-A725</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>NVIDIA GB10 (written as Tegra NVIDIA GB10 in system details)</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>128 GB Unified Memory</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>4.1 TB</td>
+</tr>
+<tr>
+<td>System</td>
+<td>Ubuntu 24.04.3 LTS, kernel <code>6.11.0-1016-nvidia</code></td>
+</tr>
+<tr>
+<td>Driver</td>
+<td>The CUDA Version in <code>580.95.05</code> and <code>nvidia-smi</code> is <code>13.0</code></td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td><code>5.36_0ACUM028</code></td>
+</tr>
+<tr>
+<td>Desktop</td>
+<td>GNOME 46, X11</td>
+</tr>
+</tbody>
+</table></div>
+<p>Spark is different from ordinary desktop GPUs: Grace CPU + Blackwell series GPU share about 128 GB of unified memory, and there is no separate GPU memory stick. This point will be encountered immediately when looking at <code>nvidia-smi</code> later.</p>
+<p><a id="setup"></a></p>
+<h2 id="setup-2">2. Setup</h2>
+<p>After booting, follow the initialization wizard, create a local account (username <code>x</code>), connect to the wireless network, and then start the system update. This update took about half an hour.</p>
+<figure>
+<img src="/images/132/01_setup_update.jpg" alt="DGX Spark chassis and the system update screen on first boot" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">DGX Spark chassis and the system update screen on first boot</figcaption>
+</figure>
+<p><em>The fuselage and “Updating Your DGX Spark” progress interface. </em></p>
+<p>I have to say, this body is really beautiful!</p>
+<p>After the update, I ran a familiar check:</p>
+<div class="sourceCode" id="cb1"><div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nvidia-smi</span></span></code></pre></div></div>
+<p>You can see a <code>NVIDIA GB10</code>, driving <code>580.95.05</code>. At that time, the temperature was about 41°C, and the utilization rate was very low. It was mainly used by desktop processes.</p>
+<figure>
+<img src="/images/132/02_nvidia_smi.png" alt="nvidia-smi output" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">nvidia-smi output</figcaption>
+</figure>
+<p>There is an easily misunderstood point here: <code>Memory-Usage</code> displays <code>Not Supported</code>. It’s not that the driver is broken, but that there is no independent GPU frame buffer under the unified memory architecture. The official also wrote that this is expected behavior. See <a href="https://docs.nvidia.com/dgx/dgx-spark/known-issues.html#nvidia-smi-reports-memory-usage-not-supported">NVIDIA Notes</a> for details. I have encountered the same phenomenon when using Thor before, but Thor belongs to Jetson, and you can use <a href="https://github.com/rbonghi/jetson_stats">jtop</a> to clearly see the memory and computing power usage. Spark is not in the Jetson series and cannot be installed with this set of tools. We have to find other ways to monitor - the DGX Dashboard behind is one of them.</p>
+<p>Then open <a href="http://localhost:11000">DGX Dashboard</a> in the local browser. Memory, GPU utilization, and JupyterLab entry are all here.</p>
+<figure>
+<img src="/images/132/03_dgx_dashboard.png" alt="DGX Dashboard" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">DGX Dashboard</figcaption>
+</figure>
+<p><em>Dashboard home page. </em></p>
+<p>When you need to access from a laptop, you need to use NVIDIA Sync, or create an SSH tunnel yourself - <code>localhost:11000</code> only works with Spark native browsers.</p>
+<p>Finally, I took a look at the overview and details in the system settings and kept the environment at that time:</p>
+<figure>
+<img src="/images/132/04_system_overview.png" alt="System overview" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">System overview</figcaption>
+</figure>
+<p><em><code>spark-13ae</code>, Ubuntu 24.04.3 LTS, 128 GiB / 4.1 TB. </em></p>
+<figure>
+<img src="/images/132/05_system_details.png" alt="System details" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">System details</figcaption>
+</figure>
+<p><em>Firmware, kernel and desktop information. </em></p>
+<p><a id="cluster"></a></p>
+<h2 id="cluster-2">3. Cluster</h2>
+<p>After running it on a single machine, I am more concerned about whether two Sparks can be directly connected to form a small cluster. NVIDIA has a ready-made <a href="https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices">Multi-machine interconnection guide</a>, and the plan is organized as follows according to the document.</p>
+<ul>
+<li>Two machines are still two independent hosts, each with its own OS, CPU and GPU</li>
+<li>Each <code>nvidia-smi</code> still only sees the card of its own machine</li>
+<li>The nominal memory can be understood as 128 GB × 2 = 256 GB, but it will not automatically become a continuous 256 GB video memory</li>
+<li>Whether it can really be full depends on whether the framework supports cross-node and NCCL communication overhead</li>
+</ul>
+<p>In terms of hardware, two Sparks use a QSFP112 DAC to directly connect to ConnectX-7, 200GbE/RoCE, without a switch. The ports should be aligned: Port 0 to Port 0, or Port 1 to Port 1. For the official dual-machine solution, one cable is enough, and the second cable will not improve performance.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Project</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equipment</td>
+<td>2 DGX Spark</td>
+</tr>
+<tr>
+<td>Network Card</td>
+<td>Per ConnectX-7</td>
+</tr>
+<tr>
+<td>Cables</td>
+<td>1 compatible QSFP112 DAC</td>
+</tr>
+<tr>
+<td>Link</td>
+<td>200GbE, theoretically about 25 GB/s (not equal to actual measurement at the application layer)</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img src="/images/132/06_dual_node.png" alt="Two-node connection diagram" loading="lazy" decoding="async">
+<figcaption aria-hidden="true">Two-node connection diagram</figcaption>
+</figure>
+<p><em>The dotted line is the LAN management connection and the solid line is the high-speed direct connection. </em></p>
+<p>On the software side, prepare to use NVIDIA Sync’s Cluster Assistant: connect the two machines to the same LAN, connect the high-speed cable, add devices to Sync, build a cluster, and then handle SSH and link checks. Then press <a href="https://build.nvidia.com/spark/nccl">NCCL Guide</a> to test cross-node communication before performing real training or inference tasks. For details, refer to <a href="https://build.nvidia.com/spark/connect-multiple-sparks/beginner">Sync Cluster Configuration Guide</a>.</p>
+<p><a id="reflection"></a></p>
+<h2 id="reflection-2">4. Reflection</h2>
+<p>Unified memory will break some desktop GPU habits. When you see <code>Memory-Usage: Not Supported</code>, you should look at the system memory curve on the Dashboard and how much the tasks actually occupy, rather than copying the previous way of reading <code>nvidia-smi</code>.</p>
+<p>Dual-machine is not “doubled by plugging in the line”. It’s still two CUDA devices; 256 GB is more like two resources than one big block of video memory. Cross-node benefits depend on parallel strategies and actual communication measurements.</p>
+<p>Compare the performance of several machines currently used:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 15%">
+<col style="width: 18%">
+<col style="width: 15%">
+<col style="width: 16%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>A100</th>
+<th>RTX 5090</th>
+<th>H20</th>
+<th>Thor</th>
+<th><strong>Spark</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP16</td>
+<td>312 TFLOPS</td>
+<td>209.5 TFLOPS</td>
+<td>148 TFLOPS</td>
+<td>~258 TFLOPS</td>
+<td><strong>~125 TFLOPS</strong></td>
+</tr>
+<tr>
+<td>FP8/INT8</td>
+<td>624 TOPS</td>
+<td>419 TFLOPS</td>
+<td>296 TFLOPS</td>
+<td>517 TFLOPS</td>
+<td><strong>~250 TFLOPS</strong></td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>2039 GB/s</td>
+<td>1792 GB/s</td>
+<td>4000 GB/s</td>
+<td>273 GB/s</td>
+<td><strong>273 GB/s</strong></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>80 GB</td>
+<td>32 GB</td>
+<td>96 GB</td>
+<td>128 GB</td>
+<td><strong>128 GB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> The FP16 / FP8 of Spark in the table are estimated values. They are not directly given in the manual and I have not measured them yet; they should be generally reliable.</p>
+<p>Derivation logic (reverse from official sparse FP4 peak):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Accuracy</th>
+<th style="text-align: right;">Peak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP4 sparse</td>
+<td style="text-align: right;">1 PFLOPS (official)</td>
+</tr>
+<tr>
+<td>FP4 dense</td>
+<td style="text-align: right;">~500 TFLOPS</td>
+</tr>
+<tr>
+<td>FP8 dense</td>
+<td style="text-align: right;">~250 TFLOPS</td>
+</tr>
+<tr>
+<td>FP16 dense</td>
+<td style="text-align: right;">~125 TFLOPS</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
+<p>This 273 GB/s bandwidth makes me feel really embarrassed. The computing power is only half that of Thor, which is even more useless. Even if it can run sparse large language models, in this era where more emphasis is placed on effects rather than landing products, I am more inclined to use 5090 and servers. Its graphics memory is certainly a big advantage, but its computing power can’t keep up, which still makes me feel like it’s a Rolls-Royce that needs to be pedaled.</p>
+<p><a id="references"></a></p>
+<h2 id="references-2">5. References</h2>
+<ul>
+<li><a href="https://docs.nvidia.com/dgx/dgx-spark/">DGX Spark User Guide</a></li>
+<li><a href="https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html">ConnectX-7 Network, Port Mapping and Compatible Cables</a></li>
+<li><a href="https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices">Dual machine wiring guide</a></li>
+<li><a href="https://build.nvidia.com/spark/connect-multiple-sparks/beginner">NVIDIA Sync Cluster Configuration Guide</a></li>
+<li><a href="https://build.nvidia.com/spark/nccl">NCCL Multi-node GPU Communication Guide</a></li>
+<li><a href="https://docs.nvidia.com/dgx/dgx-spark/dgx-dashboard.html">DGX Dashboard Documentation</a></li>
+<li><a href="https://docs.nvidia.com/dgx/dgx-spark/known-issues.html#nvidia-smi-reports-memory-usage-not-supported">Memory-Usage Not Supported Description</a></li>
+</ul>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a><a href="/en/tags/NVIDIA/">#NVIDIA</a><a href="/en/tags/DGX-Spark/">#DGX Spark</a><a href="/en/tags/Cluster/">#Cluster</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=hardware" class="toc-topic">Hardware and edge computing</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#directory" data-toc-link="directory">Directory</a></li><li><a href="#device-2" data-toc-link="device-2">1. Device</a></li><li><a href="#setup-2" data-toc-link="setup-2">2. Setup</a></li><li><a href="#cluster-2" data-toc-link="cluster-2">3. Cluster</a></li><li><a href="#reflection-2" data-toc-link="reflection-2">4. Reflection</a></li><li><a href="#references-2" data-toc-link="references-2">5. References</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2024-12-02">2024.12.02</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2024/12/02/114_tensorflow%E5%AE%9E%E7%8E%B0%E9%87%8F%E5%8C%96softmax%E7%AE%97%E5%AD%90/">113_tensorflow implements quantized softmax operator</a></h3><p>I studied the softmax operator that implements int8 quantization in tensorflow.</p></div><span class="row-reading">About 4 min</span></article><article class="post-row compact"><time class="row-date" datetime="2024-11-14">2024.11.14</time><div class="row-main"><div class="row-meta"><span>Hardware and edge computing</span></div><h3><a href="/en/2024/11/14/111_%E6%A0%91%E8%8E%93%E6%B4%BE%E5%AE%9E%E9%AA%8C/">Raspberry Pi Zero Experiment</a></h3><p>Do some experiments on Raspberry Pi zero w, and record the overall process here.</p></div><span class="row-reading">About 12 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

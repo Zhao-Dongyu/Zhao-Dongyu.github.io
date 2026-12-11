@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>triton · Zhao Dongyu</title><meta name="description" content="In fact, recently I have been thinking about settling down the previous work on the reasoning framework a…"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2024/11/14/112_triton/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/14/112_triton/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="triton · Zhao Dongyu"><meta property="og:description" content="In fact, recently I have been thinking about settling down the previous work on the reasoning framework a…"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2024/11/14/112_triton/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-11-14T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"triton","description":"In fact, recently I have been thinking about settling down the previous work on the reasoning framework a…","datePublished":"2024-11-14T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2024/11/14/112_triton/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/11/14/112_triton/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2024/11/14/112_triton/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">triton</h1><p class="article-deck">In fact, recently I have been thinking about settling down the previous work on the reasoning framework a…</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-11-14T00:00:00+08:00">2024.11.14</time><span class="byline-divider">/</span><span>About 7 min</span><a class="translation-link" href="/2024/11/14/112_triton/">中文</a></div></header><div class="prose" lang="en"><p>In fact, recently I have been thinking about settling down the previous work on the reasoning framework and publishing a paper. Today, Mr.&nbsp;Ding taught me not to work behind closed doors, not to be limited to the reasoning framework, and to look at other people’s engineering studies and learn things like triton, TVM, and mlc-llm. Very useful.</p>
+<p>Listen to others and eat enough. Start learning <a href="https://github.com/triton-lang/triton">triton</a></p>
+<span id="more" class="anchor-target"></span>
+<p><a href="https://openai.com/index/triton/">Official website</a> <a href="https://zhuanlan.zhihu.com/p/719703418">Translation</a></p>
+<p>Triton is a Python-like open source programming language that enables researchers without CUDA experience to write efficient GPU code—most of the time comparable to code that experts can write.</p>
+<p>Other frameworks are too verbose, lack flexibility or generate code noticeably slower than Triton’s hand-tuned baselines.</p>
+<ul>
+<li>Existing DSLs are significantly slower in flexibility and (for the same algorithm) speed than the best hand-written computing kernels available in libraries like cuBLAS, cuDNN or TensorRT.</li>
+<li>Existing DSLs such as polyhedral machinery (Tiramisu/Tensor Comprehensions), scheduling languages ​​(Halide, TVM), etc. still have room for improvement in efficiency.</li>
+</ul>
+<p>The architecture of modern GPUs can be roughly divided into three major components—DRAM, SRAM and ALUs—each of which must be considered when optimizing CUDA code:</p>
+<ul>
+<li><p>Memory transfers from DRAM must be coalesced into large transactions to leverage the large bus width of modern memory interfaces.</p></li>
+<li><p>Data must be manually stashed to SRAM prior to being re-used, and managed so as to minimize shared memory bank conflicts upon retrieval.</p></li>
+<li><p>Computations must be partitioned and scheduled carefully, both across and within Streaming Multiprocessors (SMs), so as to promote instruction/thread-level parallelism and leverage special-purpose ALUs (e.g., tensor cores).</p></li>
+</ul>
+<p>That is</p>
+<ul>
+<li>Memory Coalescing</li>
+<li>Avoid Bank Conflict (Avoiding Shared Memory Bank Conflicts)</li>
+<li>Maximizing Computational Efficiency</li>
+</ul>
+<p><img src="/images/112/gpu-architecture.svg" width="80%" loading="lazy" decoding="async" alt="Article image"> Triton simplifies the low-level optimization of CUDA programming and reduces developers’ burden through automation, but at the same time retains some high-level algorithm decisions, such as SM task scheduling and tiling strategies, for developers to flexibly adjust. This design not only improves programming efficiency but also ensures applicability to complex algorithms.</p>
+<p>Triton exposes intra-instance parallelism through operations on blocks (small arrays with dimensions that are powers of two), rather than a single-instruction, multi-threaded (SIMT) execution model. By doing so, Triton effectively abstracts all issues related to concurrency within CUDA thread blocks (e.g., memory coalescing, shared memory synchronization/conflicts, tensor core scheduling).</p>
+<p>In standard CUDA implementations, Softmax normalization requires explicit management of synchronization between threads (e.g., multiple threads computing exponential values ​​and sums for the same row in parallel). Triton avoids the complexity of thread synchronization by dividing computing tasks into one line per kernel, greatly reducing the difficulty of code implementation while maintaining high performance.</p>
+<p><strong>The bottom line here is not that Triton is inherently better, but that it simplifies the development of specialized kernels that can be much faster than those found in general-purpose libraries.</strong></p>
+<p>The good performance of Triton comes from a modular system architecture centered around Triton-IR, an LLVM-based intermediate representation in which multi-dimensional blocks of values are first-class citizens.</p>
+<p>In short, The core idea of Triton is that a block-based programming paradigm can facilitate the construction of high-performance computing cores for neural networks. CUDA programming belongs to the traditional “single program, multiple data” GPU execution model, programming at the fine granularity of threads, while Triton is programmed at the fine granularity of blocks.</p>
+<p>Follow the tutorial: https://triton-lang.org/main/getting-started/tutorials/index.html</p>
+<p><a href="https://blog.csdn.net/kebijuelun/article/details/136343258">OpenAI Triton introductory tutorial</a></p>
+<p>triton is calculated block by block in the loop. A key advantage of this approach is that it results in a block-structured iteration space that provides programmers with more flexibility in implementing sparse operations than existing DSLs, while allowing the compiler to aggressively optimize for data locality and parallelism.</p>
+<p>##triton.jit</p>
+<p>triton.jit is a decorator in the Triton framework that is used to JIT (just in time) compile Python functions into high-performance GPU kernels.</p>
+<ol type="1">
+<li><p>JIT compilation:</p>
+<ul>
+<li>Compile the decorated function into GPU kernel code using the Triton compiler.</li>
+<li>The compiled kernel runs on the GPU, leveraging the parallel computing capabilities of the GPU to achieve high performance.</li>
+</ul></li>
+<li><p>Implicit conversion:</p>
+<ul>
+<li>When calling a function compiled with triton.jit, the incoming parameters will be automatically converted to pointers if they have the .data_ptr() method (such as PyTorch tensor) and the .dtype attribute.</li>
+<li>This makes interacting with tensors from frameworks like PyTorch more convenient.</li>
+</ul></li>
+<li><p>Restricted environment:</p></li>
+</ol>
+<ul>
+<li>JIT compiled functions run on the GPU and do not have direct access to normal Python objects or the standard library.
+<ul>
+<li>Only the following resources can be used:</li>
+<li>Python’s basic types (such as int, float).</li>
+<li>Built-in functions in the Triton package.</li>
+<li>Parameters of the function.</li>
+<li>Other functions compiled by JIT.</li>
+</ul></li>
+</ul>
+<p>##triton.autotune</p>
+<p>triton.autotune is a decorator that adds automatic tuning functionality to functions compiled with triton.jit. It evaluates multiple configurations (configs) and selects the optimal kernel configuration for optimal performance.</p>
+<p>Core functions</p>
+<ol type="1">
+<li>Automatic configuration selection:
+<ul>
+<li>Provide multiple candidate configurations (configs), and triton.autotune will automatically evaluate the performance of these configurations.</li>
+<li>Suitable for high-performance computing on GPU, capable of dynamically adjusting key parameters such as block size (such as BLOCK_SIZE), number of threads, etc.</li>
+</ul></li>
+<li>Dynamically adapt to input:
+<ul>
+<li>Specified through the key parameter, when the input parameters change, the performance of the configuration is re-evaluated.</li>
+</ul></li>
+<li>Security optimization:
+<ul>
+<li>Ensure no side effects from multiple kernel calls via reset_to_zero and restore_value.</li>
+</ul></li>
+<li>Performance output:
+<ul>
+<li>If you set the environment variable TRITON_PRINT_AUTOTUNING=1, Triton will print the log of the tuning process, including time consumption and optimal configuration.</li>
+</ul></li>
+</ol>
+<p>##triton.heuristics</p>
+<p>triton.heuristics is a decorator provided by Triton, used to dynamically calculate the value of meta-parameter. This is useful for:</p>
+<ol type="1">
+<li><p>Autotuning is expensive: In some cases, full autotuning using triton.autotune can be very time-consuming.</p></li>
+<li><p>Automatic tuning is not available: In some cases, input characteristics make automatic tuning unavailable.</p></li>
+<li><p>Dynamically calculate meta-parameter:</p>
+<ul>
+<li>Dynamically derive meta-parameters in the kernel based on input parameters.</li>
+<li>Avoid hard coding or tedious manual configuration.</li>
+<li>For example: dynamically set block size BLOCK_SIZE based on tensor size.</li>
+</ul></li>
+<li><p>Replace partial automatic tuning:</p>
+<ul>
+<li>Compared with triton.autotune’s multiple configuration tests, triton.heuristics directly generates optimal or suboptimal meta-parameter values through calculation.</li>
+</ul></li>
+</ol>
+<p>Mainly look at the code <code>Matrix Multiplication</code>:</p>
+<p>Implement a high-performance FP16 matrix multiplication core with performance comparable to NVIDIA’s cuBLAS or AMD’s rocBLAS. These libraries are optimized matrix manipulation libraries provided by hardware vendors, but they are usually closed source and difficult to customize. With this tutorial, users can learn how to implement high-performance matrix multiplication on their own while being able to easily extend or adapt it to suit special needs, such as custom operations in deep learning.</p>
+<h2 id="key-learning-points">Key learning points</h2>
+<ol type="1">
+<li>Block-level Matrix Multiplications:
+<ul>
+<li>Improve performance and memory utilization by dividing the matrix into small blocks and operating on a block-by-block basis.</li>
+<li>This blocking operation can significantly improve the computing efficiency of the GPU.</li>
+</ul></li>
+<li>Multi-dimensional Pointer Arithmetic:
+<ul>
+<li>Learn how to access sub-blocks in a matrix through pointer arithmetic.</li>
+</ul></li>
+</ol>
+<ul>
+<li>For row-major stored matrices, complex pointer offsets are required to calculate the position of each block.</li>
+</ul>
+<ol start="3" type="1">
+<li>Program Re-ordering for Improved L2 Cache Hit Rate:
+<ul>
+<li>By changing the execution order of program blocks (such as column-first or grouped execution), the L2 cache hit rate can be improved.</li>
+<li>This optimization reduces the number of times data is loaded from global memory, significantly improving performance.</li>
+</ul></li>
+<li>Automatic Performance Tuning:
+<ul>
+<li>Use the automatic tuning tools provided by Triton to select the best parameters (such as block size, number of parallel threads, etc.) for a specific hardware configuration.</li>
+<li>Automatic tuning allows code to achieve near-optimal performance on different hardware platforms.</li>
+</ul></li>
+</ol>
+<p>The functions that can be used in <a href="https://triton-lang.org/main/python-api/triton.language.html">triton.language</a> are some basic ones, which are enough and there is almost no learning cost.</p>
+<p>Advantages of Triton: Can directly control SRAM (onchip, shared memory) and HBM (global memory) GPU memory</p>
+<p>If there is something wrong with learning, let’s learn LLVM first.</p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/LLM/">#LLM</a><a href="/en/tags/HPC/">#HPC</a><a href="/en/tags/Tech/">#Tech</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/01/126_Acceleration_on_RTX4090/">Accelerate on RTX4090</a></h3><p>Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p></div><span class="row-reading">About 17 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>c++ template · Zhao Dongyu</title><meta name="description" content="I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the…"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2025/07/17/125_c++template/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/07/17/125_c%2B%2Btemplate/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="c++ template · Zhao Dongyu"><meta property="og:description" content="I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the…"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2025/07/17/125_c++template/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2025-07-17T09:09:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"c++ template","description":"I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the…","datePublished":"2025-07-17T09:09:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2025/07/17/125_c%2B%2Btemplate/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2025/07/17/125_c%2B%2Btemplate/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2025/07/17/125_c%2B%2Btemplate/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=notes">Tools and learning</a></div><h1 data-pagefind-meta="title">c++ template</h1><p class="article-deck">I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the…</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2025-07-17T09:09:00+08:00">2025.07.17</time><span class="byline-divider">/</span><span>About 14 min</span><a class="translation-link" href="/2025/07/17/125_c%2B%2Btemplate/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>4 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#seeing-flowers-in-the-smoke-understanding-c-templates-in-a-true-sense" data-toc-link="seeing-flowers-in-the-smoke-understanding-c-templates-in-a-true-sense">Seeing flowers in the smoke: understanding C++ templates in a true sense</a><ol><li><a href="#code-generation" data-toc-link="code-generation">Code Generation</a></li></ol></li><li><a href="#try-your-skills-templates-in-c" data-toc-link="try-your-skills-templates-in-c">Try your skills Templates in C++</a><ol><li><a href="#templates-vs-function-overloading" data-toc-link="templates-vs-function-overloading">Templates vs Function Overloading</a></li></ol></li><li><a href="#c-templates---the-complete-guide-2nd-edition" data-toc-link="c-templates---the-complete-guide-2nd-edition">C++ Templates - The Complete Guide, 2nd Edition</a><ol><li><a href="#chapter-1-function-templates" data-toc-link="chapter-1-function-templates">Chapter 1 Function Templates</a></li><li><a href="#chapter-2-class-templates" data-toc-link="chapter-2-class-templates">Chapter 2 Class Templates</a></li><li><a href="#chapter-3-non-type-template-parameters" data-toc-link="chapter-3-non-type-template-parameters">Chapter 3 Non-type template parameters</a></li><li><a href="#chapter-4-variable-parameter-template" data-toc-link="chapter-4-variable-parameter-template">Chapter 4 Variable Parameter Template</a></li><li><a href="#chapter-5-basic-skills" data-toc-link="chapter-5-basic-skills">Chapter 5 Basic Skills</a></li><li><a href="#chapter-6-move-semantics-and-enable_if" data-toc-link="chapter-6-move-semantics-and-enable_if">Chapter 6 Move Semantics and enable_if&lt;&gt;</a></li><li><a href="#chapter-7-pass-by-value-or-pass-by-reference" data-toc-link="chapter-7-pass-by-value-or-pass-by-reference">Chapter 7 Pass by value or pass by reference?</a></li><li><a href="#chapter-8-compile-time-programming" data-toc-link="chapter-8-compile-time-programming">Chapter 8 Compile Time Programming</a></li><li><a href="#chapter-9-using-templates-in-practice" data-toc-link="chapter-9-using-templates-in-practice">Chapter 9 Using Templates in Practice</a></li><li><a href="#chapter-10-basic-template-terminology" data-toc-link="chapter-10-basic-template-terminology">Chapter 10 Basic Template Terminology</a></li><li><a href="#chapter-23-metaprogramming" data-toc-link="chapter-23-metaprogramming">Chapter 23 Metaprogramming</a></li></ol></li><li><a href="#thriving-in-a-changing-world-c-20062020" data-toc-link="thriving-in-a-changing-world-c-20062020">Thriving in a changing world: C+‍+ 2006–2020</a></li></ol></nav></details><div class="prose" lang="en"><p>I learned C++ templates entirely because of Nvidia. I watched an Nvidia video before, which mentioned the need to learn C++ knowledge; I recently used a lot of C++ templates when learning cutlass; I saw someone on Zhihu saying that I felt refreshed after watching C++ Templates - The Complete Guide, 2nd Edition, and I was amazed that such an operation could be done. So, C++ template, start!</p>
+<span id="more" class="anchor-target"></span>
+<h2 id="seeing-flowers-in-the-smoke-understanding-c-templates-in-a-true-sense"><a href="https://zhuanlan.zhihu.com/p/655902377">Seeing flowers in the smoke: understanding C++ templates in a true sense</a></h2>
+<p>The interesting article I read is very interesting!</p>
+<p>Four themes:</p>
+<ul>
+<li>Code Generation</li>
+<li>TMP (Template meta programming) -Type Constraint - Through requires we can prevent the propagation of compilation errors
+<ul>
+<li>Compile-time Computing
+<ul>
+<li>C++ allows the constexpr keyword to be modified directly in front of a function. Indicates that this function can be called either during runtime or during compilation, and the content of the function itself requires almost no changes. In this way, we can directly reuse the runtime code into the compile time. -Type Manipulation</li>
+<li>In C++, types are not first-class citizens and can only be used as template parameters. When it comes to type-related calculations, we have to write cumbersome template metacode.</li>
+</ul></li>
+</ul></li>
+</ul>
+<p>The original intention of template design was not to realize the latter three functions, but in the end these functions were realized through some strange tricks. The code is also relatively obscure to write, so it is generally called metaprogramming.</p>
+<h3 id="code-generation">Code Generation</h3>
+<p>Before adding templates, we could only simulate generics through macros.</p>
+<div class="sourceCode" id="cb1"><div class="code-block"><div class="code-toolbar"><span>cpp</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define add</span><span class="op">(</span>T<span class="op">)</span><span class="pp"> </span>_ADD_IMPL_<span class="op">##</span>T</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ADD_IMPL</span><span class="op">(</span>T<span class="op">)</span><span class="pp">        </span><span class="op">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span>T<span class="pp"> </span>add<span class="op">(</span>T<span class="op">)(</span>T<span class="pp"> </span>a<span class="op">,</span><span class="pp"> </span>T<span class="pp"> </span>b<span class="op">)</span><span class="pp"> </span><span class="op">{</span><span class="pp">   </span><span class="op">\</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="cf">return</span><span class="pp"> </span>a<span class="pp"> </span><span class="op">+</span><span class="pp"> </span>b<span class="op">;</span><span class="pp">      </span><span class="op">\</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ADD_IMPL<span class="op">(</span><span class="dt">int</span><span class="op">);</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ADD_IMPL<span class="op">(</span><span class="dt">float</span><span class="op">);</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="dt">int</span><span class="op">)(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="dt">float</span><span class="op">)(</span><span class="fl">1.0</span><span class="bu">f</span><span class="op">,</span> <span class="fl">2.0</span><span class="bu">f</span><span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<blockquote>
+<p>Replace the types in ordinary functions with <strong>macro parameters</strong>, and generate different names for different type parameters by splicing <strong>macro symbols</strong>. Then use the <strong>IMPL macro</strong> to generate a definition for a specific function. This process can be called <strong>instantiate</strong>.</p>
+</blockquote>
+<p>This mainly has the following shortcomings:</p>
+<ul>
+<li>The code has poor readability, the splicing of macros is coupled with the code logic, and the error message is difficult to read.</li>
+<li>Difficult to debug, the break point can only hit the position where the macro is expanded, not inside the macro definition</li>
+<li>Type parameters need to be written explicitly, and it will become very verbose when there are too many parameters.</li>
+<li>Function definitions must be instantiated manually. In larger code bases, a generic may often have dozens of instantiations, and it is too cumbersome to write them all manually.</li>
+</ul>
+<p>These problems are solved in the template:</p>
+<div class="sourceCode" id="cb2"><div class="code-block"><div class="code-toolbar"><span>cpp</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>T add<span class="op">(</span>T a<span class="op">,</span> T b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="dt">int</span> add<span class="op">&lt;&gt;(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">);</span>  <span class="co">// explicit instantiation</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span>         <span class="co">// auto deduce T</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="fl">1.0</span><span class="bu">f</span><span class="op">,</span> <span class="fl">2.0</span><span class="bu">f</span><span class="op">);</span>   <span class="co">// implicit instantiation</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    add<span class="op">&lt;</span><span class="dt">float</span><span class="op">&gt;(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span>  <span class="co">// explicitly specify T</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
+<ul>
+<li>Templates are placeholders, which do not require character splicing. They are the same as ordinary codes, except for the addition of an additional template parameter declaration.</li>
+<li>Error reporting and debugging can accurately point to the location of the template <strong>definition</strong>, not the location of the template <strong>instantiation</strong></li>
+<li>Supports <strong>automatic derivation</strong> of template parameters, no need to explicitly write out type parameters, and also supports explicit specification of type parameters.</li>
+<li>Supports <strong>implicit instantiation</strong>, that is, the functions used are automatically instantiated by the compiler. <strong>Explicit instantiation</strong>, that is, manual instantiation, is also supported. In addition, there are a series of features such as partial specialization, full specialization, variable template parameters (variadic template), variable template (variable template), etc., which cannot be achieved by macros alone. It is thanks to the advent of templates that implementation using generic libraries like STL is possible.</li>
+</ul>
+<h2 id="try-your-skills-templates-in-c"><a href="https://www.geeksforgeeks.org/cpp/templates-cpp/">Try your skills Templates in C++</a></h2>
+<blockquote>
+<p>C++ template is a powerful tool that allows you to write a generic code that can work with any data type. The idea is to simply pass the data type as a parameter so that we don’t need to write the same code for different data types.</p>
+</blockquote>
+<p>Templates are expanded at compiler time.</p>
+<h3 id="templates-vs-function-overloading"><a href="https://www.geeksforgeeks.org/cpp/function-overloading-vs-function-templates-in-cpp/">Templates vs Function Overloading</a></h3>
+<p>In C++, both function overloading and function templates allow us to create functions that can operate on different types of data. Although they look similar, they serve different purposes.</p>
+<p>Use function overloading when you need to perform similar operations on different types or numbers of inputs.</p>
+<p>Use function templates when you need a single function to handle different data types without having to rewrite the function for each type.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Function Overloading</th>
+<th>Function Templates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Define multiple functions with the same name but different parameters</td>
+<td>Define a single function to work with different data types</td>
+</tr>
+<tr>
+<td>Syntax</td>
+<td>void functionName(int a);<br>void functionName(double a);<br>void functionName(int a, int b);</td>
+<td>template <typename t=""><br>void functionName(T a);<br>template <typename t=""><br>T functionName(T a, T b);</typename></typename></td>
+</tr>
+<tr>
+<td>Code Duplication</td>
+<td>Multiple functions, potentially similar code</td>
+<td>Single function, no code duplication</td>
+</tr>
+<tr>
+<td>Type Safety</td>
+<td>Checked at compile-time</td>
+<td>Checked at compile-time</td>
+</tr>
+<tr>
+<td>Readability</td>
+<td>Clear which function is called based on parameters</td>
+<td>More abstract, but cleaner for multiple types</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Limited to predefined function signatures</td>
+<td>More flexible, works with any data type</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>Harder to maintain due to multiple functions</td>
+<td>Easier to maintain, single function definition</td>
+</tr>
+</tbody>
+</table></div>
+<p>Conclusion:</p>
+<blockquote>
+<p>Function overloading and function templates are both important features of C++ that allow for flexible and reusable code. We can use <strong>function overloading</strong> when we have similar functions that operate on different types or numbers of parameters and use <strong>function templates</strong> when we want a single function to work with different data types, reducing code duplication and increasing flexibility.</p>
+</blockquote>
+<ul>
+<li>Function overloading can be used when we have similar functions that operate on different types or number of parameters;</li>
+<li>Function templates can be used when we want a function to handle different data types, reduce code duplication and increase flexibility.</li>
+</ul>
+<h2 id="c-templates---the-complete-guide-2nd-edition"><a href="https://github.com/xuchen-tech/Books/blob/main/C%2B%2B%20Templates%20The%20Complete%20Guide%2C%202nd%20Edition%20%5BBooxRack%5D.pdf">C++ Templates - The Complete Guide, 2nd Edition</a></h2>
+<h3 id="chapter-1-function-templates">Chapter 1 Function Templates</h3>
+<p>Function templates are functions that are parameterized, so they represent a group of functions with similar behavior.</p>
+<p>Strictly from a language perspective, inline just means that the definition of a function can appear many times in the program. However, it also gives the compiler a hint that the function should be expanded inline where the function is called: doing so can improve efficiency in some cases, but may also reduce efficiency in other cases.</p>
+<p>Starting with C++11, you can perform certain calculations at compile time by using the keyword constexpr.</p>
+<p>Summary: Function templates define a set of functions suitable for different types.</p>
+<ul>
+<li>When passing variables to the template function, the function template will infer the type of the template parameter by itself to decide which type of function to instantiate.</li>
+<li>You can also explicitly indicate the type of template parameters.</li>
+<li>You can define default values ​​for template parameters. This default value can use the type of the template parameter before the template parameter, and the template parameter after it can have no default value.</li>
+<li>Function templates can be overloaded.</li>
+<li>When defining new function templates to override existing function templates, you must ensure that only one template is the best match in any call situation.</li>
+<li>When you overload a function template, it is best to just explicitly indicate the types of the template parameters.</li>
+<li>Ensure that the compiler has seen the corresponding template definition before calling a function template.</li>
+</ul>
+<h3 id="chapter-2-class-templates">Chapter 2 Class Templates</h3>
+<p>Summary</p>
+<p>A class template is a class that is implemented with one or more type parameters to be determined.</p>
+<ul>
+<li>When using class templates, you need to pass the corresponding undetermined type parameters as template parameters explicitly or implicitly. The class template will then be instantiated (and compiled) according to the passed template parameters.</li>
+<li>For class templates, only its used member functions will be instantiated.</li>
+<li>Class templates can be specialized for certain types.</li>
+<li>Class templates can also be partially specialized for certain types.</li>
+<li>Starting with C++17, it is possible (but not guaranteed) to infer the types of template parameters through the constructor of a class template.</li>
+<li>Class templates that can define aggregate classes.</li>
+<li>If the calling parameter is passed by value, the corresponding template type will decay.</li>
+<li>Templates can only be declared and defined in the global or namespace scope, or defined in the definition of other classes.</li>
+</ul>
+<h3 id="chapter-3-non-type-template-parameters">Chapter 3 Non-type template parameters</h3>
+<ul>
+<li>Template parameters can be not only types, but also values.</li>
+<li>You cannot use float or class type objects for non-type template parameters. There are also some restrictions on using pointers or references to string constants, temporary variables, and subobjects.</li>
+<li>The type of a non-type template parameter can be made more general by using the keyword auto.</li>
+</ul>
+<h3 id="chapter-4-variable-parameter-template">Chapter 4 Variable Parameter Template</h3>
+<ul>
+<li>Templates can have any number of parameters of any type by using parameter packs.</li>
+<li>In order to handle these parameters, recursion needs to be used, and a non-varargs function is required to terminate the recursion (if compile-time judgment is used, a non-varargs function is not required to terminate the recursion).</li>
+<li>The operator sizeof… is used to count the number of template parameters in the parameter pack.</li>
+<li>A typical application of variable parameter templates is to forward any number of template parameters of any type.</li>
+<li>By using fold expressions, you can apply an operation to all parameters in a parameter pack.</li>
+</ul>
+<h3 id="chapter-5-basic-skills">Chapter 5 Basic Skills</h3>
+<ul>
+<li><p>typename keyword</p>
+<p>The keyword typename was introduced during the C++ standardization process to clarify that an identifier inside a template represents a certain type, not a data member.</p>
+<p>Generally speaking, typename must be used when a name that depends on a template parameter represents a certain type.</p></li>
+<li><p>zero initialization</p>
+<p>When defining a template, if you want a template type variable to be initialized to a default value, then a simple definition is not enough, because for built-in types, they will not be initialized.</p>
+<p>For built-in types, it is best to explicitly call their default constructor to initialize them to 0 (for bool types, initialize to false, for pointer types, initialize to nullptr)</p></li>
+<li><p>use this-&gt;</p>
+<p>For a class template, if its base class also depends on template parameters, then even if x is inherited, using this-&gt;x and x are not necessarily equivalent.</p></li>
+<li><p>Templates using bare arrays or string constants</p>
+<p>If a parameter is passed by reference, the parameter type does not decay. This means that when “hello” is passed as a parameter, the template type will be inferred as char const[6]. In this way, you may encounter problems when passing bare arrays or string constants of different lengths to the template, because their corresponding template types are different. Template types decay only when arguments are passed by value, so that string constants are inferred as char const *.</p></li>
+<li><p>In order to use a type name that depends on a template parameter, the name needs to be qualified with typename.</p></li>
+<li><p>In order to access a member in a parent class that depends on a template parameter, you need to modify the member with this-&gt; or the class name.</p></li>
+<li><p>Nested classes or member functions can also be templates. One use case is to implement generic code that can perform internal type conversions.</p></li>
+<li><p>Templated constructors or assignment operators do not replace predefined constructors and assignment operators.</p></li>
+<li><p>Using curly brace initialization or explicitly calling the default constructor ensures that variables or member templates can be initialized to default values ​​even if they are instantiated by built-in types.</p></li>
+<li><p>Specialized templates can be provided for bare arrays, which can also be used for string constants.</p></li>
+<li><p>Parameter type inference is degenerated only when naked arrays and string constants are not passed by reference. (Bare arrays degenerate into pointers)</p></li>
+<li><p>Variable templates can be defined (starting with C++14).</p></li>
+<li><p>Template parameters can also be class templates, called template template parameters.</p></li>
+<li><p>Template parameter template parameter types must be strictly matched.</p></li>
+</ul>
+<h3 id="chapter-6-move-semantics-and-enable_if">Chapter 6 Move Semantics and enable_if&lt;&gt;</h3>
+<p>Move semantics is an important feature introduced in C++11. When copying or assigning, you can use it to move (“steal”) the internal resources in the source object to the target object instead of copying these contents. Of course, this assumes that the source object no longer needs these internal resources or state (because the source object will be discarded). Move semantics has an important impact on the design of templates, and some special rules are also introduced in generic code to support move semantics. Ben</p>
+<h3 id="chapter-7-pass-by-value-or-pass-by-reference">Chapter 7 Pass by value or pass by reference?</h3>
+<p>From the beginning, C++ has provided two parameter passing methods: call-by-value and call-by-reference. However, the specific choice is sometimes not easy to determine: usually the cost of passing by reference is lower for complex types, but it is also more complicated. C++11 introduced move semantics, which means there is another way to pass by reference.</p>
+<p>When passing parameters by value, in principle all parameters will be copied. Therefore each parameter will be a copy of the actual parameter passed. For objects of class, parameters will be initialized through the copy constructor of class. Calling the copy constructor can be expensive. But there are ways to avoid the high cost of passing by value: In fact, the compiler can optimize out copying objects through move semantics, so that even copies of complex types are not very costly.</p>
+<p>When parameters are passed by value, parameter types decay. In other words, naked arrays will degenerate into pointers, and constraints such as const and volatile will be removed (just like using a value to initialize an object declared with auto)</p>
+<p>Passing by reference does not copy the object (because the formal parameters will refer to the actual parameters being passed). Furthermore, parameter types do not decay when passed by reference. However, passing by reference cannot be used in all cases. Even where it can be used, sometimes the inferred template parameter types can cause many problems.</p>
+<p>Because in the underlying implementation, passing by reference is still implemented by passing the address of the parameter. Addresses are simply encoded, which improves the efficiency of delivering addresses from caller to callee. However, passing by address may cause the compiler to have some confusion when compiling the caller’s code: How will the callee handle this address? Theoretically the callee can change the content pointed to by this address at will.</p>
+<h3 id="chapter-8-compile-time-programming">Chapter 8 Compile Time Programming</h3>
+<p>Template instantiation occurs during compilation (whereas generics in dynamic languages are determined during program runtime). It turns out that certain features of C++ templates can be combined with the instantiation process, resulting in a primitive recursive “programming language” within C++ itself. Templates can therefore be used to “compute the results of a program”.</p>
+<p>C++11 introduces a new feature called constexpr that greatly simplifies compile-time calculations of various types. Given the appropriate input, the constexpr function can complete the corresponding calculations during compilation. Although C++11 does not support constexpr There are many restrictions on the use of functions (for example, the definition of a constexpt function can usually only contain a return statement), but most of these restrictions have been removed in C++14. Of course, in order to successfully perform calculations in the constexpr function, each calculation step is still required to be performed at compile time: currently heap memory allocation and exception throwing are not supported.</p>
+<ul>
+<li>Templates provide the ability to perform calculations in the compiler (such as iteration using recursion and selection using partial specialization or ?:).</li>
+<li>By using constexpr functions, most of the compile-time calculations can be replaced by “regular functions (with constexpr)” that can be called in the compile-time context.</li>
+<li>By using partial specialization, it is possible to choose between different class template implementations based on certain compile-time conditions.</li>
+<li>Templates are only used when needed, replacing function template declarations will not produce valid code. This principle is called SFINAE.</li>
+<li>SFINAE can be used to provide function templates specifically for certain types or constraints.</li>
+<li>Starting with C++17, you can enable or disable certain statements based on certain compile-time conditions by using compile-time if.</li>
+</ul>
+<h3 id="chapter-9-using-templates-in-practice">Chapter 9 Using Templates in Practice</h3>
+<p>Template code is a little different from regular code. In a way, templates are somewhere between macros and regular function declarations. Although that may be an oversimplification. It will not only affect the way we use templates to implement algorithms and data structures, but also affect our daily analysis and expression of programs containing templates.</p>
+<p>Separating the source code into header files and CPP files is to comply with the one-definition rule (ODR)</p>
+<p>Decipher large error messages</p>
+<h3 id="chapter-10-basic-template-terminology">Chapter 10 Basic Template Terminology</h3>
+<p>For classes, functions and variables that are templates, we call them class templates, function templates and variable templates.</p>
+<p>The template instantiation process is a process of replacing template parameters with actual parameters to create a regular class or function. The resulting entity is a specialization.</p>
+<p>Types can be complete or incomplete.</p>
+<p>According to the unique definition rule (ODR), non-inline functions, member functions, global variables and static data members can only be defined once in the entire program.</p>
+<h3 id="chapter-23-metaprogramming">Chapter 23 Metaprogramming</h3>
+<p>Why is metaprogramming needed? Like other programming techniques, the goal is to use as little “effort” as possible in exchange for as many functions as possible, where “effort” can be measured by things like code length and maintenance costs. One of the features of metaprogramming is that a portion of user-defined calculations can be performed during compilation (at translation time, is the translation accurate?). The motivation is usually performance (computations performed at translation time can often be optimized away) or interface simplicity (meta-programs are often shorter than their unrolled results), or both.</p>
+<h2 id="thriving-in-a-changing-world-c-20062020"><a href="https://github.com/Cpp-Club/Cxx_HOPL4_zh/tree/main">Thriving in a changing world: C+‍+ 2006–2020</a></h2>
+<p>During the study period, the HOPL4 paper of Bjarne Stroustrup, the father of C+‍+, was unlocked.</p>
+<p>C+‍+ was designed to answer this question:</p>
+<ul>
+<li><p>How do you directly manipulate hardware and also support efficient high-level abstraction?</p></li>
+<li><p>How to directly manipulate hardware while supporting efficient, high-level abstractions?</p></li>
+</ul>
+<p>Abstractions are represented in code as functions, classes, templates, concepts, and aliases.</p>
+<ul>
+<li>Abstractions are embodied in code as functions, classes, templates, concepts, and aliases.</li>
+</ul>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/Tech/">#Tech</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=notes" class="toc-topic">Tools and learning</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#seeing-flowers-in-the-smoke-understanding-c-templates-in-a-true-sense" data-toc-link="seeing-flowers-in-the-smoke-understanding-c-templates-in-a-true-sense">Seeing flowers in the smoke: understanding C++ templates in a true sense</a><ol><li><a href="#code-generation" data-toc-link="code-generation">Code Generation</a></li></ol></li><li><a href="#try-your-skills-templates-in-c" data-toc-link="try-your-skills-templates-in-c">Try your skills Templates in C++</a><ol><li><a href="#templates-vs-function-overloading" data-toc-link="templates-vs-function-overloading">Templates vs Function Overloading</a></li></ol></li><li><a href="#c-templates---the-complete-guide-2nd-edition" data-toc-link="c-templates---the-complete-guide-2nd-edition">C++ Templates - The Complete Guide, 2nd Edition</a><ol><li><a href="#chapter-1-function-templates" data-toc-link="chapter-1-function-templates">Chapter 1 Function Templates</a></li><li><a href="#chapter-2-class-templates" data-toc-link="chapter-2-class-templates">Chapter 2 Class Templates</a></li><li><a href="#chapter-3-non-type-template-parameters" data-toc-link="chapter-3-non-type-template-parameters">Chapter 3 Non-type template parameters</a></li><li><a href="#chapter-4-variable-parameter-template" data-toc-link="chapter-4-variable-parameter-template">Chapter 4 Variable Parameter Template</a></li><li><a href="#chapter-5-basic-skills" data-toc-link="chapter-5-basic-skills">Chapter 5 Basic Skills</a></li><li><a href="#chapter-6-move-semantics-and-enable_if" data-toc-link="chapter-6-move-semantics-and-enable_if">Chapter 6 Move Semantics and enable_if&lt;&gt;</a></li><li><a href="#chapter-7-pass-by-value-or-pass-by-reference" data-toc-link="chapter-7-pass-by-value-or-pass-by-reference">Chapter 7 Pass by value or pass by reference?</a></li><li><a href="#chapter-8-compile-time-programming" data-toc-link="chapter-8-compile-time-programming">Chapter 8 Compile Time Programming</a></li><li><a href="#chapter-9-using-templates-in-practice" data-toc-link="chapter-9-using-templates-in-practice">Chapter 9 Using Templates in Practice</a></li><li><a href="#chapter-10-basic-template-terminology" data-toc-link="chapter-10-basic-template-terminology">Chapter 10 Basic Template Terminology</a></li><li><a href="#chapter-23-metaprogramming" data-toc-link="chapter-23-metaprogramming">Chapter 23 Metaprogramming</a></li></ol></li><li><a href="#thriving-in-a-changing-world-c-20062020" data-toc-link="thriving-in-a-changing-world-c-20062020">Thriving in a changing world: C+‍+ 2006–2020</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2024-11-22">2024.11.22</time><div class="row-main"><div class="row-meta"><span>Tools and learning</span></div><h3><a href="/en/2024/11/22/113_MacM1_tensorflow/">Install Tensorflow on Mac M1</a></h3><p>I recently used tensorflow on Mac M1 and found that it cannot be used. Error reported: The TensorFlow lib…</p></div><span class="row-reading">About 3 min</span></article><article class="post-row compact"><time class="row-date" datetime="2024-11-13">2024.11.13</time><div class="row-main"><div class="row-meta"><span>Tools and learning</span></div><h3><a href="/en/2024/11/13/110_C%2B%2BPrimer/">C++Primer learning</a></h3><p>Learn C++</p></div><span class="row-reading">About 13 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>

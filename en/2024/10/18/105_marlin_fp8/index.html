@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-lang="en" data-theme-dark="Switch to dark mode" data-theme-light="Switch to light mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.14"><meta name="theme-color" content="#ffffff"><title>Marlin fp8 · Zhao Dongyu</title><meta name="description" content="vLLM supports FP8(W8A8), start learning fp8, write an FP8(W4A8) operator, reduce some IO throughput, and …"><meta name="author" content="Zhao Dongyu"><link rel="canonical" href="https://zhao-dongyu.github.io/en/2024/10/18/105_marlin_fp8/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/images/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/10/18/105_marlin_fp8/"><link rel="alternate" type="application/atom+xml" title="Zhao Dongyu's Blog" href="/en/atom.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-47NXH2LPKW"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-47NXH2LPKW');
+    </script><meta property="og:type" content="article"><meta property="og:title" content="Marlin fp8 · Zhao Dongyu"><meta property="og:description" content="vLLM supports FP8(W8A8), start learning fp8, write an FP8(W4A8) operator, reduce some IO throughput, and …"><meta property="og:url" content="https://zhao-dongyu.github.io/en/2024/10/18/105_marlin_fp8/"><meta property="og:image" content="https://zhao-dongyu.github.io/images/zhaodongyu-transparent.png"><script>
+      try { const saved = localStorage.getItem('theme'); document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch {}
+    </script><meta property="article:published_time" content="2024-10-18T00:00:00+08:00"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Marlin fp8","description":"vLLM supports FP8(W8A8), start learning fp8, write an FP8(W4A8) operator, reduce some IO throughput, and …","datePublished":"2024-10-18T00:00:00+08:00","inLanguage":"en","author":{"@type":"Person","name":"Zhao Dongyu","url":"https://zhao-dongyu.github.io/en/about/"},"url":"https://zhao-dongyu.github.io/en/2024/10/18/105_marlin_fp8/"}</script><link rel="alternate" hreflang="zh-CN" href="https://zhao-dongyu.github.io/2024/10/18/105_marlin_fp8/"><link rel="stylesheet" href="/_astro/Layout.Cd-60Rtp.css"><link rel="stylesheet" href="/_astro/prose.B38dTVOt.css"></head><body><a href="#main" class="skip-link">Skip to content</a><header class="site-header shell"><a class="brand" href="/en/" aria-label="Zhao Dongyu home"><span class="brand-mark">zd<span>.</span></span><span class="brand-name">Zhao Dongyu<span class="brand-subtitle">Engineering · Notes · Records</span></span></a><nav aria-label="Primary navigation"><a href="/en/">Home</a><a href="/en/blog/" aria-current="page">Posts</a><a href="/en/topics/">Topics</a><a href="/en/about/">About</a></nav><div class="header-tools"><a class="icon-button" href="/en/blog/#search" aria-label="Search posts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"></path></svg></a><a class="lang-switch" href="/2024/10/18/105_marlin_fp8/" aria-label="切换到中文" hreflang="zh-CN">中文</a><button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark mode"><span class="light-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span><span class="dark-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V1 M12 23v-2 M3 12H1 M23 12h-2 M5.6 5.6 4.2 4.2 M19.8 19.8l-1.4-1.4 M5.6 18.4l-1.4 1.4 M19.8 4.2l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"></path></svg></span></button><a class="icon-button github-link" href="https://github.com/Zhao-Dongyu" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7 M15 22v-3.5c0-1 .1-1.4-.5-2 3.4-.4 6.9-1.6 6.9-7.5 0-1.6-.6-2.9-1.6-4 .2-.4.7-2-.2-4 0 0-1.3-.4-4.3 1.6a15 15 0 0 0-7.6 0C4.7.6 3.4 1 3.4 1c-.9 2-.4 3.6-.2 4a5.8 5.8 0 0 0-1.6 4c0 5.9 3.5 7.1 6.9 7.5-.5.5-.6 1.2-.5 2V22"></path></svg></a></div></header><div class="reading-progress" aria-hidden="true"><div id="progress-bar"></div></div><main id="main" class="shell reading-page"><div class="reading-grid"><article class="reading-content" data-pagefind-body><header class="article-heading"><div class="breadcrumb" data-pagefind-ignore><a href="/en/blog/">All posts</a><span>/</span><a href="/en/blog/?topic=systems">AI systems and performance</a></div><h1 data-pagefind-meta="title">Marlin fp8</h1><p class="article-deck">vLLM supports FP8(W8A8), start learning fp8, write an FP8(W4A8) operator, reduce some IO throughput, and …</p><div class="article-byline"><img src="/images/zhaodongyu-transparent.png" alt="" width="28" height="28"><span>Zhao Dongyu</span><span class="byline-divider">/</span><time datetime="2024-10-18T00:00:00+08:00">2024.10.18</time><span class="byline-divider">/</span><span>About 7 min</span><a class="translation-link" href="/2024/10/18/105_marlin_fp8/">中文</a></div></header><details class="mobile-toc" data-pagefind-ignore><summary>On this page <span>8 sections</span></summary><nav aria-label="On this page"><ol><li><a href="#benefits-of-fp8" data-toc-link="benefits-of-fp8">Benefits of FP8</a></li><li><a href="#fp8-data-type" data-toc-link="fp8-data-type">FP8 data type</a></li><li><a href="#e4m3-represents-the-range" data-toc-link="e4m3-represents-the-range">E4M3 represents the range</a></li><li><a href="#tensor-cores" data-toc-link="tensor-cores">Tensor Cores</a></li><li><a href="#fp8-for-dl" data-toc-link="fp8-for-dl">FP8 for DL</a><ol><li><a href="#per-tensor-scaling" data-toc-link="per-tensor-scaling">Per-tensor scaling</a></li></ol></li><li><a href="#overall-goal" data-toc-link="overall-goal">Overall Goal</a></li><li><a href="#experiment" data-toc-link="experiment">Experiment</a></li><li><a href="#references" data-toc-link="references">References</a></li></ol></nav></details><div class="prose" lang="en"><p><a href="https://docs.vllm.ai/en/stable/quantization/fp8.html">vLLM supports FP8(W8A8)</a>, start learning fp8, write an FP8(W4A8) operator, reduce some IO throughput, and see if the performance can be improved.</p>
+<span id="more" class="anchor-target"></span>
+<p>Official documentation</p>
+<p><a href="https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html">Using FP8 with Transformer Engine</a></p>
+<p>Video <a href="https://www.nvidia.com/en-us/on-demand/session/gtcspring23-s52166/">FP8 for Deep Learning</a> contains pdf</p>
+<p>Valuable article <a href="https://zhuanlan.zhihu.com/p/714933476">Principles of large model quantification technology: FP8</a></p>
+<h2 id="benefits-of-fp8">Benefits of FP8</h2>
+<ul>
+<li>Accelerates math-intensive operations
+<ul>
+<li>FP8 Tensor Cores are 2X faster than 16-bit Tensor Cores</li>
+</ul></li>
+<li>Accelerates memory-intensive operations (accelerates memory-intensive operations)
+<ul>
+<li>Reduces memory traffic, since 8-bits requires half number of bytes to access memory</li>
+</ul></li>
+</ul>
+<p><img src="/images/marlin_fp8/3.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Note: Smaller GEMMs will achieve lower perf due to GPU underutilization, among other reasons</p>
+<p><img src="/images/marlin_fp8/mn-footprint.svg" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Performance improves as the K dimension increases, even when M=N is relatively large, as setup and tear-down overheads for the computation are amortized better when the dot product is longer. <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html">dl-performance-matrix-multiplication</a></p>
+<h2 id="fp8-data-type">FP8 data type</h2>
+<p>In fact, there are two types of FP8 (8-bit floating point) data types:</p>
+<ul>
+<li>E4M3
+<ul>
+<li>it consists of 1 sign bit, 4 exponent bits and 3 bits of mantissa.</li>
+<li>It can store values up to +/-448 and nan. (Storage values up to +/-448 and nan, note that in order to expand the dynamic range, there is no inf)</li>
+</ul></li>
+<li>E5M2
+<ul>
+<li>it consists of 1 sign bit, 5 exponent bits and 2 bits of mantissa.</li>
+<li>It can store values up to +/-57344, +/- inf and nan.</li>
+<li>The tradeoff of the increased dynamic range is lower precision of the stored values. (The tradeoff of the increased dynamic range is lower precision of the stored values.)</li>
+</ul></li>
+</ul>
+<p><img src="/images/marlin_fp8/5.png" width="70%" loading="lazy" decoding="async" alt="Article image"> <img src="/images/marlin_fp8/fp8_formats.png" width="70%" loading="lazy" decoding="async" alt="Article image"> Structure of floating point data types. All values ​​shown are the closest representation of 0.3952.</p>
+<p>Both types can be used during training of neural networks.</p>
+<ul>
+<li>Generally, forward activations and weights require <strong>higher accuracy</strong>, so the <code>E4M3</code> data type is best used during the forward pass. (2 digits of mantissa are not enough for some networks)</li>
+<li>However, in the backward pass, the gradients flowing through the network are generally less susceptible to accuracy loss, but require <strong>higher dynamic range</strong>. Therefore, it is better to store them using <code>E5M2</code> data format.</li>
+<li>H100 TensorCores support any combination of these types as input, allowing us to store each tensor using its preferred precision.</li>
+</ul>
+<p><img src="/images/marlin_fp8/4.png" width="70%" loading="lazy" decoding="async" alt="Article image"> <img src="/images/marlin_fp8/2.png" width="70%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>E4M3 dynamic range: 2 to the 18th power</li>
+<li>E5M2 dynamic range: 2 to the 32nd power</li>
+</ul>
+<p>It can be concluded: A number of networks match higher-precision accuracy with only E4M3. The goal is very clear, I will use the <code>E4M3</code> data type for reasoning.</p>
+<h2 id="e4m3-represents-the-range"><code>E4M3</code> represents the range</h2>
+<p>Reference paper <a href="https://arxiv.org/pdf/2209.05433">FP8 FORMATS FOR DEEP LEARNING</a></p>
+<p><img src="/images/marlin_fp8/Details of FP8 Binary Formats.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<p><code>E4M3</code> index offset: 7. The actual exponent e = E - 7 .</p>
+<ol type="1">
+<li>Minimum non-zero positive number</li>
+</ol>
+<ul>
+<li><p>When the index is <code>E = 1</code> (that is, the stored index is <code>0001</code>), the actual index is <code>e = 1 - 7 = -6</code>.</p></li>
+<li><p>When the mantissa is <code>M = 0</code>, the implicit valid bit is <code>1</code>, so the smallest non-zero positive number is <code>1.0 * 2^{-6} = 2^{-6}</code>, that is: <code>2^{-6} = 0.015625</code></p></li>
+<li><p>Subnormal numbers: When <code>E = 0</code>, the exponent is fixed to <code>e = -6</code>, but the <strong>mantissa no longer implies the significant digit 1</strong>, so the smallest subnormal number is <code>0.125 * 2^{-6}</code>, that is: <code>0.125 * 2^{-6} = 0.001953125</code></p>
+<p>In normal numbers, the mantissa has an implicit 1., whereas subnormal numbers do not have an implicit 1. and therefore can represent smaller numbers. The introduction of subnormal numbers is to avoid direct rounding to 0 when calculating very small numbers and maintain a certain accuracy.</p></li>
+</ul>
+<ol start="2" type="1">
+<li>Maximum value</li>
+</ol>
+<ul>
+<li><p>FP8 (E4M3) maximum index <code>E = 15</code> (that is, the stored index is 1111, originally this is inf), indicating the index <code>e = 8</code>, the maximum value is: <code>1.75 * 2^8 = 448</code></p>
+<p>Therefore, the maximum value that FP8 E4M3 can represent is ±448.</p></li>
+</ul>
+<ol start="3" type="1">
+<li>Special values</li>
+</ol>
+<ul>
+<li>NaN (Not a Number): When the exponent E = 15 and the mantissa M ≠ 0, it means NaN (Not a Number).</li>
+<li>No infinity (Inf): The E4M3 format cannot represent positive and negative infinity. When the exponent bit E = 1111 and the mantissa is 0, it does not represent infinity, but the maximum value 448.</li>
+</ul>
+<p>In summary, the numerical representation range of FP8 (E4M3)</p>
+<ul>
+<li>Minimum subnormal number: 0.001953125.</li>
+<li>Minimum non-zero normal number: 0.015625.</li>
+<li>Maximum value: ±448.</li>
+<li>NaN: NaN (not a number) when the exponent is all 1 and the mantissa is not 0.</li>
+</ul>
+<h2 id="tensor-cores">Tensor Cores</h2>
+<p>Matrix multiplication using FP8 data types in Tensor Cores</p>
+<p><img src="/images/marlin_fp8/0.png" width="80%" loading="lazy" decoding="async" alt="Article image"></p>
+<ul>
+<li>Compared to 16-bit data types, 2 times the FLOPs (number of floating point operations)</li>
+<li>The FFMA (Fuse Multiply-Add) operation can achieve 32 times the computing efficiency. When using 2:4 sparsity, this rate can be increased to 64 times.</li>
+<li>Supports all combinations of FP8 input types</li>
+<li>The output after the operation can be FP16 (16-bit floating point number) or FP32 (32-bit floating point number)</li>
+<li>Supports conversion between 8-bit and 32-bit/16-bit data types.</li>
+</ul>
+<h2 id="fp8-for-dl">FP8 for DL</h2>
+<p>What’s needed for inference numerics</p>
+<ul>
+<li>Per-tensor scaling</li>
+<li>Mixed precision</li>
+</ul>
+<p>What’s needed for performance (speed):</p>
+<ul>
+<li>FP8 Tensor Cores, for faster math</li>
+<li>FP8 I/O, to reduce bandwidth pressure</li>
+</ul>
+<h3 id="per-tensor-scaling">Per-tensor scaling</h3>
+<p>The dynamic range of FP8 is often narrow, which makes it impossible to simply use FP8 to represent all values in the neural network.</p>
+<p>FP8 tends to have sufficient range for a given tensor, but not always for all tensors, so each tensor is scaled.</p>
+<p>Tensor values ​​are calculated with higher precision and scaled before converting to FP8. The core idea is to use scale to adapt the numerical range of each tensor to the FP8 representation range.</p>
+<p><img src="/images/marlin_fp8/1.png" width="60%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Just like the picture above, the purple curve represents the representation range of the original tensor, almost half of which is outside the representation range of FP8, causing numbers less than 2^(-6) to become 0.</p>
+<p>Using the scale factor S, the data distribution moves to the right, and this blue dotted curve is all within the representation range of FP8.</p>
+<h2 id="overall-goal">Overall Goal</h2>
+<p><img src="/images/marlin_fp8/7.png" width="60%" loading="lazy" decoding="async" alt="Article image"></p>
+<p><a href="https://github.com/mit-han-lab/qserve">QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving</a> This figure in the paper clearly shows the performance of different data types (FP16, INT8, INT4, etc.) under different computing densities, that is, the roofline model of A100.</p>
+<ul>
+<li>The area with lower computational density is W4A16 / W4A8(int8) Sweet Region</li>
+<li>The area with higher computing density is W8A8 Sweet Region</li>
+</ul>
+<p>The goal is W4A8(fp8), which can have good inference performance and better precision performance than W4A8(int8).</p>
+<ul>
+<li>2024.10.21</li>
+</ul>
+<p>in<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/quantization-in-TRT-LLM.md">quantization-in-TRT-LLM</a></p>
+<p><a href="https://github.com/NVIDIA/TensorRT-Model-Optimizer/blob/main/llm_ptq/README.md#model-support-list">Model Support List</a></p>
+<h2 id="experiment">Experiment</h2>
+<p><img src="/images/marlin_fp8/6.png" width="90%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Experimental platform: <a href="https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf">NVIDIA L40</a> is a high-end data center and workstation-class GPU based on the Ada Lovelace architecture.</p>
+<p>The Nvidia L40 GPU hardware parameters are as follows. It can be found that the computing capabilities of FP8 Tensor Core and INT8 Tensor Core are the same on their respective data types.</p>
+<p><img src="/images/marlin_fp8/8.png" width="50%" loading="lazy" decoding="async" alt="Article image"></p>
+<p>Idea: Use symbol bits skillfully!</p>
+<p>An INT4 number can only represent exactly 16 integers from -8 to 7.</p>
+<p>2024.10.24 On Programmer’s Day, I came up with a good way to convert int4 to fp8!</p>
+<p>The problem is stuck on how to implement a vectorized subtraction function similar to fp8 of <code>__hsub2</code> No relevant functions were found in <a href="https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X4__E4M3__STRUCT.html">C++ struct for handling vector type of four fp8 values ​​of e4m3 kind.</a>.</p>
+<p>I went to the forum and asked: <a href="https://forums.developer.nvidia.com/t/handling-vector-type-of-four-fp8-values-arithmetic-functions/311095">Handling vector type of four fp8 values Arithmetic Functions</a></p>
+<p>Learn CUTLASS <a href="https://www.bilibili.com/video/BV1Qk4y1n7Nd/?vd_source=a706cf2a9a33f4c298a6ef4764cea661">Quick introduction to CUTLASS in half an hour</a></p>
+<p><a href="https://cdnapi-ev.kaltura.com/p/2935771/sp/293577100/playManifest/entryId/1_f4ooowud/format/applehttp/protocol/https/session.m3u8?uiConfId=46302491">Video download link</a></p>
+<p>CUTLASS in include/cutlass/arch/mma_sm89.h</p>
+<p>Matrix Multiply 16832 - Float {E4M3, E5M2}, FP32 accumulation</p>
+<p>Matrix multiply-add operation - F32 = fe4m3 * fe4m3 + F32</p>
+<p>Run cutlass on L40, <code>./exampless/58_ada_fp8_gemm/58_ada_fp8_gemm</code></p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code" aria-label="Copy code">Copy</button></div><pre><code>Running GEMM with staged accumulation (OpMultiplyAdd)
+=====================
+Skipped reference check
+Problem size: 1024x1024x1024
+Runtime (ms): 0.0117968
+GFLOPs/sec: 182040
+Passed
+
+Running GEMM with fast accumulation (OpMultiplyAddFastAccum)
+=====================
+Skipped reference check
+Problem size: 1024x1024x1024
+Runtime (ms): 0.0110768
+GFLOPs/sec: 193872
+Passed</code></pre></div>
+<p>L40 maximum is 362</p>
+<p>The idea behind QQQ is</p>
+<p>There are some differences between the input and output of the W4A8 version of Kernel and the input and output of the W4A16 version:</p>
+<p>A: The data type is int8_t, and the W4A16 version is fp16.</p>
+<p>C: is an additional buffer specially added for global_reduce. The W4A16 version uses the output C matrix as a buffer to perform global_reduce. Since the calculation result of int8 Tensor Core is int32_t, which is different from the data type of the output result (fp16), an additional global memory is opened for global_reduce.</p>
+<p>D: Output results.</p>
+<p>s1: per_channel scale of activation.</p>
+<p>s2: per_channel scale of weight.</p>
+<p>s3: per_group scale of weights.</p>
+<p>When the weights are quantized per_channel, s3 is empty. When the weight is quantized per_group, the weight has two scales: s2 (per_channel) and s3 (per_group). This is related to the quantization algorithm</p>
+<p>Here, A needs to be changed to fp8, but C does not need to be changed.</p>
+<h2 id="references">References</h2>
+<p><a href="https://zhuanlan.zhihu.com/p/714731771">Practical sharing of training and inference based on FP8 accuracy on NVIDIA L20 cluster</a></p>
+</div><div class="article-end" data-pagefind-ignore><span class="end-mark">zd.</span><p>Thanks for reading. Comments and corrections are welcome.</p><a href="mailto:zhaodongyu1024@gmail.com">Get in touch</a><section class="reward-container" aria-labelledby="reward-title"><p id="reward-title">Buy me a coffee</p><button type="button" class="reward-toggle" aria-expanded="false" aria-controls="post-reward">Donate</button><div class="post-reward" id="post-reward" hidden><figure><img src="/images/money/buymeacoffee.jpg" alt="Zhao Dongyu Buymeacoffee" width="180" height="180" loading="lazy" decoding="async"><figcaption>Buymeacoffee</figcaption></figure><figure><img src="/images/money/wechatpay.jpg" alt="Zhao Dongyu WeChat" width="180" height="180" loading="lazy" decoding="async"><figcaption>WeChat</figcaption></figure><figure><img src="/images/money/alipay.jpg" alt="Zhao Dongyu Alipay" width="180" height="180" loading="lazy" decoding="async"><figcaption>Alipay</figcaption></figure></div></section><script type="module">document.querySelectorAll(`.reward-toggle`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.parentElement?.querySelector(`.post-reward`);if(!t)return;let n=t.hasAttribute(`hidden`);t.toggleAttribute(`hidden`,!n),e.setAttribute(`aria-expanded`,String(n))})});</script><div class="post-tags"><a href="/en/tags/LLM/">#LLM</a><a href="/en/tags/CUDA/">#CUDA</a><a href="/en/tags/HPC/">#HPC</a><a href="/en/tags/GEMM/">#GEMM</a><a href="/en/tags/MARLIN/">#MARLIN</a></div></div></article><aside class="reading-aside" aria-label="Article navigation"><div class="toc-sticky"><a href="/en/blog/?topic=systems" class="toc-topic">AI systems and performance</a><p class="toc-title">On this page</p><nav class="desktop-toc" aria-label="On this page"><ol><li><a href="#benefits-of-fp8" data-toc-link="benefits-of-fp8">Benefits of FP8</a></li><li><a href="#fp8-data-type" data-toc-link="fp8-data-type">FP8 data type</a></li><li><a href="#e4m3-represents-the-range" data-toc-link="e4m3-represents-the-range">E4M3 represents the range</a></li><li><a href="#tensor-cores" data-toc-link="tensor-cores">Tensor Cores</a></li><li><a href="#fp8-for-dl" data-toc-link="fp8-for-dl">FP8 for DL</a><ol><li><a href="#per-tensor-scaling" data-toc-link="per-tensor-scaling">Per-tensor scaling</a></li></ol></li><li><a href="#overall-goal" data-toc-link="overall-goal">Overall Goal</a></li><li><a href="#experiment" data-toc-link="experiment">Experiment</a></li><li><a href="#references" data-toc-link="references">References</a></li></ol></nav><div class="toc-bottom"><span>Reading progress <span id="progress-label">0%</span></span><a href="#main">Back to top</a></div></div></aside></div><section class="related-section"><div class="section-heading"><h2>Keep reading <span>KEEP EXPLORING</span></h2><a href="/en/blog/" class="quiet-link">All posts</a></div><article class="post-row compact"><time class="row-date" datetime="2025-08-13">2025.08.13</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/13/127_MXFP4/">A first look at MXFP4</a></h3><p>MXFP4 data format, shared scale factors, and its use in large-model training and inference.</p></div><span class="row-reading">About 9 min</span></article><article class="post-row compact"><time class="row-date" datetime="2025-08-01">2025.08.01</time><div class="row-main"><div class="row-meta"><span>AI systems and performance</span></div><h3><a href="/en/2025/08/01/126_Acceleration_on_RTX4090/">Accelerate on RTX4090</a></h3><p>Around FP16 accumulation: Tensor Core throughput, precision loss, and speedups on real models.</p></div><span class="row-reading">About 17 min</span></article></section></main><dialog class="image-dialog" id="image-dialog" aria-label="View image"><button type="button" class="dialog-close" aria-label="Close image">Close <kbd>Esc</kbd></button><img id="zoomed-image" alt=""><p id="zoomed-caption"></p></dialog><script>(function(){const copied = "Copied";
+const copyFail = "Select the code to copy";
+const copyLabel = "Copy";
+const zoomAria = "Enlarge image: ";
+const imageAlt = "Article image";
+
+    document.querySelectorAll('.copy-code').forEach(button => button.addEventListener('click', async () => {
+      const code = button.closest('.code-block')?.querySelector('pre');
+      try { await navigator.clipboard.writeText(code?.textContent || ''); button.textContent = copied; }
+      catch { button.textContent = copyFail; }
+      setTimeout(() => { button.textContent = copyLabel; }, 2000);
+    }));
+    document.querySelectorAll('.prose h2').forEach(h => { if ((h.textContent?.trim() === '目录' || h.textContent?.trim() === 'Contents') && h.nextElementSibling?.tagName === 'OL') { h.classList.add('sr-only'); h.nextElementSibling.classList.add('legacy-toc'); } });
+    const headingNodes = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+    const links = [...document.querySelectorAll('[data-toc-link]')];
+    let ticking = false;
+    function updateReading() {
+      const article = document.querySelector('.reading-content');
+      const start = article ? article.offsetTop : 0;
+      const range = (article?.offsetHeight || document.body.scrollHeight) - innerHeight;
+      const progress = Math.max(0, Math.min(100, Math.round((scrollY - start) / Math.max(1, range) * 100)));
+      const bar = document.querySelector('#progress-bar'); if (bar) bar.style.width = `${progress}%`;
+      const label = document.querySelector('#progress-label'); if (label) label.textContent = `${progress}%`;
+      let active = '';
+      for (const h of headingNodes) { if (h.getBoundingClientRect().top <= 150) active = h.id; }
+      links.forEach(link => { if (link.dataset.tocLink === active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(updateReading); } }, { passive: true });
+    updateReading();
+    const dialog = document.querySelector('#image-dialog');
+    const zoomImage = document.querySelector('#zoomed-image');
+    const caption = document.querySelector('#zoomed-caption');
+    document.querySelectorAll('.prose img').forEach(img => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', `${zoomAria}${img.alt}`);
+      const zoom = () => { if (!zoomImage || !dialog) return; zoomImage.src = img.currentSrc || img.src; zoomImage.alt = img.alt; if (caption) caption.textContent = img.alt === imageAlt ? '' : img.alt; dialog.showModal(); };
+      img.addEventListener('click', zoom);
+      img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zoom(); } });
+    });
+    dialog?.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll('.mobile-toc a').forEach(link => link.addEventListener('click', () => { const details = link.closest('details'); if (details) details.open = false; }));
+  })();</script><footer class="site-footer shell"><div><a href="/en/" class="footer-name">Zhao Dongyu</a><p>Stay curious, and keep a record.</p></div><div class="footer-links"><a href="https://github.com/Zhao-Dongyu">GitHub</a><a href="mailto:zhaodongyu1024@gmail.com">Email</a><a href="/en/atom.xml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9 M4 4a16 16 0 0 1 16 16 M5 20h.01"></path></svg> RSS</a></div><div class="footer-bottom"><span>© 2026 Zhao Dongyu</span><span>Built with <a href="https://astro.build">Astro</a> · <a href="https://github.com/satnaing/astro-paper">AstroPaper</a></span></div></footer><script type="module">var e=document.querySelector(`#theme-btn`),t=document.documentElement,n=()=>{let n=t.dataset.theme===`dark`;e?.setAttribute(`aria-label`,n?t.dataset.themeLight||``:t.dataset.themeDark||``),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#141917`:`#ffffff`)};n(),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e;try{localStorage.setItem(`theme`,e)}catch{}n()});</script></body></html>
